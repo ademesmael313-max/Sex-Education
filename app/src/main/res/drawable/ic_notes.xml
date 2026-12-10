@@ -1,0 +1,24 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Neutral "notes" document icon for the discreet launcher entry -->
+    <group
+        android:translateX="33"
+        android:translateY="33"
+        android:scaleX="1.75"
+        android:scaleY="1.75">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M14,2H6C4.9,2 4,2.9 4,4v16c0,1.1 0.9,2 2,2h12c1.1,0 2,-0.9 2,-2V8L14,2z" />
+        <path
+            android:fillColor="#B3FFFFFF"
+            android:pathData="M14,2v6h6L14,2z" />
+        <path
+            android:strokeColor="#546E6A"
+            android:strokeWidth="1.8"
+            android:strokeLineCap="round"
+            android:pathData="M16,13H8.5 M16,17H8.5 M13,9H8.5" />
+    </group>
+</vector>

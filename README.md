@@ -10,7 +10,9 @@ A native Android app that **tracks the [t.me/Sex_educationo](https://t.me/Sex_ed
 - ✨ **Animated UI**: splash screen, shimmer skeleton, staggered card cascade, slide-in pages while scrolling history, collapsing channel header with parallax watermark, scroll-to-top button, edge-to-edge layout, dark mode
 - ⬇️ Endless scrolling — keeps loading older posts automatically
 - 🔔 **New-post notifications** — a background check runs roughly every 15 minutes and notifies you when the channel publishes something new
-- ✨ **AI Description button on every post** — tap it to generate a short description of the post (shown expanded inside the card, cached forever). Powered by Google Gemini when you add a free API key (menu → **AI settings**), and by a built-in on-device summarizer otherwise, so it works even offline. Menu → **Generate all descriptions** fills in every loaded post at once
+- 🔒 **Privacy lock** — optional 4-digit PIN with **fingerprint / face unlock** (Settings → App lock). The app re-locks automatically whenever it goes to the background, and screenshots/recents are hidden while the lock is on
+- 🕶 **Discreet app icon** — Settings toggle makes the app appear as **"Notes"** with a neutral icon on the home screen
+- ✨ **AI Description button on every post** — tap it to generate a short description of the post (shown expanded inside the card, cached forever). Powered by Google Gemini when you add a free API key (Settings → AI descriptions), and by a built-in on-device summarizer otherwise, so it works even offline. Menu → **Generate all descriptions** fills in every loaded post at once
 - 🔗 Tap a post to open it in Telegram
 
 The Inter font files in `app/src/main/res/font/` are licensed under the SIL Open Font License (copy in `app/src/main/assets/INTER_OFL.txt`).

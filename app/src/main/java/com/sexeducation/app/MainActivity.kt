@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.WindowManager
 import android.view.animation.AnimationUtils
 import android.widget.ImageView
 import android.widget.TextView
@@ -25,6 +26,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -107,6 +111,20 @@ class MainActivity : AppCompatActivity() {
             AnimationUtils.loadLayoutAnimation(this, R.anim.list_layout_controller)
 
         applyWindowInsets()
+
+        // Privacy: hide the app content from screenshots/recents while the
+        // app lock is on, and re-lock whenever the app goes to the background.
+        if (AppLock.isEnabled(this)) {
+            window.setFlags(
+                WindowManager.LayoutParams.FLAG_SECURE,
+                WindowManager.LayoutParams.FLAG_SECURE
+            )
+        }
+        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStop(owner: LifecycleOwner) {
+                if (AppLock.isEnabled(this@MainActivity)) AppLock.unlocked = false
+            }
+        })
 
         swipeRefresh.setColorSchemeResources(R.color.md_primary, R.color.md_tertiary)
         swipeRefresh.setOnRefreshListener { refresh() }
@@ -285,8 +303,8 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ChannelConfig.CHANNEL_URL)))
             true
         }
-        R.id.action_ai_settings -> {
-            showAiSettings()
+        R.id.action_settings -> {
+            startActivity(Intent(this, SettingsActivity::class.java))
             true
         }
         R.id.action_describe_all -> {
@@ -296,6 +314,13 @@ class MainActivity : AppCompatActivity() {
         else -> super.onOptionsItemSelected(item)
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (AppLock.isEnabled(this) && !AppLock.unlocked && !isFinishing) {
+            startActivity(Intent(this, LockActivity::class.java))
+        }
+    }
+
     /** Generates descriptions for every post currently loaded in the feed. */
     private fun describeAllPosts() {
         lifecycleScope.launch {
@@ -303,30 +328,6 @@ class MainActivity : AppCompatActivity() {
             adapter.ensureDescriptions()
             Toast.makeText(this@MainActivity, R.string.ai_describe_all_done, Toast.LENGTH_SHORT).show()
         }
-    }
-
-    /** Dialog for the optional Gemini API key (richer AI descriptions). */
-    private fun showAiSettings() {
-        val view = layoutInflater.inflate(R.layout.dialog_ai_settings, null)
-        val input = view.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.apiKeyInput)
-        input.setText(aiService.apiKey().orEmpty())
-
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.ai_settings_title)
-            .setView(view)
-            .setPositiveButton(R.string.save) { _, _ ->
-                aiService.saveApiKey(input.text?.toString())
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .setNeutralButton(R.string.ai_settings_get_key) { _, _ ->
-                startActivity(
-                    Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse("https://aistudio.google.com/apikey")
-                    )
-                )
-            }
-            .show()
     }
 
     /** Gently pulses the heart icon on the empty state. */

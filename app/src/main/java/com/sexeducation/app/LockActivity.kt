@@ -1,0 +1,149 @@
+package com.sexeducation.app
+
+import android.animation.ObjectAnimator
+import android.os.Bundle
+import android.view.View
+import android.view.WindowManager
+import androidx.appcompat.app.AppCompatActivity
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
+import com.google.android.material.button.MaterialButton
+
+/**
+ * Full-screen privacy lock: 4-digit PIN keypad with animated dots, plus
+ * fingerprint / face unlock when the device supports it. The screen content
+ * is protected from screenshots and the recents preview (FLAG_SECURE).
+ */
+class LockActivity : AppCompatActivity() {
+
+    private val pin = StringBuilder()
+    private var checking = false
+
+    private lateinit var dots: List<View>
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.setFlags(
+            WindowManager.LayoutParams.FLAG_SECURE,
+            WindowManager.LayoutParams.FLAG_SECURE
+        )
+        setContentView(R.layout.activity_lock)
+
+        dots = listOf(
+            findViewById(R.id.dot1),
+            findViewById(R.id.dot2),
+            findViewById(R.id.dot3),
+            findViewById(R.id.dot4)
+        )
+
+        bindKeys()
+        showBiometric()
+    }
+
+    private fun bindKeys() {
+        val ids = listOf(
+            R.id.key1 to '1', R.id.key2 to '2', R.id.key3 to '3',
+            R.id.key4 to '4', R.id.key5 to '5', R.id.key6 to '6',
+            R.id.key7 to '7', R.id.key8 to '8', R.id.key9 to '9',
+            R.id.key0 to '0'
+        )
+        for ((id, digit) in ids) {
+            findViewById<MaterialButton>(id).setOnClickListener { onDigit(digit) }
+        }
+        findViewById<MaterialButton>(R.id.keyBackspace).setOnClickListener { onBackspace() }
+        findViewById<MaterialButton>(R.id.biometricButton).setOnClickListener { showBiometric() }
+    }
+
+    private fun onDigit(digit: Char) {
+        if (checking || pin.length >= PIN_LENGTH) return
+        pin.append(digit)
+        updateDots(animateIndex = pin.length - 1)
+        if (pin.length == PIN_LENGTH) {
+            checking = true
+            window.decorView.postDelayed({ verify() }, 120)
+        }
+    }
+
+    private fun onBackspace() {
+        if (checking || pin.isEmpty()) return
+        pin.setLength(pin.length - 1)
+        updateDots(animateIndex = -1)
+    }
+
+    private fun verify() {
+        if (AppLock.verify(this, pin.toString())) {
+            unlock()
+        } else {
+            wrongPin()
+        }
+    }
+
+    private fun wrongPin() {
+        val row = findViewById<View>(R.id.dotsRow)
+        val shake = ObjectAnimator.ofFloat(
+            row, View.TRANSLATION_X,
+            0f, -12f, 12f, -9f, 9f, -5f, 5f, 0f
+        )
+        shake.duration = 420
+        shake.start()
+        window.decorView.postDelayed({
+            pin.clear()
+            updateDots(animateIndex = -1)
+            checking = false
+        }, 250)
+    }
+
+    private fun unlock() {
+        AppLock.unlocked = true
+        finish()
+    }
+
+    private fun updateDots(animateIndex: Int) {
+        for ((index, dot) in dots.withIndex()) {
+            val filled = index < pin.length
+            dot.setBackgroundResource(
+                if (filled) R.drawable.bg_dot_filled else R.drawable.bg_dot_empty
+            )
+            if (index == animateIndex && filled) {
+                dot.scaleX = 1.35f
+                dot.scaleY = 1.35f
+                dot.animate().scaleX(1f).scaleY(1f).setDuration(180).start()
+            }
+        }
+    }
+
+    private fun showBiometric() {
+        val can = BiometricManager.from(this)
+            .canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK)
+        if (can != BiometricManager.BIOMETRIC_SUCCESS) return
+
+        findViewById<View>(R.id.biometricButton).visibility = View.VISIBLE
+
+        val prompt = BiometricPrompt(
+            this,
+            ContextCompat.getMainExecutor(this),
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    unlock()
+                }
+            }
+        )
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(getString(R.string.lock_title))
+            .setSubtitle(getString(R.string.lock_subtitle))
+            .setNegativeButtonText(getString(R.string.lock_use_pin))
+            .build()
+        prompt.authenticate(info)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        // The back button must not bypass the lock - go home instead.
+        moveTaskToBack(true)
+    }
+
+    companion object {
+        private const val PIN_LENGTH = 4
+    }
+}
