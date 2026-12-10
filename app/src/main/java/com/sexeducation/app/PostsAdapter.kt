@@ -49,7 +49,7 @@ class PostsAdapter(
 
     fun append(posts: List<Post>) {
         if (posts.isEmpty()) return
-        val lastDate = rows.filterIsInstance<Row.PostRow>().lastOrNull()?.dateKey()
+        val lastDate = rows.filterIsInstance<Row.PostRow>().lastOrNull()?.post?.dateKey()
         val insertAt = rows.size - if (rows.lastOrNull() is Row.Loading) 1 else 0
         val newRows = buildRows(posts, continueAfterDate = lastDate)
         rows.addAll(insertAt, newRows)
