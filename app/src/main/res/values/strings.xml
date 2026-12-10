@@ -19,4 +19,19 @@
     <string name="badge_new">New</string>
     <string name="section_today">Today</string>
     <string name="section_yesterday">Yesterday</string>
+
+    <string name="ai_describe_button">AI Description</string>
+    <string name="ai_generating">Generating…</string>
+    <string name="ai_description_offline_note">Generated on your device — add an API key in AI Settings for richer AI descriptions</string>
+    <string name="ai_error">Could not generate a description. Try again.</string>
+    <string name="ai_describe_all_started">Generating descriptions…</string>
+    <string name="ai_describe_all_done">All descriptions ready</string>
+    <string name="menu_ai_settings">AI settings</string>
+    <string name="menu_describe_all">Generate all descriptions</string>
+    <string name="ai_settings_title">AI settings</string>
+    <string name="ai_settings_hint">Gemini API key (optional)</string>
+    <string name="ai_settings_note">Descriptions always work: without a key they are generated offline on your device. Add a free Google Gemini API key for richer, AI-written descriptions.</string>
+    <string name="ai_settings_get_key">Get a free key</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
 </resources>

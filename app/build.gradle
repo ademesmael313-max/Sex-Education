@@ -11,8 +11,8 @@ android {
         applicationId "com.sexeducation.app"
         minSdk 26
         targetSdk 34
-        versionCode 3
-        versionName "1.2"
+        versionCode 4
+        versionName "1.3"
     }
 
     signingConfigs {
@@ -60,6 +60,8 @@ dependencies {
 
     // HTML parsing of the public t.me/s/ channel feed
     implementation 'org.jsoup:jsoup:1.17.2'
+    // HTTP client for the Gemini AI description requests
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     // Fast image loading for post photos
     implementation 'io.coil-kt:coil:2.6.0'
     // Shimmer skeleton loading effect
