@@ -59,6 +59,12 @@
             android:name=".PhotoActivity"
             android:exported="false"
             android:theme="@style/Theme.SexEducation.Photo" />
+
+        <activity
+            android:name=".VideoPlayerActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false"
+            android:theme="@style/Theme.SexEducation.Video" />
     </application>
 
 </manifest>

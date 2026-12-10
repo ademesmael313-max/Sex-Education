@@ -7,6 +7,7 @@ A native Android app that **tracks the [t.me/Sex_educationo](https://t.me/Sex_ed
 - 🗓 **Date sections** between posts (Today / Yesterday / 12 Mar 2026) so the feed reads like a timeline
 - 🏷 **NEW badges** on posts published since you last opened the app
 - 🖼️ **Fullscreen photo viewer** with pinch-to-zoom, pan and a shared-element transition that flies the image in from the feed
+- 🎬 **In-app video player** — tapping a video post plays it inside the app in a fullscreen dark player (no jump to Telegram)
 - ✨ **Animated UI**: splash screen, shimmer skeleton, staggered card cascade, slide-in pages while scrolling history, collapsing channel header with parallax watermark, scroll-to-top button, edge-to-edge layout, dark mode
 - ⬇️ Endless scrolling — keeps loading older posts automatically
 - 🔔 **New-post notifications** — a background check runs roughly every 15 minutes and notifies you when the channel publishes something new

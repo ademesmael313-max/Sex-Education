@@ -77,4 +77,7 @@
     <string name="listen_button">Listen to this post</string>
     <string name="stop">Stop</string>
     <string name="tts_voice_fallback">No voice installed for this language — reading with the default voice</string>
+
+    <string name="video_error">Could not load the video. Check your connection.</string>
+    <string name="retry">Retry</string>
 </resources>

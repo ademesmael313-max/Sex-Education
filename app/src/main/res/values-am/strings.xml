@@ -78,4 +78,7 @@
     <string name="listen_button">ይህን ልጥፍ አድምስ</string>
     <string name="stop">አቁም</string>
     <string name="tts_voice_fallback">ለዚህ ቋንቋ የድምፅ መንገድ አልተጫነም — በመሣሪያው ነባር ድምፅ እየተነበበ ነው</string>
+
+    <string name="video_error">ቪዲዮውን ማጫን አልተቻለም። ተያያዙን ያረጋግጡ።</string>
+    <string name="retry">እንደገና ሞክር</string>
 </resources>

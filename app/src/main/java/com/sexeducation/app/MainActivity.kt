@@ -112,7 +112,9 @@ class MainActivity : AppCompatActivity() {
             aiService = aiService,
             translationService = translationService,
             onPostClick = { post -> openPost(post) },
-            onMediaClick = { media, sharedView -> openPhoto(media, sharedView) },
+            onMediaClick = { post, media, sharedView ->
+                if (media.isVideo) openVideo(post.id) else openPhoto(media, sharedView)
+            },
             onListen = { post, text, langTag ->
                 if (text.isNotBlank()) audioPlayer.toggle(post.id, text, langTag)
             }
@@ -323,6 +325,21 @@ class MainActivity : AppCompatActivity() {
             .forEach { media ->
                 loader.enqueue(ImageRequest.Builder(this).data(media.url).build())
             }
+    }
+
+    /** Opens the in-app video player for a post's video. */
+    private fun openVideo(postId: Long) {
+        try {
+            startActivity(
+                Intent(this, VideoPlayerActivity::class.java)
+                    .putExtra(VideoPlayerActivity.EXTRA_POST_ID, postId)
+            )
+            @Suppress("DEPRECATION")
+            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+        } catch (e: Exception) {
+            // Fallback: open the post in Telegram.
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("${ChannelConfig.CHANNEL_URL}/$postId")))
+        }
     }
 
     /** Opens the fullscreen photo viewer, flying the image in from the feed. */

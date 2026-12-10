@@ -38,7 +38,7 @@ class PostsAdapter(
     private val aiService: AiDescriptionService,
     private val translationService: TranslationService,
     private val onPostClick: (Post) -> Unit,
-    private val onMediaClick: (Media, ImageView) -> Unit,
+    private val onMediaClick: (Post, Media, ImageView) -> Unit,
     private val onListen: (post: Post, text: String, langTag: String?) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
@@ -412,7 +412,7 @@ class PostsAdapter(
             translating: Boolean,
             targetLangName: String,
             onPostClick: (Post) -> Unit,
-            onMediaClick: (Media, ImageView) -> Unit,
+            onMediaClick: (Post, Media, ImageView) -> Unit,
             onDescribe: () -> Unit,
             onTranslate: () -> Unit,
             onPickLanguage: () -> Unit,
@@ -493,7 +493,7 @@ class PostsAdapter(
                 val image = frame.findViewById<ImageView>(R.id.mediaImage)
                 val play = frame.findViewById<ImageView>(R.id.playOverlay)
                 image.transitionName = m.url
-                image.setOnClickListener { onMediaClick(m, image) }
+                image.setOnClickListener { onMediaClick(post, m, image) }
                 image.load(m.url) { crossfade(true) }
                 play.visibility = if (m.isVideo) View.VISIBLE else View.GONE
                 mediaContainer.addView(frame)

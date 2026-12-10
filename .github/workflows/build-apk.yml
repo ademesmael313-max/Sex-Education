@@ -68,11 +68,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.7 > /dev/null 2>&1; then
-            gh release upload v1.7 Sex-Education.apk --clobber
+          if gh release view v1.8 > /dev/null 2>&1; then
+            gh release upload v1.8 Sex-Education.apk --clobber
           else
-            gh release create v1.7 Sex-Education.apk \
+            gh release create v1.8 Sex-Education.apk \
               --target "$GITHUB_SHA" \
-              --title "Sex Education v1.7" \
-              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.7: Listen button on every post - text-to-speech reads posts aloud; if a translation is open it reads that (e.g. Amharic), with a graceful fallback to the default voice. Playback stops when leaving the app. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
+              --title "Sex Education v1.8" \
+              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.8: In-app video player - tapping a video post now plays it inside the app in a fullscreen dark player (Telegram post embed), with a close button and retry on network errors. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
           fi
