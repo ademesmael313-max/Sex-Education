@@ -14,6 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      checks: write
     steps:
       - name: Check out code
         uses: actions/checkout@v4
@@ -33,7 +34,24 @@ jobs:
       - name: Build release APK
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleRelease --stacktrace --no-daemon
+          set -o pipefail
+          ./gradlew :app:assembleRelease --stacktrace --no-daemon 2>&1 | tee gradle-output.log
+
+      - name: Publish error details as check run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          SUMMARY=$(grep -E -B 3 -A 12 "FAILURE|error:|Caused by|Execution failed|\* What went wrong" gradle-output.log | tail -n 150 || true)
+          if [ -z "$SUMMARY" ]; then SUMMARY=$(tail -n 80 gradle-output.log); fi
+          {
+            echo -n '{"name":"Build error details","head_sha":"'"$HEAD_SHA"'","status":"completed","conclusion":"failure",'
+            echo -n '"output":{"title":"Gradle build output (errors)","summary":"'
+            printf '%s' "$SUMMARY" | python3 -c 'import sys,json; print(json.dumps(sys.stdin.read())[1:-1], end="")'
+            echo '"}}'
+          } > payload.json
+          gh api --method POST repos/ademesmael313-max/Sex-Education/check-runs --input payload.json > /dev/null
 
       - name: Stage APK
         run: |
