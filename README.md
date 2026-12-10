@@ -1,11 +1,12 @@
 # Sex Education — Telegram Channel Tracker (Android)
 
-A small, native Android app that **tracks the [t.me/Sex_educationo](https://t.me/Sex_educationo) Telegram channel**:
+A native Android app that **tracks the [t.me/Sex_educationo](https://t.me/Sex_educationo) Telegram channel**:
 
-- 📱 Full feed of all channel posts (text with links and emojis, photos, video thumbnails, view counts, dates)
+- 📱 Full feed of all channel posts — text with links and emojis, photos, video thumbnails, view counts and dates
+- 🖼️ **Fullscreen photo viewer** with pinch-to-zoom, pan and a shared-element transition that flies the image in from the feed
+- ✨ **Animated UI**: splash screen, shimmer skeleton while loading, staggered card reveal, collapsing channel header, scroll-to-top button, dark mode
 - ⬇️ Endless scrolling — keeps loading older posts automatically
 - 🔔 **New-post notifications** — a background check runs roughly every 15 minutes and notifies you when the channel publishes something new
-- 🌙 Material 3 design with automatic dark mode
 - 🔗 Tap a post to open it in Telegram
 
 No Telegram API token or bot is needed: the app reads the channel's **public web feed** (`https://t.me/s/Sex_educationo`), which is available for every public channel.
@@ -14,28 +15,44 @@ No Telegram API token or bot is needed: the app reads the channel's **public web
 
 Every push to this repository is built automatically by [GitHub Actions](.github/workflows/build-apk.yml):
 
-**Download the APK here: https://github.com/ademesmael313-max/Sex-Education/releases/latest**
+**Download the APK here: https://github.com/ademesmael313-max/Sex-Education/releases/latest/download/Sex-Education.apk**
 
-To install on your phone: download `Sex-Education-v1.0.apk`, open it, and allow "Install unknown apps" when Android asks (Settings → Apps → Special app access → Install unknown apps, depending on your Android version). The APK is signed with the key stored in `keystore/release.p12`, so future versions install as updates on top of it.
+Or scan this QR code with your phone:
+
+![Download QR code](download-qr.png)
+
+To install on your phone: download the APK, open it, and allow "Install unknown apps" when Android asks. The APK is signed with the key stored in `keystore/release.p12`, so future versions install as updates on top of it.
+
+## 🛠️ Open in Android Studio
+
+The project is a standard Gradle project with the wrapper included — nothing else to configure:
+
+1. Clone the repository (`git clone https://github.com/ademesmael313-max/Sex-Education.git`) or download it as a ZIP
+2. In Android Studio: **File → Open…** and select the project folder
+3. Let Gradle sync (first sync downloads dependencies — requires internet)
+4. Connect a phone with USB debugging (or start an emulator) and press **Run ▶**
+
+Requirements: Android Studio Koala or newer (any recent version), JDK 17 (bundled with Android Studio), Android SDK platform 34 (Android Studio installs it on request).
+
+Command line alternative:
+
+```bash
+./gradlew :app:assembleDebug      # debug APK
+./gradlew :app:assembleRelease    # signed release APK
+```
 
 ## ⚙️ Changing the tracked channel
 
 Open `app/src/main/java/com/sexeducation/app/ChannelConfig.kt` and change `CHANNEL_USERNAME`, then push — CI rebuilds the APK automatically.
 
-## 🛠️ Building locally
-
-Requirements: JDK 17, Android SDK (platform 34), Gradle 8.9+.
-
-```bash
-gradle :app:assembleRelease
-# APK: app/build/outputs/apk/release/app-release.apk
-```
-
 ## Project layout
 
 ```
+gradlew, gradle/wrapper/     Gradle wrapper (open and build in Android Studio)
 app/src/main/java/com/sexeducation/app/
-  MainActivity.kt       Feed screen, pull-to-refresh, endless scroll
+  MainActivity.kt       Feed screen: splash, shimmer, animations, endless scroll
+  PhotoActivity.kt      Fullscreen photo viewer (shared-element transition)
+  ZoomableImageView.kt  Pinch-to-zoom / pan / double-tap image view
   PostsAdapter.kt       RecyclerView adapter rendering each post
   TelegramParser.kt     Parses the public t.me/s/ HTML into posts
   ChannelRepository.kt  Downloads the feed (Jsoup)

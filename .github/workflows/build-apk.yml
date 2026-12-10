@@ -24,11 +24,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
       - name: Ensure Android SDK components
         run: |
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -36,22 +31,24 @@ jobs:
           "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-34" "build-tools;34.0.0" > /dev/null
 
       - name: Build release APK
-        run: gradle :app:assembleRelease --stacktrace --no-daemon
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease --stacktrace --no-daemon
 
       - name: Stage APK
         run: |
-          cp app/build/outputs/apk/release/app-release.apk Sex-Education-v1.0.apk
-          ls -lh Sex-Education-v1.0.apk
+          cp app/build/outputs/apk/release/app-release.apk Sex-Education.apk
+          ls -lh Sex-Education.apk
 
       - name: Publish to GitHub Releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.0 > /dev/null 2>&1; then
-            gh release upload v1.0 Sex-Education-v1.0.apk --clobber
+          if gh release view v1.1 > /dev/null 2>&1; then
+            gh release upload v1.1 Sex-Education.apk --clobber
           else
-            gh release create v1.0 Sex-Education-v1.0.apk \
+            gh release create v1.1 Sex-Education.apk \
               --target "$GITHUB_SHA" \
-              --title "Sex Education v1.0" \
-              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel: full post feed with photos and videos, endless scrolling, and new-post notifications. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
+              --title "Sex Education v1.1" \
+              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.1: animated splash screen, shimmer loading, fullscreen photo viewer with pinch-to-zoom and shared-element transitions, collapsing channel header, scroll-to-top button and a polished Material 3 design with dark mode. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
           fi

@@ -1,6 +1,4 @@
 <resources>
-    <style name="Theme.SexEducation" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">#4DB6AC</item>
-        <item name="colorOnPrimary">#00352F</item>
-    </style>
+    <!-- Overflow menu is dark in night mode. -->
+    <style name="PopupOverlay" parent="android:ThemeOverlay.Material.Dark" />
 </resources>

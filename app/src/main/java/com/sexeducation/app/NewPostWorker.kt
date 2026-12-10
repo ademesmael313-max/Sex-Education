@@ -85,6 +85,7 @@ class NewPostWorker(appContext: Context, params: WorkerParameters) :
 
         val notification = NotificationCompat.Builder(context, NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_heart)
+            .setColor(ContextCompat.getColor(context, R.color.md_primary))
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

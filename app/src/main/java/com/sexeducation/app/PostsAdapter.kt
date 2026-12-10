@@ -15,9 +15,15 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-/** Shows the list of posts, newest first, with a small loading footer while fetching more. */
-class PostsAdapter(private val onPostClick: (Post) -> Unit) :
-    RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+/**
+ * Shows the list of posts, newest first, with a small loading footer while
+ * fetching more. Post text supports links; images open the fullscreen photo
+ * viewer with a shared-element transition.
+ */
+class PostsAdapter(
+    private val onPostClick: (Post) -> Unit,
+    private val onMediaClick: (Media, ImageView) -> Unit
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private val posts = mutableListOf<Post>()
     private var footerShown = false
@@ -61,8 +67,7 @@ class PostsAdapter(private val onPostClick: (Post) -> Unit) :
         if (position >= posts.size) return
         val post = posts[position]
         if (holder is PostViewHolder) {
-            holder.bind(post)
-            holder.itemView.setOnClickListener { onPostClick(post) }
+            holder.bind(post, onPostClick, onMediaClick)
         }
     }
 
@@ -74,8 +79,14 @@ class PostsAdapter(private val onPostClick: (Post) -> Unit) :
         private val views: TextView = view.findViewById(R.id.postViews)
         private val date: TextView = view.findViewById(R.id.postDate)
 
-        fun bind(post: Post) {
+        fun bind(
+            post: Post,
+            onPostClick: (Post) -> Unit,
+            onMediaClick: (Media, ImageView) -> Unit
+        ) {
             val context = itemView.context
+
+            itemView.setOnClickListener { onPostClick(post) }
 
             if (post.textHtml == null) {
                 text.visibility = View.GONE
@@ -92,6 +103,8 @@ class PostsAdapter(private val onPostClick: (Post) -> Unit) :
                     .inflate(R.layout.item_media, mediaContainer, false) as FrameLayout
                 val image = frame.findViewById<ImageView>(R.id.mediaImage)
                 val play = frame.findViewById<ImageView>(R.id.playOverlay)
+                image.transitionName = m.url
+                image.setOnClickListener { onMediaClick(m, image) }
                 image.load(m.url) { crossfade(true) }
                 play.visibility = if (m.isVideo) View.VISIBLE else View.GONE
                 mediaContainer.addView(frame)

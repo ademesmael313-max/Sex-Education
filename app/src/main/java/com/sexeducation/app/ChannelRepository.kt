@@ -12,13 +12,14 @@ class ChannelRepository {
     data class Feed(
         /** Newest post first. */
         val posts: List<Post>,
-        val channelTitle: String?
+        val channelTitle: String?,
+        val channelDescription: String?
     )
 
     suspend fun fetchFeed(): Feed = withContext(Dispatchers.IO) {
         val doc = fetchDoc(ChannelConfig.WEB_FEED_URL)
         val result = TelegramParser.parse(doc)
-        Feed(result.posts, result.channelTitle)
+        Feed(result.posts, result.channelTitle, result.channelDescription)
     }
 
     /** Loads posts older than [beforeId] (used for endless scrolling). */

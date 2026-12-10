@@ -11,8 +11,8 @@ android {
         applicationId "com.sexeducation.app"
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.1"
     }
 
     signingConfigs {
@@ -54,8 +54,13 @@ dependencies {
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.7.0'
     implementation 'androidx.work:work-runtime-ktx:2.9.1'
 
+    // Animated splash screen (Android 12 style, backported)
+    implementation 'androidx.core:core-splashscreen:1.0.1'
+
     // HTML parsing of the public t.me/s/ channel feed
     implementation 'org.jsoup:jsoup:1.17.2'
     // Fast image loading for post photos
     implementation 'io.coil-kt:coil:2.6.0'
+    // Shimmer skeleton loading effect
+    implementation 'com.facebook.shimmer:shimmer:0.5.0'
 }

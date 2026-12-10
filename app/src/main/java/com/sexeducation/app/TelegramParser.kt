@@ -12,7 +12,11 @@ import org.jsoup.nodes.Element
  */
 object TelegramParser {
 
-    data class ParseResult(val posts: List<Post>, val channelTitle: String?)
+    data class ParseResult(
+        val posts: List<Post>,
+        val channelTitle: String?,
+        val channelDescription: String?
+    )
 
     /** Matches background-image: url('https://...') inside a style attribute. */
     private val BG_IMAGE = Regex("""url\(\s*["']?([^"')]+?)["']?\s*\)""")
@@ -65,7 +69,11 @@ object TelegramParser {
             ?.attr("content")
             ?.takeIf { it.isNotBlank() }
 
-        return ParseResult(posts, channelTitle)
+        val channelDescription = doc.selectFirst("meta[property=og:description]")
+            ?.attr("content")
+            ?.takeIf { it.isNotBlank() }
+
+        return ParseResult(posts, channelTitle, channelDescription)
     }
 
     /** Renders the text of a post as plain text (used for notifications). */
