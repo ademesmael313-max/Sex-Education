@@ -152,6 +152,15 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- AI topic tags (tap to filter the feed by topic) -->
+        <LinearLayout
+            android:id="@+id/tagChips"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal"
+            android:visibility="gone" />
+
         <!-- ✨ Describe + 🌐 Translate + 🔊 Listen buttons at the bottom of every post -->
         <LinearLayout
             android:layout_width="match_parent"

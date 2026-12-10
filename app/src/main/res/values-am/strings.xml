@@ -99,4 +99,24 @@
     <string name="save_image">ምስል አስቀምጥ</string>
     <string name="bookmark_added">ወደ ምልክት የተደረጉ ተቀምጧል</string>
     <string name="bookmark_removed">ከምልክት የተደረጉ ተወግዷል</string>
+
+    <string name="filter_all">ሁሉም</string>
+    <string name="filter_unread">ያልተነበቡ</string>
+    <string name="mark_all_read">ሁሉንም እንደተነበቡ ምልክት</string>
+    <string name="caught_up">ሁሉንም አንብበዋል 🎉</string>
+    <string name="filter_no_topic">በዚህ ርዕስ ላይ እስካሁን ልጥፍ የለም</string>
+
+    <string name="topic_puberty">ወጣትነት</string>
+    <string name="topic_relationships">ግንኙነቶች</string>
+    <string name="topic_consent">ፈቃደኝነት</string>
+    <string name="topic_safety">ደህንነት</string>
+    <string name="topic_health">ጤና</string>
+    <string name="topic_contraception">የወሊድ መቆጣጠሪያ</string>
+    <string name="topic_sti">ኤስቲአይና ኤችአይቪ</string>
+    <string name="topic_pregnancy">እርግዝና</string>
+    <string name="topic_identity">ማንነት</string>
+    <string name="topic_myths">እውነትና ውሸት</string>
+    <string name="topic_qa">ጥያቄና መልስ</string>
+    <string name="topic_media">መገናኛ</string>
+    <string name="topic_general">አጠቃላይ</string>
 </resources>
