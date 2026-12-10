@@ -1,0 +1,75 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+concurrency:
+  group: apk-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      checks: write
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Ensure Android SDK components
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-34" "build-tools;34.0.0" > /dev/null
+
+      - name: Build release APK
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew :app:assembleRelease --stacktrace --no-daemon 2>&1 | tee gradle-output.log
+
+      - name: Publish error details as check run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          SUMMARY=$(grep -E "^e: " gradle-output.log | head -n 60 || true)
+          if [ -z "$SUMMARY" ]; then
+            SUMMARY=$(grep -E -B 3 -A 12 "FAILURE|error:|Caused by|Execution failed|\* What went wrong" gradle-output.log | tail -n 150 || true)
+          fi
+          if [ -z "$SUMMARY" ]; then SUMMARY=$(tail -n 80 gradle-output.log); fi
+          {
+            echo -n '{"name":"Build error details","head_sha":"'"$HEAD_SHA"'","status":"completed","conclusion":"failure",'
+            echo -n '"output":{"title":"Gradle build output (errors)","summary":"'
+            printf '%s' "$SUMMARY" | python3 -c 'import sys,json; print(json.dumps(sys.stdin.read())[1:-1], end="")'
+            echo '"}}'
+          } > payload.json
+          gh api --method POST repos/ademesmael313-max/Sex-Education/check-runs --input payload.json > /dev/null
+
+      - name: Stage APK
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk Sex-Education.apk
+          ls -lh Sex-Education.apk
+
+      - name: Publish to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.1 > /dev/null 2>&1; then
+            gh release upload v1.1 Sex-Education.apk --clobber
+          else
+            gh release create v1.1 Sex-Education.apk \
+              --target "$GITHUB_SHA" \
+              --title "Sex Education v1.1" \
+              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.1: animated splash screen, shimmer loading, fullscreen photo viewer with pinch-to-zoom and shared-element transitions, collapsing channel header, scroll-to-top button and a polished Material 3 design with dark mode. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
+          fi

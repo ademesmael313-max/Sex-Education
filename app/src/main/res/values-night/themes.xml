@@ -1,0 +1,4 @@
+<resources>
+    <!-- Overflow menu is dark in night mode. -->
+    <style name="PopupOverlay" parent="android:ThemeOverlay.Material.Dark" />
+</resources>

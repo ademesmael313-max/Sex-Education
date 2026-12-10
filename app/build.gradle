@@ -1,0 +1,66 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.sexeducation.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.sexeducation.app"
+        minSdk 26
+        targetSdk 34
+        versionCode 2
+        versionName "1.1"
+    }
+
+    signingConfigs {
+        release {
+            // Self-signed key committed with the repo so every build has the
+            // same signature (updates install over the old APK).
+            storeFile file("../keystore/release.p12")
+            storeType "PKCS12"
+            storePassword "sexeducation2024"
+            keyAlias "sexeducation"
+            keyPassword "sexeducation2024"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.7.0'
+    implementation 'androidx.work:work-runtime-ktx:2.9.1'
+
+    // Animated splash screen (Android 12 style, backported)
+    implementation 'androidx.core:core-splashscreen:1.0.1'
+
+    // HTML parsing of the public t.me/s/ channel feed
+    implementation 'org.jsoup:jsoup:1.17.2'
+    // Fast image loading for post photos
+    implementation 'io.coil-kt:coil:2.6.0'
+    // Shimmer skeleton loading effect
+    implementation 'com.facebook.shimmer:shimmer:0.5.0'
+}
