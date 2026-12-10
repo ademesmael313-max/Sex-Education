@@ -1,27 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:fitsSystemWindows="true">
 
         <com.google.android.material.appbar.CollapsingToolbarLayout
             android:id="@+id/collapsingToolbar"
             android:layout_width="match_parent"
-            android:layout_height="196dp"
+            android:layout_height="224dp"
             android:background="@drawable/bg_header"
-            app:collapsedTitleTextColor="@color/white"
+            app:collapsedTitleTextAppearance="@style/TextAppearance.App.Header.Collapsed"
             app:contentScrim="@color/appbar_scrim"
-            app:expandedTitleMarginBottom="24dp"
+            app:expandedTitleMarginBottom="28dp"
             app:expandedTitleMarginEnd="20dp"
             app:expandedTitleMarginStart="20dp"
-            app:expandedTitleTextColor="@color/white"
+            app:expandedTitleTextAppearance="@style/TextAppearance.App.Header"
             app:layout_scrollFlags="scroll|exitUntilCollapsed"
             app:title="@string/app_name">
+
+            <!-- Decorative watermark heart, parallaxes away when scrolling -->
+            <ImageView
+                android:layout_width="150dp"
+                android:layout_height="150dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="48dp"
+                android:layout_marginEnd="-26dp"
+                android:alpha="0.10"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_stat_heart"
+                app:layout_collapseMode="parallax"
+                app:layout_collapseParallaxMultiplier="0.62"
+                app:tint="@color/white" />
 
             <TextView
                 android:id="@+id/channelDescription"
@@ -30,11 +46,11 @@
                 android:layout_gravity="bottom"
                 android:layout_marginStart="20dp"
                 android:layout_marginEnd="20dp"
-                android:layout_marginBottom="62dp"
+                android:layout_marginBottom="66dp"
                 android:ellipsize="end"
+                android:lineSpacingExtra="3dp"
                 android:maxLines="2"
-                android:textColor="@color/appbar_subtitle"
-                android:textSize="13sp"
+                android:textAppearance="@style/TextAppearance.App.Header.Description"
                 android:visibility="gone"
                 app:layout_collapseMode="parallax"
                 app:layout_collapseParallaxMultiplier="0.5" />
@@ -64,7 +80,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
-                android:paddingBottom="96dp"
+                android:paddingBottom="110dp"
                 android:scrollbars="vertical" />
 
             <com.facebook.shimmer.ShimmerFrameLayout
@@ -80,6 +96,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
+
+                    <include layout="@layout/item_section_header" />
 
                     <include layout="@layout/item_post_skeleton" />
 

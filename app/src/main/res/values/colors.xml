@@ -39,6 +39,10 @@
     <color name="skeleton_block">#E3EAE8</color>
     <!-- Splash screen -->
     <color name="splash_bg">#00564E</color>
+    <!-- Meta pills (views / date chips on each post) -->
+    <color name="meta_pill_bg">#E7EFEC</color>
+    <!-- NEW badge on unseen posts -->
+    <color name="badge_new_bg">@color/md_tertiary_container</color>
     <!-- Launcher -->
     <color name="ic_launcher_background">#00695C</color>
     <color name="white">#FFFFFF</color>
