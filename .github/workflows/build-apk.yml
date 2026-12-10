@@ -34,11 +34,11 @@ jobs:
       - name: Run startup smoke tests (Robolectric)
         run: |
           chmod +x gradlew
-          set -o pipefail
-          ./gradlew :app:testReleaseUnitTest --stacktrace --no-daemon 2>&1 | tee gradle-output.log
-          STATUS=${PIPESTATUS[0]}
+          STATUS=0
+          ./gradlew :app:testReleaseUnitTest --stacktrace --no-daemon 2>&1 | tee gradle-output.log || STATUS=1
           # Emit full failure traces with markers for the error capture.
-          python3 - <<'PY' >> gradle-output.log 2>/dev/null || true
+          # (Must run even when tests fail, so no `set -e` abort here.)
+          python3 - <<'PY' >> gradle-output.log 2>&1 || true
           import glob, xml.etree.ElementTree as ET
           for f in glob.glob('app/build/test-results/testReleaseUnitTest/*.xml'):
               root = ET.parse(f).getroot()
