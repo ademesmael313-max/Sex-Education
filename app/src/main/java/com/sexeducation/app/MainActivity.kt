@@ -65,6 +65,15 @@ class MainActivity : AppCompatActivity() {
     private val repo = ChannelRepository()
     private val aiService = AiDescriptionService(this)
     private val translationService = TranslationService(this)
+    private val audioPlayer by lazy {
+        PostAudioPlayer(
+            context = this,
+            onSpeakingChanged = { postId -> adapter.onSpeakingChanged(postId) },
+            onVoiceFallback = {
+                Toast.makeText(this, R.string.tts_voice_fallback, Toast.LENGTH_LONG).show()
+            }
+        )
+    }
 
     private var loadingOlder = false
     private var reachedEnd = false
@@ -103,7 +112,10 @@ class MainActivity : AppCompatActivity() {
             aiService = aiService,
             translationService = translationService,
             onPostClick = { post -> openPost(post) },
-            onMediaClick = { media, sharedView -> openPhoto(media, sharedView) }
+            onMediaClick = { media, sharedView -> openPhoto(media, sharedView) },
+            onListen = { post, text, langTag ->
+                if (text.isNotBlank()) audioPlayer.toggle(post.id, text, langTag)
+            }
         )
         recycler.layoutManager = LinearLayoutManager(this)
         recycler.adapter = adapter
@@ -129,6 +141,7 @@ class MainActivity : AppCompatActivity() {
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStop(owner: LifecycleOwner) {
                 if (AppLock.isEnabled(this@MainActivity)) AppLock.unlocked = false
+                audioPlayer.stop()
             }
         })
 
@@ -349,6 +362,11 @@ class MainActivity : AppCompatActivity() {
             true
         }
         else -> super.onOptionsItemSelected(item)
+    }
+
+    override fun onDestroy() {
+        audioPlayer.shutdown()
+        super.onDestroy()
     }
 
     override fun onStart() {

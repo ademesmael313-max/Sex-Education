@@ -38,7 +38,8 @@ class PostsAdapter(
     private val aiService: AiDescriptionService,
     private val translationService: TranslationService,
     private val onPostClick: (Post) -> Unit,
-    private val onMediaClick: (Media, ImageView) -> Unit
+    private val onMediaClick: (Media, ImageView) -> Unit,
+    private val onListen: (post: Post, text: String, langTag: String?) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     sealed class Row {
@@ -70,6 +71,9 @@ class PostsAdapter(
 
     /** Posts whose translation box is expanded. */
     private val translatedExpanded = mutableSetOf<Long>()
+
+    /** Post currently being read aloud (driven by PostAudioPlayer). */
+    private var speakingPostId: Long? = null
 
     fun submit(posts: List<Post>, unseenFromId: Long? = null) {
         badgeFromId = unseenFromId ?: Long.MAX_VALUE
@@ -141,7 +145,19 @@ class PostsAdapter(
                     onMediaClick = onMediaClick,
                     onDescribe = { handleDescribeClick(postHolder, row.post) },
                     onTranslate = { handleTranslateClick(postHolder, row.post) },
-                    onPickLanguage = { showLanguagePicker() }
+                    onPickLanguage = { showLanguagePicker() },
+                    isSpeaking = speakingPostId == row.post.id,
+                    onListen = {
+                        val translation = translationFor(row.post)
+                            ?.takeIf { translatedExpanded.contains(row.post.id) }
+                        if (translation != null) {
+                            onListen(row.post, translation, translationService.targetLanguage())
+                        } else {
+                            val plain = row.post.textHtml
+                                ?.let { TelegramParser.toPlainText(it) }.orEmpty()
+                            onListen(row.post, plain, null)
+                        }
+                    }
                 )
             }
             Row.Loading -> Unit
@@ -208,6 +224,14 @@ class PostsAdapter(
     private fun notifyPostChanged(postId: Long) {
         val index = rows.indexOfFirst { it is Row.PostRow && it.post.id == postId }
         if (index >= 0) notifyItemChanged(index)
+    }
+
+    /** Called by the activity when TTS playback starts/stops on a post. */
+    fun onSpeakingChanged(postId: Long?) {
+        val previous = speakingPostId
+        speakingPostId = postId
+        previous?.let { notifyPostChanged(it) }
+        postId?.let { notifyPostChanged(it) }
     }
 
     private fun expandAiBox(holder: PostViewHolder, desc: AiDescriptionService.Description, animate: Boolean) {
@@ -374,6 +398,8 @@ class PostsAdapter(
         val translateResultContainer: LinearLayout = view.findViewById(R.id.translateResultContainer)
         val translateLangChip: TextView = view.findViewById(R.id.translateLangChip)
         val translateText: TextView = view.findViewById(R.id.translateText)
+        val listenButton: com.google.android.material.button.MaterialButton =
+            view.findViewById(R.id.listenButton)
 
         fun bind(
             post: Post,
@@ -389,7 +415,9 @@ class PostsAdapter(
             onMediaClick: (Media, ImageView) -> Unit,
             onDescribe: () -> Unit,
             onTranslate: () -> Unit,
-            onPickLanguage: () -> Unit
+            onPickLanguage: () -> Unit,
+            isSpeaking: Boolean,
+            onListen: () -> Unit
         ) {
             val context = itemView.context
 
@@ -422,6 +450,16 @@ class PostsAdapter(
             translateButton.setOnClickListener { onTranslate() }
             translateLangChip.text = targetLangName
             translateLangChip.setOnClickListener { onPickLanguage() }
+
+            // Listen: reads the post (or its open translation) aloud.
+            listenButton.visibility = if (hasText) View.VISIBLE else View.GONE
+            listenButton.setIconResource(if (isSpeaking) R.drawable.ic_stop else R.drawable.ic_volume_up)
+            listenButton.contentDescription =
+                context.getString(if (isSpeaking) R.string.stop else R.string.listen_button)
+            listenButton.setIconTintResource(
+                if (isSpeaking) R.color.md_primary else R.color.md_on_surface_variant
+            )
+            listenButton.setOnClickListener { onListen() }
 
             if (desc != null && expanded) {
                 aiDescriptionText.text = desc.text

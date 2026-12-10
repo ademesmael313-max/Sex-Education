@@ -74,4 +74,8 @@
     <string name="offline_banner">ከመስመር ውጭ ነዎት — የተቀመጡ ልጥፎች በማሳየት ላይ</string>
     <string name="data_saver">የዳታ ቆጣቢ</string>
     <string name="data_saver_desc">ፎቶዎች ሲያዩቸው ብቻ ይጫናሉ — ያነሰ የሞባይል ዳታ ይጠቀማል። የሚከፍቷቸው ልጥፎች በከፍተኛ ደረጃ ለማንበብ ይቆጠባሉ።</string>
+
+    <string name="listen_button">ይህን ልጥፍ አድምስ</string>
+    <string name="stop">አቁም</string>
+    <string name="tts_voice_fallback">ለዚህ ቋንቋ የድምፅ መንገድ አልተጫነም — በመሣሪያው ነባር ድምፅ እየተነበበ ነው</string>
 </resources>

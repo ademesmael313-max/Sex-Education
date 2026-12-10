@@ -73,4 +73,8 @@
     <string name="offline_banner">You’re offline — showing saved posts</string>
     <string name="data_saver">Data saver</string>
     <string name="data_saver_desc">Photos load only when you view them, using less mobile data. Posts you open are still saved for offline reading.</string>
+
+    <string name="listen_button">Listen to this post</string>
+    <string name="stop">Stop</string>
+    <string name="tts_voice_fallback">No voice installed for this language — reading with the default voice</string>
 </resources>
