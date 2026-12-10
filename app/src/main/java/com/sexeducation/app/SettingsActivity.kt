@@ -68,7 +68,7 @@ class SettingsActivity : AppCompatActivity() {
             translateLanguageValue.text = translationService.languageName(translationService.targetLanguage())
         }
         refreshLanguageValue()
-        changeLanguageButton.setOnClickListener { showLanguagePicker(refreshLanguageValue) }
+        changeLanguageButton.setOnClickListener { showLanguagePicker { refreshLanguageValue() } }
     }
 
     // --- discreet icon ------------------------------------------------------
