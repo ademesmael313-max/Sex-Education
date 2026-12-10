@@ -44,6 +44,8 @@ import coil.request.ImageRequest
 import com.facebook.shimmer.ShimmerFrameLayout
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
@@ -60,7 +62,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var emptyText: TextView
     private lateinit var scrollToTopFab: FloatingActionButton
     private lateinit var offlineBanner: TextView
+    private lateinit var filterChips: ChipGroup
     private lateinit var adapter: PostsAdapter
+
+    private var postsLoaded = false
 
     private val repo = ChannelRepository()
     private val aiService = AiDescriptionService(this)
@@ -105,6 +110,11 @@ class MainActivity : AppCompatActivity() {
         emptyText = findViewById(R.id.emptyText)
         scrollToTopFab = findViewById(R.id.scrollToTopFab)
         offlineBanner = findViewById(R.id.offlineBanner)
+        filterChips = findViewById(R.id.filterChips)
+
+        findViewById<android.widget.ImageButton>(R.id.markAllReadButton).setOnClickListener {
+            markAllRead()
+        }
 
         adapter = PostsAdapter(
             context = this,
@@ -119,7 +129,8 @@ class MainActivity : AppCompatActivity() {
                 if (text.isNotBlank()) audioPlayer.toggle(post.id, text, langTag)
             },
             onShare = { post -> sharePostAsCard(post) },
-            onBookmark = { post -> toggleBookmark(post) }
+            onBookmark = { post -> toggleBookmark(post) },
+            onTagClick = { topic -> applyFilter(PostsAdapter.Filter.Topic(topic)) }
         )
         recycler.layoutManager = LinearLayoutManager(this)
         recycler.adapter = adapter
@@ -200,9 +211,6 @@ class MainActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                // What was already seen before this refresh? Posts newer than
-                // that get a "NEW" badge so returning readers spot them fast.
-                val previouslySeenId = Tracker.lastSeenId(this@MainActivity)
                 val feed = repo.fetchFeed()
                 collapsingToolbar.title = feed.channelTitle ?: getString(R.string.app_name)
                 if (feed.channelDescription.isNullOrBlank()) {
@@ -215,8 +223,8 @@ class MainActivity : AppCompatActivity() {
                     firstSuccessfulLoad = false
                     recycler.scheduleLayoutAnimation()
                 }
-                val unseenFrom = if (previouslySeenId >= 0) previouslySeenId + 1 else null
-                adapter.submit(feed.posts, unseenFrom)
+                adapter.submit(feed.posts)
+                postsLoaded = true
                 reachedEnd = false
                 offlineBanner.visibility = View.GONE
                 // Save this page for offline reading.
@@ -228,6 +236,9 @@ class MainActivity : AppCompatActivity() {
                 }
                 // Posts seen in the app should not trigger a notification later.
                 Tracker.markSeen(this@MainActivity, feed.posts)
+                classifyTopics(feed.posts)
+                rebuildFilterChips()
+                updateFilterEmptyState()
             } catch (e: Exception) {
                 if (adapter.itemCount == 0) {
                     // No connection (or the feed failed): fall back to the
@@ -240,7 +251,10 @@ class MainActivity : AppCompatActivity() {
                             recycler.scheduleLayoutAnimation()
                         }
                         adapter.submit(cached)
+                        postsLoaded = true
                         offlineBanner.visibility = View.VISIBLE
+                        classifyTopics(cached)
+                        rebuildFilterChips()
                     } else {
                         emptyText.text = getString(R.string.error_load)
                         emptyView.visibility = View.VISIBLE
@@ -298,6 +312,8 @@ class MainActivity : AppCompatActivity() {
                     adapter.append(older)
                     // Older pages are part of the offline history too.
                     FeedCache.save(this@MainActivity, older)
+                    classifyTopics(older)
+                    rebuildFilterChips()
                 }
             } catch (e: Exception) {
                 // Network hiccup while scrolling: just try again on the next scroll.
@@ -309,6 +325,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openPost(post: Post) {
+        markPostRead(post)
         val url = "${ChannelConfig.CHANNEL_URL}/${post.id}"
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
@@ -331,6 +348,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Opens the in-app video player for a post's video. */
     private fun openVideo(postId: Long) {
+        adapter.allPosts().firstOrNull { it.id == postId }?.let { markPostRead(it) }
         try {
             startActivity(
                 Intent(this, VideoPlayerActivity::class.java)
@@ -346,6 +364,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Opens the fullscreen photo viewer (album swipe) from a tapped photo. */
     private fun openPhotoAlbum(post: Post, media: Media, sharedView: ImageView) {
+        markPostRead(post)
         val photoUrls = ArrayList(post.media.filter { !it.isVideo }.map { it.url })
         if (photoUrls.isEmpty()) photoUrls.add(media.url)
         val index = photoUrls.indexOf(media.url).coerceAtLeast(0)
@@ -360,6 +379,112 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) {
             // Fallback: open the image in the browser.
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(media.url)))
+        }
+    }
+
+    // --- feed filters & unread tracking ----------------------------------
+
+    private fun applyFilter(filter: PostsAdapter.Filter) {
+        adapter.setFilter(filter)
+        rebuildFilterChips()
+        updateFilterEmptyState()
+    }
+
+    /** Rebuilds the chip bar (All / Unread·N / topics) from adapter data. */
+    private fun rebuildFilterChips() {
+        filterChips.removeAllViews()
+        val current = adapter.currentFilter()
+
+        // All
+        filterChips.addView(chip(getString(R.string.filter_all), current is PostsAdapter.Filter.All) {
+            applyFilter(PostsAdapter.Filter.All)
+        })
+
+        // Unread (with count)
+        val unread = adapter.unreadCount()
+        filterChips.addView(
+            chip(
+                getString(R.string.filter_unread) + if (unread > 0) " · $unread" else "",
+                current is PostsAdapter.Filter.Unread
+            ) {
+                applyFilter(PostsAdapter.Filter.Unread)
+            }
+        )
+
+        // Topic chips (top 8 topics present in the loaded feed)
+        for ((topic, count) in adapter.topicCounts().take(8)) {
+            val label = TopicStore.displayName(this, topic) + " · $count"
+            filterChips.addView(
+                chip(label, current is PostsAdapter.Filter.Topic && current.topic == topic) {
+                    applyFilter(PostsAdapter.Filter.Topic(topic))
+                }
+            )
+        }
+    }
+
+    private fun chip(label: String, checked: Boolean, onClick: () -> Unit): Chip {
+        return Chip(this).apply {
+            text = label
+            isCheckable = true
+            isChecked = checked
+            setOnClickListener { onClick() }
+        }
+    }
+
+    /** Friendly empty state when a filter shows nothing. */
+    private fun updateFilterEmptyState() {
+        val filter = adapter.currentFilter()
+        if (postsLoaded && adapter.itemCount == 0 && filter !is PostsAdapter.Filter.All) {
+            emptyText.text = when (filter) {
+                is PostsAdapter.Filter.Unread -> getString(R.string.caught_up)
+                is PostsAdapter.Filter.Topic -> getString(R.string.filter_no_topic)
+                else -> return
+            }
+            emptyView.visibility = View.VISIBLE
+        } else if (postsLoaded && adapter.allPosts().isNotEmpty()) {
+            emptyView.visibility = View.GONE
+        }
+    }
+
+    /** Marks a post read and refreshes badges / chips / the Unread filter. */
+    private fun markPostRead(post: Post) {
+        if (!ReadStore.isUnread(this, post)) return
+        ReadStore.markRead(this, post)
+        rebuildFilterChips()
+        if (adapter.currentFilter() is PostsAdapter.Filter.Unread) {
+            adapter.refresh()
+            updateFilterEmptyState()
+        } else {
+            adapter.notifyRowChanged(post.id)
+        }
+    }
+
+    private fun markAllRead() {
+        ReadStore.markAllRead(this, adapter.allPosts())
+        if (adapter.currentFilter() is PostsAdapter.Filter.Unread) {
+            adapter.refresh()
+        } else {
+            adapter.notifyDataSetChanged()
+        }
+        rebuildFilterChips()
+        updateFilterEmptyState()
+    }
+
+    /** Classifies untagged posts (Gemini or offline) in the background. */
+    private fun classifyTopics(posts: List<Post>) {
+        if (TopicStore.tags(this, posts.firstOrNull()?.id ?: -1L) != null &&
+            posts.all { TopicStore.tags(this, it.id) != null }
+        ) return
+        lifecycleScope.launch {
+            try {
+                TopicClassifier.classify(this@MainActivity, posts)
+                runOnUiThread {
+                    adapter.notifyDataSetChanged()
+                    rebuildFilterChips()
+                }
+            } catch (e: Exception) {
+                // Classification is best-effort.
+            }
         }
     }
 

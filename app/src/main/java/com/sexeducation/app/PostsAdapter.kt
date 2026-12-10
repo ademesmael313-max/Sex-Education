@@ -15,6 +15,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
+import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -27,10 +28,9 @@ import java.time.format.DateTimeFormatter
  * Renders the feed as a list of rows: date section pills ("TODAY", "YESTERDAY",
  * "12 MAR 2026"), post cards, and an optional loading footer at the bottom.
  *
- * Every post card ends with two buttons:
- * - "AI Description" - generates/caches a description, expands it animated
- * - "Translate" - translates the post into the chosen language (Gemini or
- *   the free public engine), cached per post + language
+ * The visible rows respect the active [Filter]: All posts, unread posts only,
+ * or a single topic (AI topic tags). Every post card ends with Describe /
+ * Translate / Listen buttons and carries topic tag chips.
  */
 class PostsAdapter(
     private val context: Context,
@@ -41,20 +41,27 @@ class PostsAdapter(
     private val onMediaClick: (Post, Media, ImageView) -> Unit,
     private val onListen: (post: Post, text: String, langTag: String?) -> Unit,
     private val onShare: (Post) -> Unit,
-    private val onBookmark: (Post) -> Unit
+    private val onBookmark: (Post) -> Unit,
+    private val onTagClick: (topic: String) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+
+    sealed class Filter {
+        object All : Filter()
+        object Unread : Filter()
+        data class Topic(val topic: String) : Filter()
+    }
 
     sealed class Row {
         class Section(val label: String) : Row()
-        class PostRow(val post: Post, val isNew: Boolean) : Row()
+        class PostRow(val post: Post) : Row()
         object Loading : Row()
     }
 
-    private val rows = mutableListOf<Row>()
+    private val posts = mutableListOf<Post>()
     private val today: LocalDate = LocalDate.now()
 
-    /** Post ids >= this value wear the "NEW" badge. */
-    private var badgeFromId: Long = Long.MAX_VALUE
+    private var currentFilter: Filter = Filter.All
+    private val rows = mutableListOf<Row>()
 
     /** Generated descriptions for this session (persisted via the service). */
     private val descriptions = mutableMapOf<Long, AiDescriptionService.Description>()
@@ -84,27 +91,75 @@ class PostsAdapter(
         refreshBookmarks()
     }
 
+    // --- data + filtering ------------------------------------------------------
+
+    fun submit(list: List<Post>) {
+        posts.clear()
+        posts.addAll(list)
+        rebuildRows()
+    }
+
+    fun append(list: List<Post>) {
+        if (list.isEmpty()) return
+        posts.addAll(list)
+        rebuildRows()
+    }
+
+    fun setFilter(filter: Filter) {
+        currentFilter = filter
+        rebuildRows()
+    }
+
+    fun currentFilter(): Filter = currentFilter
+
+    /** Re-applies the current filter after data changed externally. */
+    fun refresh() = rebuildRows()
+
+    fun allPosts(): List<Post> = posts.toList()
+
+    fun unreadCount(): Int = posts.count { ReadStore.isUnread(context, it) }
+
+    fun hasUnread(): Boolean = posts.any { ReadStore.isUnread(context, it) }
+
+    /** Topic id to post count, most-used first. */
+    fun topicCounts(): List<Pair<String, Int>> {
+        val counts = linkedMapOf<String, Int>()
+        for (post in posts) {
+            val tags = TopicStore.tags(context, post.id) ?: continue
+            for (tag in tags) counts[tag] = (counts[tag] ?: 0) + 1
+        }
+        return counts.entries
+            .filter { it.value >= 1 }
+            .sortedByDescending { it.value }
+            .map { it.key to it.value }
+    }
+
     /** Re-reads bookmarks from the store (called when returning from Bookmarks). */
     fun refreshBookmarks() {
         bookmarkedIds.clear()
         bookmarkedIds.addAll(BookmarkStore.all(context).map { it.id })
     }
 
-    fun submit(posts: List<Post>, unseenFromId: Long? = null) {
-        badgeFromId = unseenFromId ?: Long.MAX_VALUE
+    fun notifyRowChanged(postId: Long) {
+        val index = rows.indexOfFirst { it is Row.PostRow && it.post.id == postId }
+        if (index >= 0) notifyItemChanged(index)
+    }
+
+    private fun rebuildRows() {
+        val filtered = when (val f = currentFilter) {
+            is Filter.All -> posts
+            is Filter.Unread -> posts.filter { ReadStore.isUnread(context, it) }
+            is Filter.Topic -> posts.filter { topicOf(it) == f.topic || secondaryTopicOf(it) == f.topic }
+        }
         rows.clear()
-        rows.addAll(buildRows(posts, continueAfterDate = null))
+        rows.addAll(buildRows(filtered))
         notifyDataSetChanged()
     }
 
-    fun append(posts: List<Post>) {
-        if (posts.isEmpty()) return
-        val lastDate = rows.filterIsInstance<Row.PostRow>().lastOrNull()?.post?.dateKey()
-        val insertAt = rows.size - if (rows.lastOrNull() is Row.Loading) 1 else 0
-        val newRows = buildRows(posts, continueAfterDate = lastDate)
-        rows.addAll(insertAt, newRows)
-        notifyItemRangeInserted(insertAt, newRows.size)
-    }
+    private fun topicOf(post: Post): String? = TopicStore.tags(context, post.id)?.firstOrNull()
+    private fun secondaryTopicOf(post: Post): String? = TopicStore.tags(context, post.id)?.getOrNull(1)
+
+    // --- recycler boilerplate ---------------------------------------------------
 
     fun showLoadingFooter(shown: Boolean) {
         val hasFooter = rows.lastOrNull() is Row.Loading
@@ -118,7 +173,7 @@ class PostsAdapter(
         }
     }
 
-    fun oldestId(): Long? = rows.filterIsInstance<Row.PostRow>().minOfOrNull { it.post.id }
+    fun oldestId(): Long? = posts.minOfOrNull { it.id }
 
     override fun getItemCount(): Int = rows.size
 
@@ -148,7 +203,8 @@ class PostsAdapter(
                 val postHolder = holder as PostViewHolder
                 postHolder.bind(
                     post = row.post,
-                    isNew = row.isNew,
+                    isNew = ReadStore.isUnread(context, row.post),
+                    tags = TopicStore.tags(context, row.post.id).orEmpty(),
                     desc = descFor(row.post.id),
                     expanded = expanded.contains(row.post.id),
                     generating = generating.contains(row.post.id),
@@ -165,6 +221,7 @@ class PostsAdapter(
                     isBookmarked = bookmarkedIds.contains(row.post.id),
                     onShare = { onShare(row.post) },
                     onBookmark = { onBookmark(row.post) },
+                    onTagClick = onTagClick,
                     onListen = {
                         val translation = translationFor(row.post)
                             ?.takeIf { translatedExpanded.contains(row.post.id) }
@@ -221,10 +278,8 @@ class PostsAdapter(
 
     /** Sequentially generates descriptions for all loaded posts (menu action). */
     suspend fun ensureDescriptions() {
-        val posts = rows.filterIsInstance<Row.PostRow>()
-            .map { it.post }
-            .filter { descFor(it.id) == null }
-        for (post in posts) {
+        val list = posts.filter { descFor(it.id) == null }
+        for (post in list) {
             if (generating.contains(post.id)) continue
             generating.add(post.id)
             notifyPostChanged(post.id)
@@ -239,18 +294,7 @@ class PostsAdapter(
         }
     }
 
-    private fun notifyPostChanged(postId: Long) {
-        val index = rows.indexOfFirst { it is Row.PostRow && it.post.id == postId }
-        if (index >= 0) notifyItemChanged(index)
-    }
-
-    /** Called by the activity when TTS playback starts/stops on a post. */
-    fun onSpeakingChanged(postId: Long?) {
-        val previous = speakingPostId
-        speakingPostId = postId
-        previous?.let { notifyPostChanged(it) }
-        postId?.let { notifyPostChanged(it) }
-    }
+    private fun notifyPostChanged(postId: Long) = notifyRowChanged(postId)
 
     private fun expandAiBox(holder: PostViewHolder, desc: AiDescriptionService.Description, animate: Boolean) {
         holder.aiDescriptionText.text = desc.text
@@ -346,22 +390,30 @@ class PostsAdapter(
             .show()
     }
 
+    /** Called by the activity when TTS playback starts/stops on a post. */
+    fun onSpeakingChanged(postId: Long?) {
+        val previous = speakingPostId
+        speakingPostId = postId
+        previous?.let { notifyPostChanged(it) }
+        postId?.let { notifyPostChanged(it) }
+    }
+
     private fun expandTransition(): AutoTransition = AutoTransition().apply {
         duration = 240
     }
 
     // --- section grouping ---------------------------------------------------
 
-    private fun buildRows(posts: List<Post>, continueAfterDate: String?): List<Row> {
+    private fun buildRows(list: List<Post>): List<Row> {
         val out = mutableListOf<Row>()
-        var currentDate: String? = continueAfterDate
-        for (post in posts) {
+        var currentDate: String? = null
+        for (post in list) {
             val key = post.dateKey()
             if (key != currentDate) {
                 sectionLabel(key)?.let { out.add(Row.Section(it)) }
                 currentDate = key
             }
-            out.add(Row.PostRow(post, post.id >= badgeFromId))
+            out.add(Row.PostRow(post))
         }
         return out
     }
@@ -406,6 +458,7 @@ class PostsAdapter(
         private val datePill: LinearLayout = view.findViewById(R.id.datePill)
         private val date: TextView = view.findViewById(R.id.postDate)
         private val badgeNew: TextView = view.findViewById(R.id.badgeNew)
+        val tagChips: LinearLayout = view.findViewById(R.id.tagChips)
         val aiDescribeButton: com.google.android.material.button.MaterialButton =
             view.findViewById(R.id.aiDescribeButton)
         val aiDescriptionContainer: LinearLayout = view.findViewById(R.id.aiDescriptionContainer)
@@ -424,6 +477,7 @@ class PostsAdapter(
         fun bind(
             post: Post,
             isNew: Boolean,
+            tags: List<String>,
             desc: AiDescriptionService.Description?,
             expanded: Boolean,
             generating: Boolean,
@@ -440,6 +494,7 @@ class PostsAdapter(
             isBookmarked: Boolean,
             onShare: () -> Unit,
             onBookmark: () -> Unit,
+            onTagClick: (String) -> Unit,
             onListen: () -> Unit
         ) {
             val context = itemView.context
@@ -447,21 +502,20 @@ class PostsAdapter(
             itemView.setOnClickListener { onPostClick(post) }
             badgeNew.visibility = if (isNew) View.VISIBLE else View.GONE
 
-            shareButton.setOnClickListener { onShare() }
-            bookmarkButton.setOnClickListener { onBookmark() }
-            bookmarkButton.setImageResource(R.drawable.ic_bookmark)
-            bookmarkButton.imageTintList = android.content.res.ColorStateList.valueOf(
-                if (isBookmarked) {
-                    androidx.core.content.ContextCompat.getColor(
-                        context, R.color.md_tertiary
-                    )
-                } else {
-                    androidx.core.content.ContextCompat.getColor(
-                        context, R.color.md_on_surface_variant
-                    )
+            // Topic tag chips (max 2, tappable to filter).
+            tagChips.removeAllViews()
+            for (tag in tags.take(2)) {
+                val chip = Chip(context).apply {
+                    text = TopicStore.displayName(context, tag)
+                    isCheckable = false
+                    isClickable = true
+                    chipStrokeWidth = 0f
+                    textSize = 11f
+                    setOnClickListener { onTagClick(tag) }
                 }
-            )
-            bookmarkButton.alpha = if (isBookmarked) 1f else 0.65f
+                tagChips.addView(chip)
+            }
+            tagChips.visibility = if (tags.isEmpty()) View.GONE else View.VISIBLE
 
             if (generating) {
                 aiDescribeButton.isEnabled = false
@@ -499,6 +553,16 @@ class PostsAdapter(
                 if (isSpeaking) R.color.md_primary else R.color.md_on_surface_variant
             )
             listenButton.setOnClickListener { onListen() }
+
+            shareButton.setOnClickListener { onShare() }
+            bookmarkButton.setOnClickListener { onBookmark() }
+            bookmarkButton.setImageResource(R.drawable.ic_bookmark)
+            bookmarkButton.imageTintList = android.content.res.ColorStateList.valueOf(
+                androidx.core.content.ContextCompat.getColor(
+                    context, if (isBookmarked) R.color.md_tertiary else R.color.md_on_surface_variant
+                )
+            )
+            bookmarkButton.alpha = if (isBookmarked) 1f else 0.65f
 
             if (desc != null && expanded) {
                 aiDescriptionText.text = desc.text

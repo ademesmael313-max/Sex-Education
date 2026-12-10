@@ -11,6 +11,8 @@ A native Android app that **tracks the [t.me/Sex_educationo](https://t.me/Sex_ed
 - 🖼️ **Photo albums** — swipe through all photos of a post in the fullscreen viewer (pinch-to-zoom on every page), and save any photo to your gallery
 - 📤 **Share as a card** — the share icon on each post renders a branded image card (channel header, photo, text, date) to send anywhere
 - 🔎 **Full-history search** — search across every post of the channel (the history is downloaded once and then searched instantly, offline included)
+- 🏷 **AI topic tags & filters** — posts are auto-classified into topics (Puberty, Relationships, Consent, Safety, Contraception, …); filter chips under the header browse the feed by topic (tap a post's tag chip too)
+- 👁 **Unread filter** — an Unread chip with a live count shows only posts you haven't opened; NEW badges now persist until you actually open each post; mark everything read with one ✓
 - 🔖 **Bookmarks** — save posts for quick offline reading from the bookmarks screen
 - ✨ **Animated UI**: splash screen, shimmer skeleton, staggered card cascade, slide-in pages while scrolling history, collapsing channel header with parallax watermark, scroll-to-top button, edge-to-edge layout, dark mode
 - ⬇️ Endless scrolling — keeps loading older posts automatically
