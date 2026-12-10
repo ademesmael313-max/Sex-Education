@@ -80,4 +80,22 @@
 
     <string name="video_error">Could not load the video. Check your connection.</string>
     <string name="retry">Retry</string>
+
+    <string name="menu_search">Search posts</string>
+    <string name="menu_bookmarks">Bookmarks</string>
+    <string name="search_hint">Search all posts…</string>
+    <string name="search_loading_history">Loading full history for search…</string>
+    <string name="search_offline_note">Offline — searching saved posts</string>
+    <string name="search_empty">No posts match “%1$s”</string>
+    <string name="search_title">Search</string>
+    <string name="bookmarks_title">Bookmarks</string>
+    <string name="bookmarks_empty">No bookmarks yet — tap the bookmark icon on a post to save it here for quick offline reading.</string>
+    <string name="share_post">Share post</string>
+    <string name="share_failed">Could not create the share card.</string>
+    <string name="saved_to_gallery">Saved to gallery</string>
+    <string name="save_failed">Could not save the image</string>
+    <string name="page_of">%1$d of %2$d</string>
+    <string name="save_image">Save image</string>
+    <string name="bookmark_added">Saved to bookmarks</string>
+    <string name="bookmark_removed">Removed from bookmarks</string>
 </resources>

@@ -39,7 +39,9 @@ class PostsAdapter(
     private val translationService: TranslationService,
     private val onPostClick: (Post) -> Unit,
     private val onMediaClick: (Post, Media, ImageView) -> Unit,
-    private val onListen: (post: Post, text: String, langTag: String?) -> Unit
+    private val onListen: (post: Post, text: String, langTag: String?) -> Unit,
+    private val onShare: (Post) -> Unit,
+    private val onBookmark: (Post) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     sealed class Row {
@@ -74,6 +76,19 @@ class PostsAdapter(
 
     /** Post currently being read aloud (driven by PostAudioPlayer). */
     private var speakingPostId: Long? = null
+
+    /** Post ids currently bookmarked. */
+    private val bookmarkedIds = HashSet<Long>()
+
+    init {
+        refreshBookmarks()
+    }
+
+    /** Re-reads bookmarks from the store (called when returning from Bookmarks). */
+    fun refreshBookmarks() {
+        bookmarkedIds.clear()
+        bookmarkedIds.addAll(BookmarkStore.all(context).map { it.id })
+    }
 
     fun submit(posts: List<Post>, unseenFromId: Long? = null) {
         badgeFromId = unseenFromId ?: Long.MAX_VALUE
@@ -147,6 +162,9 @@ class PostsAdapter(
                     onTranslate = { handleTranslateClick(postHolder, row.post) },
                     onPickLanguage = { showLanguagePicker() },
                     isSpeaking = speakingPostId == row.post.id,
+                    isBookmarked = bookmarkedIds.contains(row.post.id),
+                    onShare = { onShare(row.post) },
+                    onBookmark = { onBookmark(row.post) },
                     onListen = {
                         val translation = translationFor(row.post)
                             ?.takeIf { translatedExpanded.contains(row.post.id) }
@@ -400,6 +418,8 @@ class PostsAdapter(
         val translateText: TextView = view.findViewById(R.id.translateText)
         val listenButton: com.google.android.material.button.MaterialButton =
             view.findViewById(R.id.listenButton)
+        val shareButton: android.widget.ImageButton = view.findViewById(R.id.shareButton)
+        val bookmarkButton: android.widget.ImageButton = view.findViewById(R.id.bookmarkButton)
 
         fun bind(
             post: Post,
@@ -417,12 +437,31 @@ class PostsAdapter(
             onTranslate: () -> Unit,
             onPickLanguage: () -> Unit,
             isSpeaking: Boolean,
+            isBookmarked: Boolean,
+            onShare: () -> Unit,
+            onBookmark: () -> Unit,
             onListen: () -> Unit
         ) {
             val context = itemView.context
 
             itemView.setOnClickListener { onPostClick(post) }
             badgeNew.visibility = if (isNew) View.VISIBLE else View.GONE
+
+            shareButton.setOnClickListener { onShare() }
+            bookmarkButton.setOnClickListener { onBookmark() }
+            bookmarkButton.setImageResource(R.drawable.ic_bookmark)
+            bookmarkButton.imageTintList = android.content.res.ColorStateList.valueOf(
+                if (isBookmarked) {
+                    androidx.core.content.ContextCompat.getColor(
+                        context, R.color.md_tertiary
+                    )
+                } else {
+                    androidx.core.content.ContextCompat.getColor(
+                        context, R.color.md_on_surface_variant
+                    )
+                }
+            )
+            bookmarkButton.alpha = if (isBookmarked) 1f else 0.65f
 
             if (generating) {
                 aiDescribeButton.isEnabled = false

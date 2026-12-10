@@ -113,11 +113,13 @@ class MainActivity : AppCompatActivity() {
             translationService = translationService,
             onPostClick = { post -> openPost(post) },
             onMediaClick = { post, media, sharedView ->
-                if (media.isVideo) openVideo(post.id) else openPhoto(media, sharedView)
+                if (media.isVideo) openVideo(post.id) else openPhotoAlbum(post, media, sharedView)
             },
             onListen = { post, text, langTag ->
                 if (text.isNotBlank()) audioPlayer.toggle(post.id, text, langTag)
-            }
+            },
+            onShare = { post -> sharePostAsCard(post) },
+            onBookmark = { post -> toggleBookmark(post) }
         )
         recycler.layoutManager = LinearLayoutManager(this)
         recycler.adapter = adapter
@@ -342,10 +344,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Opens the fullscreen photo viewer, flying the image in from the feed. */
-    private fun openPhoto(media: Media, sharedView: ImageView) {
+    /** Opens the fullscreen photo viewer (album swipe) from a tapped photo. */
+    private fun openPhotoAlbum(post: Post, media: Media, sharedView: ImageView) {
+        val photoUrls = ArrayList(post.media.filter { !it.isVideo }.map { it.url })
+        if (photoUrls.isEmpty()) photoUrls.add(media.url)
+        val index = photoUrls.indexOf(media.url).coerceAtLeast(0)
         val intent = Intent(this, PhotoActivity::class.java)
-            .putExtra(PhotoActivity.EXTRA_URL, media.url)
+            .putStringArrayListExtra(PhotoActivity.EXTRA_URLS, photoUrls)
+            .putExtra(PhotoActivity.EXTRA_START_INDEX, index)
+            .putExtra(PhotoActivity.EXTRA_TRANSITION_NAME, media.url)
         val options = ActivityOptionsCompat
             .makeSceneTransitionAnimation(this, sharedView, media.url)
         try {
@@ -354,6 +361,41 @@ class MainActivity : AppCompatActivity() {
             // Fallback: open the image in the browser.
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(media.url)))
         }
+    }
+
+    /** Renders the post as a branded share card and opens the share sheet. */
+    private fun sharePostAsCard(post: Post) {
+        lifecycleScope.launch {
+            try {
+                val card = ShareCard.render(this@MainActivity, post)
+                val uri = androidx.core.content.FileProvider.getUriForFile(
+                    this@MainActivity,
+                    "$packageName.fileprovider",
+                    card
+                )
+                val share = Intent(Intent.ACTION_SEND).apply {
+                    type = "image/png"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    putExtra(Intent.EXTRA_TEXT, "${ChannelConfig.CHANNEL_URL}/${post.id}")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                startActivity(Intent.createChooser(share, getString(R.string.share_post)))
+            } catch (e: Exception) {
+                Toast.makeText(this@MainActivity, R.string.share_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    /** Bookmarks (or un-bookmarks) a post. */
+    private fun toggleBookmark(post: Post) {
+        val added = BookmarkStore.toggle(this, post)
+        adapter.refreshBookmarks()
+        adapter.notifyDataSetChanged()
+        Toast.makeText(
+            this,
+            if (added) R.string.bookmark_added else R.string.bookmark_removed,
+            Toast.LENGTH_SHORT
+        ).show()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -374,6 +416,14 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, SettingsActivity::class.java))
             true
         }
+        R.id.action_search -> {
+            startActivity(Intent(this, SearchActivity::class.java))
+            true
+        }
+        R.id.action_bookmarks -> {
+            startActivity(Intent(this, BookmarksActivity::class.java))
+            true
+        }
         R.id.action_describe_all -> {
             describeAllPosts()
             true
@@ -388,6 +438,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        // Reflect bookmark changes made in the bookmarks screen.
+        adapter.refreshBookmarks()
+        adapter.notifyDataSetChanged()
         if (AppLock.isEnabled(this) && !AppLock.unlocked && !isFinishing) {
             startActivity(Intent(this, LockActivity::class.java))
         }
