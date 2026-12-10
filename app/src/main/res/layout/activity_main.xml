@@ -63,6 +63,22 @@
                 app:layout_collapseMode="pin"
                 app:popupTheme="@style/PopupOverlay" />
         </com.google.android.material.appbar.CollapsingToolbarLayout>
+
+        <!-- Shown when the network is unreachable and saved posts are displayed -->
+        <TextView
+            android:id="@+id/offlineBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/md_tertiary_container"
+            android:gravity="center"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp"
+            android:text="@string/offline_banner"
+            android:textAppearance="@style/TextAppearance.App.Meta"
+            android:textColor="@color/md_on_tertiary"
+            android:visibility="gone" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout

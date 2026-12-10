@@ -1,0 +1,102 @@
+<resources>
+    <!-- Amharic interface (shown automatically on phones set to አማርኛ). -->
+    <string name="app_name">የጾታ ትምህርት</string>
+
+    <string name="menu_refresh">አድስ</string>
+    <string name="menu_open_telegram">ቻናሉን በቴሌግራም ክፈት</string>
+    <string name="menu_settings">ቅንብሮች</string>
+
+    <string name="error_load">ልጥፎችን ማግኘት አልተቻለም። በይነመረቡን ያረጋግጡ እና ወደ ታች ጎትተው ደግመው ይሞክሩ።</string>
+    <string name="error_no_posts">በዚህ ቻናል ላይ እስካሁን ልጥፍ አልተለጠፈም።</string>
+    <string name="reached_beginning">ወደ መጀመሪያው ልጥፍ ደረሱ።</string>
+
+    <string name="notif_channel_name">አዳዲስ ልጥፎች</string>
+    <string name="notif_channel_desc">ቻናሉ አዲስ ልጥፍ ሲወጣ ያሳውቃል</string>
+    <string name="notif_new_post">በየጾታ ትምህርት ውስጥ አዲስ ልጥፍ</string>
+    <string name="notif_new_posts">በየጾታ ትምህርት ውስጥ %1$d አዳዲስ ልጥፎች</string>
+    <string name="notif_tap_to_open">መተግበሪያውን ለመክፈት ንካ</string>
+
+    <string name="media_desc">ከልጥፉ የፎቶ ወይም ቪዲዮ</string>
+    <string name="back_to_top">ወደ ላይ ተመለስ</string>
+    <string name="badge_new">አዲስ</string>
+    <string name="section_today">ዛሬ</string>
+    <string name="section_yesterday">ትናንት</string>
+
+    <string name="ai_describe_button">የAI ማብራሪያ</string>
+    <string name="ai_generating">በማመንጨት ላይ…</string>
+    <string name="ai_description_offline_note">በስልክዎ ላይ ተፈጥሯል — ለተሻለ AI ማብራሪያ በAI ቅንብሮች ውስጥ API ቁልፍ ያክሉ</string>
+    <string name="ai_error">ማብራሪያ መፍጠር አልተቻለም። እንደገና ይሞክሩ።</string>
+    <string name="ai_describe_all_started">ማብራሪያዎች በማመንጨት ላይ…</string>
+    <string name="ai_describe_all_done">ሁሉም ማብራሪያዎች ዝግጁ ናቸው</string>
+    <string name="menu_ai_settings">AI ቅንብሮች</string>
+    <string name="menu_describe_all">ሁሉንም ማብራሪያዎች አመንጭ</string>
+    <string name="ai_settings_title">AI ቅንብሮች</string>
+    <string name="ai_settings_hint">Gemini API ቁልፍ (አማራጭ)</string>
+    <string name="ai_settings_note">ማብራሪያዎች ሁልጊዜ ይሰራሉ፦ ቁልፍ ሳይኖር በስልክዎ ላይ በከፍተኛ ደረጃ ይፈጠራሉ። የተሻለ የAI ማብራሪያ ለማግኘት ነጻ የGoogle Gemini API ቁልፍ ያክሉ።</string>
+    <string name="ai_settings_get_key">ነጻ ቁልፍ አግኝ</string>
+    <string name="save">አስቀምጥ</string>
+    <string name="cancel">ተወው</string>
+
+    <string name="lock_title">መተግበሪያው ተቆልፏል</string>
+    <string name="lock_subtitle">ለመቀጠል PIN ያስገቡ</string>
+    <string name="lock_use_pin">PIN ተጠቀም</string>
+    <string name="lock_use_fingerprint">አሻራ ተጠቀም</string>
+
+    <string name="settings_title">ቅንብሮች</string>
+    <string name="settings_lock">የመተግበሪያ ቁልፍ</string>
+    <string name="settings_lock_desc">መተግበሪያው ሲከፈት PIN ወይም አሻራ ይጠይቃል</string>
+    <string name="settings_change_pin">PIN ለውጥ</string>
+    <string name="settings_discreet">የተሰወረ የመተግበሪያ ምልክት</string>
+    <string name="settings_discreet_desc">መተግበሪያው በሆም ስክሪን ላይ «ማስታወሻዎች» በሚል ስም ይታያል</string>
+    <string name="settings_discreet_toast">የሆም ስክሪን ምልክት በቅርቡ ይለወጣል</string>
+    <string name="settings_ai_row">የAI ማብራሪያዎች</string>
+    <string name="settings_ai_row_desc">ለተሻለ ማብራሪያ አማራጭ Gemini API ቁልፍ</string>
+
+    <string name="pin_current">አሁን ያለው PIN</string>
+    <string name="pin_new">አዲስ PIN (4 ቁጥሮች)</string>
+    <string name="pin_confirm">PIN አረጋግጥ</string>
+    <string name="pin_mismatch">PIN-ዎቹ አይመሳሰሉም</string>
+    <string name="pin_bad">የተሳሳተ PIN</string>
+    <string name="pin_saved">የመተግበሪያ ቁልፍ በርቷል</string>
+    <string name="pin_disabled">የመተግበሪያ ቁልፍ ጠፍቷል</string>
+    <string name="pin_invalid">በትክክል 4 ቁጥሮችን ይጠቀሙ</string>
+    <string name="ok">እሺ</string>
+    <string name="remove">አስወግድ</string>
+    <string name="app_name_discreet">ማስታወሻዎች</string>
+
+    <string name="translate_button">ተርጉም</string>
+    <string name="translating">በመተርጎም ላይ…</string>
+    <string name="translate_error">መተርጎም አልተቻለም። እንደገና ይሞክሩ።</string>
+    <string name="settings_translate_row">ልጥፎችን ተርጉም ወደ</string>
+    <string name="settings_translate_desc">በልጥፎች ላይ ባለው የተርጉም አዝራር የሚሠራ ቋንቋ</string>
+    <string name="pick_language">ቋንቋ ምረጥ</string>
+
+    <string name="offline_banner">ከመስመር ውጭ ነዎት — የተቀመጡ ልጥፎች በማሳየት ላይ</string>
+    <string name="data_saver">የዳታ ቆጣቢ</string>
+    <string name="data_saver_desc">ፎቶዎች ሲያዩቸው ብቻ ይጫናሉ — ያነሰ የሞባይል ዳታ ይጠቀማል። የሚከፍቷቸው ልጥፎች በከፍተኛ ደረጃ ለማንበብ ይቆጠባሉ።</string>
+
+    <string name="listen_button">ይህን ልጥፍ አድምስ</string>
+    <string name="stop">አቁም</string>
+    <string name="tts_voice_fallback">ለዚህ ቋንቋ የድምፅ መንገድ አልተጫነም — በመሣሪያው ነባር ድምፅ እየተነበበ ነው</string>
+
+    <string name="video_error">ቪዲዮውን ማጫን አልተቻለም። ተያያዙን ያረጋግጡ።</string>
+    <string name="retry">እንደገና ሞክር</string>
+
+    <string name="menu_search">ልጥፎችን ፈልግ</string>
+    <string name="menu_bookmarks">ምልክት የተደረጉት</string>
+    <string name="search_hint">ሁሉንም ልጥፎች ፈልግ…</string>
+    <string name="search_loading_history">ለፍለጋ ሙሉ ታሪክ በመጫን ላይ…</string>
+    <string name="search_offline_note">ከመስመር ውጭ — በተቀመጡ ልጥፎች ውስጥ በፍለጋ ላይ</string>
+    <string name="search_empty">«%1$s» ጋር የሚመሳሰል ልጥፍ አልተገኘም</string>
+    <string name="search_title">ፍለጋ</string>
+    <string name="bookmarks_title">ምልክት የተደረጉት</string>
+    <string name="bookmarks_empty">እስካሁን ምልክት የተደረገበት የለም — ለፍጥነት ማንበቢያ ልጥፍ ላይ ያለውን ምልክት አዶ ንካ።</string>
+    <string name="share_post">ልጥፍ አጋራ</string>
+    <string name="share_failed">የማጋራት ካርድ መስራት አልተቻለም።</string>
+    <string name="saved_to_gallery">ወደ ጋለሪ ተቀምጧል</string>
+    <string name="save_failed">ምስሉን ማስቀመጥ አልተቻለም</string>
+    <string name="page_of">%1$d ከ%2$d</string>
+    <string name="save_image">ምስል አስቀምጥ</string>
+    <string name="bookmark_added">ወደ ምልክት የተደረጉ ተቀምጧል</string>
+    <string name="bookmark_removed">ከምልክት የተደረጉ ተወግዷል</string>
+</resources>

@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.WindowManager
 import android.view.animation.AnimationUtils
 import android.widget.ImageView
 import android.widget.TextView
@@ -25,6 +26,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -35,6 +39,8 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import coil.Coil
+import coil.request.ImageRequest
 import com.facebook.shimmer.ShimmerFrameLayout
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
@@ -53,10 +59,21 @@ class MainActivity : AppCompatActivity() {
     private lateinit var emptyView: View
     private lateinit var emptyText: TextView
     private lateinit var scrollToTopFab: FloatingActionButton
+    private lateinit var offlineBanner: TextView
     private lateinit var adapter: PostsAdapter
 
     private val repo = ChannelRepository()
     private val aiService = AiDescriptionService(this)
+    private val translationService = TranslationService(this)
+    private val audioPlayer by lazy {
+        PostAudioPlayer(
+            context = this,
+            onSpeakingChanged = { postId -> adapter.onSpeakingChanged(postId) },
+            onVoiceFallback = {
+                Toast.makeText(this, R.string.tts_voice_fallback, Toast.LENGTH_LONG).show()
+            }
+        )
+    }
 
     private var loadingOlder = false
     private var reachedEnd = false
@@ -87,13 +104,22 @@ class MainActivity : AppCompatActivity() {
         emptyView = findViewById(R.id.emptyView)
         emptyText = findViewById(R.id.emptyText)
         scrollToTopFab = findViewById(R.id.scrollToTopFab)
+        offlineBanner = findViewById(R.id.offlineBanner)
 
         adapter = PostsAdapter(
             context = this,
             scope = lifecycleScope,
             aiService = aiService,
+            translationService = translationService,
             onPostClick = { post -> openPost(post) },
-            onMediaClick = { media, sharedView -> openPhoto(media, sharedView) }
+            onMediaClick = { post, media, sharedView ->
+                if (media.isVideo) openVideo(post.id) else openPhotoAlbum(post, media, sharedView)
+            },
+            onListen = { post, text, langTag ->
+                if (text.isNotBlank()) audioPlayer.toggle(post.id, text, langTag)
+            },
+            onShare = { post -> sharePostAsCard(post) },
+            onBookmark = { post -> toggleBookmark(post) }
         )
         recycler.layoutManager = LinearLayoutManager(this)
         recycler.adapter = adapter
@@ -107,6 +133,21 @@ class MainActivity : AppCompatActivity() {
             AnimationUtils.loadLayoutAnimation(this, R.anim.list_layout_controller)
 
         applyWindowInsets()
+
+        // Privacy: hide the app content from screenshots/recents while the
+        // app lock is on, and re-lock whenever the app goes to the background.
+        if (AppLock.isEnabled(this)) {
+            window.setFlags(
+                WindowManager.LayoutParams.FLAG_SECURE,
+                WindowManager.LayoutParams.FLAG_SECURE
+            )
+        }
+        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStop(owner: LifecycleOwner) {
+                if (AppLock.isEnabled(this@MainActivity)) AppLock.unlocked = false
+                audioPlayer.stop()
+            }
+        })
 
         swipeRefresh.setColorSchemeResources(R.color.md_primary, R.color.md_tertiary)
         swipeRefresh.setOnRefreshListener { refresh() }
@@ -177,6 +218,10 @@ class MainActivity : AppCompatActivity() {
                 val unseenFrom = if (previouslySeenId >= 0) previouslySeenId + 1 else null
                 adapter.submit(feed.posts, unseenFrom)
                 reachedEnd = false
+                offlineBanner.visibility = View.GONE
+                // Save this page for offline reading.
+                FeedCache.save(this@MainActivity, feed.posts)
+                prefetchImages(feed.posts)
                 if (feed.posts.isEmpty()) {
                     emptyText.text = getString(R.string.error_no_posts)
                     emptyView.visibility = View.VISIBLE
@@ -185,8 +230,21 @@ class MainActivity : AppCompatActivity() {
                 Tracker.markSeen(this@MainActivity, feed.posts)
             } catch (e: Exception) {
                 if (adapter.itemCount == 0) {
-                    emptyText.text = getString(R.string.error_load)
-                    emptyView.visibility = View.VISIBLE
+                    // No connection (or the feed failed): fall back to the
+                    // offline cache so the user can still read everything
+                    // that was loaded before.
+                    val cached = FeedCache.load(this@MainActivity)
+                    if (cached.isNotEmpty()) {
+                        if (firstSuccessfulLoad) {
+                            firstSuccessfulLoad = false
+                            recycler.scheduleLayoutAnimation()
+                        }
+                        adapter.submit(cached)
+                        offlineBanner.visibility = View.VISIBLE
+                    } else {
+                        emptyText.text = getString(R.string.error_load)
+                        emptyView.visibility = View.VISIBLE
+                    }
                 } else {
                     Toast.makeText(this@MainActivity, R.string.error_load, Toast.LENGTH_SHORT)
                         .show()
@@ -238,6 +296,8 @@ class MainActivity : AppCompatActivity() {
                         .show()
                 } else {
                     adapter.append(older)
+                    // Older pages are part of the offline history too.
+                    FeedCache.save(this@MainActivity, older)
                 }
             } catch (e: Exception) {
                 // Network hiccup while scrolling: just try again on the next scroll.
@@ -257,10 +317,42 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Opens the fullscreen photo viewer, flying the image in from the feed. */
-    private fun openPhoto(media: Media, sharedView: ImageView) {
+    /** Preloads the first photos into the disk cache (skipped in data saver). */
+    private fun prefetchImages(posts: List<Post>) {
+        if (AppSettings.isDataSaver(this)) return
+        val loader = Coil.imageLoader(this)
+        posts.asSequence()
+            .flatMap { it.media.asSequence() }
+            .take(12)
+            .forEach { media ->
+                loader.enqueue(ImageRequest.Builder(this).data(media.url).build())
+            }
+    }
+
+    /** Opens the in-app video player for a post's video. */
+    private fun openVideo(postId: Long) {
+        try {
+            startActivity(
+                Intent(this, VideoPlayerActivity::class.java)
+                    .putExtra(VideoPlayerActivity.EXTRA_POST_ID, postId)
+            )
+            @Suppress("DEPRECATION")
+            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+        } catch (e: Exception) {
+            // Fallback: open the post in Telegram.
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("${ChannelConfig.CHANNEL_URL}/$postId")))
+        }
+    }
+
+    /** Opens the fullscreen photo viewer (album swipe) from a tapped photo. */
+    private fun openPhotoAlbum(post: Post, media: Media, sharedView: ImageView) {
+        val photoUrls = ArrayList(post.media.filter { !it.isVideo }.map { it.url })
+        if (photoUrls.isEmpty()) photoUrls.add(media.url)
+        val index = photoUrls.indexOf(media.url).coerceAtLeast(0)
         val intent = Intent(this, PhotoActivity::class.java)
-            .putExtra(PhotoActivity.EXTRA_URL, media.url)
+            .putStringArrayListExtra(PhotoActivity.EXTRA_URLS, photoUrls)
+            .putExtra(PhotoActivity.EXTRA_START_INDEX, index)
+            .putExtra(PhotoActivity.EXTRA_TRANSITION_NAME, media.url)
         val options = ActivityOptionsCompat
             .makeSceneTransitionAnimation(this, sharedView, media.url)
         try {
@@ -269,6 +361,41 @@ class MainActivity : AppCompatActivity() {
             // Fallback: open the image in the browser.
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(media.url)))
         }
+    }
+
+    /** Renders the post as a branded share card and opens the share sheet. */
+    private fun sharePostAsCard(post: Post) {
+        lifecycleScope.launch {
+            try {
+                val card = ShareCard.render(this@MainActivity, post)
+                val uri = androidx.core.content.FileProvider.getUriForFile(
+                    this@MainActivity,
+                    "$packageName.fileprovider",
+                    card
+                )
+                val share = Intent(Intent.ACTION_SEND).apply {
+                    type = "image/png"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    putExtra(Intent.EXTRA_TEXT, "${ChannelConfig.CHANNEL_URL}/${post.id}")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                startActivity(Intent.createChooser(share, getString(R.string.share_post)))
+            } catch (e: Exception) {
+                Toast.makeText(this@MainActivity, R.string.share_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    /** Bookmarks (or un-bookmarks) a post. */
+    private fun toggleBookmark(post: Post) {
+        val added = BookmarkStore.toggle(this, post)
+        adapter.refreshBookmarks()
+        adapter.notifyDataSetChanged()
+        Toast.makeText(
+            this,
+            if (added) R.string.bookmark_added else R.string.bookmark_removed,
+            Toast.LENGTH_SHORT
+        ).show()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -285,8 +412,16 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ChannelConfig.CHANNEL_URL)))
             true
         }
-        R.id.action_ai_settings -> {
-            showAiSettings()
+        R.id.action_settings -> {
+            startActivity(Intent(this, SettingsActivity::class.java))
+            true
+        }
+        R.id.action_search -> {
+            startActivity(Intent(this, SearchActivity::class.java))
+            true
+        }
+        R.id.action_bookmarks -> {
+            startActivity(Intent(this, BookmarksActivity::class.java))
             true
         }
         R.id.action_describe_all -> {
@@ -296,6 +431,21 @@ class MainActivity : AppCompatActivity() {
         else -> super.onOptionsItemSelected(item)
     }
 
+    override fun onDestroy() {
+        audioPlayer.shutdown()
+        super.onDestroy()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Reflect bookmark changes made in the bookmarks screen.
+        adapter.refreshBookmarks()
+        adapter.notifyDataSetChanged()
+        if (AppLock.isEnabled(this) && !AppLock.unlocked && !isFinishing) {
+            startActivity(Intent(this, LockActivity::class.java))
+        }
+    }
+
     /** Generates descriptions for every post currently loaded in the feed. */
     private fun describeAllPosts() {
         lifecycleScope.launch {
@@ -303,30 +453,6 @@ class MainActivity : AppCompatActivity() {
             adapter.ensureDescriptions()
             Toast.makeText(this@MainActivity, R.string.ai_describe_all_done, Toast.LENGTH_SHORT).show()
         }
-    }
-
-    /** Dialog for the optional Gemini API key (richer AI descriptions). */
-    private fun showAiSettings() {
-        val view = layoutInflater.inflate(R.layout.dialog_ai_settings, null)
-        val input = view.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.apiKeyInput)
-        input.setText(aiService.apiKey().orEmpty())
-
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.ai_settings_title)
-            .setView(view)
-            .setPositiveButton(R.string.save) { _, _ ->
-                aiService.saveApiKey(input.text?.toString())
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .setNeutralButton(R.string.ai_settings_get_key) { _, _ ->
-                startActivity(
-                    Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse("https://aistudio.google.com/apikey")
-                    )
-                )
-            }
-            .show()
     }
 
     /** Gently pulses the heart icon on the empty state. */

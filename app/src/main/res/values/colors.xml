@@ -45,5 +45,6 @@
     <color name="badge_new_bg">@color/md_tertiary_container</color>
     <!-- Launcher -->
     <color name="ic_launcher_background">#00695C</color>
+    <color name="ic_launcher_notes_background">#54636B</color>
     <color name="white">#FFFFFF</color>
 </resources>

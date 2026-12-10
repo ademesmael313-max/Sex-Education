@@ -7,10 +7,22 @@ A native Android app that **tracks the [t.me/Sex_educationo](https://t.me/Sex_ed
 - 🗓 **Date sections** between posts (Today / Yesterday / 12 Mar 2026) so the feed reads like a timeline
 - 🏷 **NEW badges** on posts published since you last opened the app
 - 🖼️ **Fullscreen photo viewer** with pinch-to-zoom, pan and a shared-element transition that flies the image in from the feed
+- 🎬 **In-app video player** — tapping a video post plays it inside the app in a fullscreen dark player (no jump to Telegram)
+- 🖼️ **Photo albums** — swipe through all photos of a post in the fullscreen viewer (pinch-to-zoom on every page), and save any photo to your gallery
+- 📤 **Share as a card** — the share icon on each post renders a branded image card (channel header, photo, text, date) to send anywhere
+- 🔎 **Full-history search** — search across every post of the channel (the history is downloaded once and then searched instantly, offline included)
+- 🔖 **Bookmarks** — save posts for quick offline reading from the bookmarks screen
 - ✨ **Animated UI**: splash screen, shimmer skeleton, staggered card cascade, slide-in pages while scrolling history, collapsing channel header with parallax watermark, scroll-to-top button, edge-to-edge layout, dark mode
 - ⬇️ Endless scrolling — keeps loading older posts automatically
 - 🔔 **New-post notifications** — a background check runs roughly every 15 minutes and notifies you when the channel publishes something new
-- ✨ **AI Description button on every post** — tap it to generate a short description of the post (shown expanded inside the card, cached forever). Powered by Google Gemini when you add a free API key (menu → **AI settings**), and by a built-in on-device summarizer otherwise, so it works even offline. Menu → **Generate all descriptions** fills in every loaded post at once
+- 🌐 **Translate button on every post** — one tap translates the post into Amharic (default) or Afaan Oromoo, Tigrinya, Somali or English (pick in Settings or on the language chip). Gemini-powered when an API key is set; otherwise a free translation engine is used. Cached per post and language
+- 🔊 **Listen button on every post** — text-to-speech reads the post aloud; if you've opened a translation (e.g. Amharic) it reads that instead, falling back to the default voice when no language voice is installed
+- 📴 **Offline reading** — every fetched page (including pages you scroll back through) is saved on your phone; open the app with no internet and your feed loads from the offline cache with an "offline" banner. Photos you've viewed are cached too
+- 📉 **Data saver** (Settings) — skips preloading photos so the app uses less mobile data; photos load only when you scroll to them
+- 🇪🇹 **Amharic interface** — the whole app UI switches to አማርኛ automatically on phones set to Amharic
+- 🔒 **Privacy lock** — optional 4-digit PIN with **fingerprint / face unlock** (Settings → App lock). The app re-locks automatically whenever it goes to the background, and screenshots/recents are hidden while the lock is on
+- 🕶 **Discreet app icon** — Settings toggle makes the app appear as **"Notes"** with a neutral icon on the home screen
+- ✨ **AI Description button on every post** — tap it to generate a short description of the post (shown expanded inside the card, cached forever). Powered by Google Gemini when you add a free API key (Settings → AI descriptions), and by a built-in on-device summarizer otherwise, so it works even offline. Menu → **Generate all descriptions** fills in every loaded post at once
 - 🔗 Tap a post to open it in Telegram
 
 The Inter font files in `app/src/main/res/font/` are licensed under the SIL Open Font License (copy in `app/src/main/assets/INTER_OFL.txt`).
