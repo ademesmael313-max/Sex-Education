@@ -16,4 +16,7 @@
 
     <string name="media_desc">Photo or video from the post</string>
     <string name="back_to_top">Back to top</string>
+    <string name="badge_new">New</string>
+    <string name="section_today">Today</string>
+    <string name="section_yesterday">Yesterday</string>
 </resources>

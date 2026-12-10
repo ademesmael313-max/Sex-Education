@@ -5,6 +5,7 @@ import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -15,11 +16,15 @@ import android.view.animation.AnimationUtils
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -62,6 +67,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
+        // Draw the teal header under the status bar; white status icons suit it
+        // in both light and dark mode.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
@@ -78,15 +88,22 @@ class MainActivity : AppCompatActivity() {
         scrollToTopFab = findViewById(R.id.scrollToTopFab)
 
         adapter = PostsAdapter(
+            context = this,
             onPostClick = { post -> openPost(post) },
             onMediaClick = { media, sharedView -> openPhoto(media, sharedView) }
         )
         recycler.layoutManager = LinearLayoutManager(this)
         recycler.adapter = adapter
 
+        // Older pages slide in from below; the first load uses the staggered
+        // cascade from the layout animation.
+        recycler.itemAnimator = SlideInItemAnimator()
+
         // Posts cascade in with a staggered fall-in animation on the first load.
         recycler.layoutAnimation =
             AnimationUtils.loadLayoutAnimation(this, R.anim.list_layout_controller)
+
+        applyWindowInsets()
 
         swipeRefresh.setColorSchemeResources(R.color.md_primary, R.color.md_tertiary)
         swipeRefresh.setOnRefreshListener { refresh() }
@@ -139,6 +156,9 @@ class MainActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
+                // What was already seen before this refresh? Posts newer than
+                // that get a "NEW" badge so returning readers spot them fast.
+                val previouslySeenId = Tracker.lastSeenId(this@MainActivity)
                 val feed = repo.fetchFeed()
                 collapsingToolbar.title = feed.channelTitle ?: getString(R.string.app_name)
                 if (feed.channelDescription.isNullOrBlank()) {
@@ -151,7 +171,8 @@ class MainActivity : AppCompatActivity() {
                     firstSuccessfulLoad = false
                     recycler.scheduleLayoutAnimation()
                 }
-                adapter.submit(feed.posts)
+                val unseenFrom = if (previouslySeenId >= 0) previouslySeenId + 1 else null
+                adapter.submit(feed.posts, unseenFrom)
                 reachedEnd = false
                 if (feed.posts.isEmpty()) {
                     emptyText.text = getString(R.string.error_no_posts)
@@ -174,6 +195,28 @@ class MainActivity : AppCompatActivity() {
                 }
                 swipeRefresh.isRefreshing = false
             }
+        }
+    }
+
+    /** Edge-to-edge: keep the list and the FAB clear of the navigation bar. */
+    private fun applyWindowInsets() {
+        val baseBottomPadding = recycler.paddingBottom
+        val baseFabMargin = (16 * resources.displayMetrics.density).toInt()
+        val root = findViewById<View>(R.id.root)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val nav = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            recycler.setPadding(
+                recycler.paddingLeft,
+                recycler.paddingTop,
+                recycler.paddingRight,
+                baseBottomPadding + nav
+            )
+            val lp = scrollToTopFab.layoutParams
+            if (lp is androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams) {
+                lp.bottomMargin = baseFabMargin + nav
+                scrollToTopFab.layoutParams = lp
+            }
+            WindowInsetsCompat.CONSUMED
         }
     }
 

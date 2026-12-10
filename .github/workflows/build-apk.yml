@@ -65,11 +65,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.1 > /dev/null 2>&1; then
-            gh release upload v1.1 Sex-Education.apk --clobber
+          if gh release view v1.2 > /dev/null 2>&1; then
+            gh release upload v1.2 Sex-Education.apk --clobber
           else
-            gh release create v1.1 Sex-Education.apk \
+            gh release create v1.2 Sex-Education.apk \
               --target "$GITHUB_SHA" \
-              --title "Sex Education v1.1" \
-              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.1: animated splash screen, shimmer loading, fullscreen photo viewer with pinch-to-zoom and shared-element transitions, collapsing channel header, scroll-to-top button and a polished Material 3 design with dark mode. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
+              --title "Sex Education v1.2" \
+              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.2: Inter typography, date sections between posts (Today / Yesterday / date), pill meta chips, NEW badges on unseen posts, edge-to-edge header, slide-in page animations, gradient app icon and richer skeleton loading. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
           fi

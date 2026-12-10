@@ -37,4 +37,8 @@
     <color name="card_stroke">#24302C</color>
     <!-- Skeleton loading placeholders -->
     <color name="skeleton_block">#24302C</color>
+    <!-- Meta pills (views / date chips on each post) -->
+    <color name="meta_pill_bg">#232E2B</color>
+    <!-- NEW badge on unseen posts -->
+    <color name="badge_new_bg">@color/md_tertiary_container</color>
 </resources>

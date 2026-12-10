@@ -27,8 +27,11 @@
         <item name="colorOnSurfaceVariant">@color/md_on_surface_variant</item>
         <item name="colorOutline">@color/md_outline</item>
         <item name="colorOutlineVariant">@color/md_outline_variant</item>
-        <item name="android:statusBarColor">@color/appbar_scrim</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@color/md_background</item>
+        <!-- Inter everywhere by default -->
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
         <!-- Shared-element transitions for the photo viewer -->
         <item name="android:windowActivityTransitions">true</item>
     </style>
