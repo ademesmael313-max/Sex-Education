@@ -15,6 +15,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -26,14 +27,16 @@ import java.time.format.DateTimeFormatter
  * Renders the feed as a list of rows: date section pills ("TODAY", "YESTERDAY",
  * "12 MAR 2026"), post cards, and an optional loading footer at the bottom.
  *
- * Every post card has an "AI Description" button at its bottom: the first tap
- * generates (and caches) a description via [AiDescriptionService], further
- * taps expand/collapse it with an animation.
+ * Every post card ends with two buttons:
+ * - "AI Description" - generates/caches a description, expands it animated
+ * - "Translate" - translates the post into the chosen language (Gemini or
+ *   the free public engine), cached per post + language
  */
 class PostsAdapter(
     private val context: Context,
     private val scope: CoroutineScope,
     private val aiService: AiDescriptionService,
+    private val translationService: TranslationService,
     private val onPostClick: (Post) -> Unit,
     private val onMediaClick: (Media, ImageView) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -58,6 +61,15 @@ class PostsAdapter(
 
     /** Posts whose description box is expanded. */
     private val expanded = mutableSetOf<Long>()
+
+    /** Translations for this session, per post id, for the current target language. */
+    private val translations = mutableMapOf<Long, String>()
+
+    /** Posts currently being translated. */
+    private val translating = mutableSetOf<Long>()
+
+    /** Posts whose translation box is expanded. */
+    private val translatedExpanded = mutableSetOf<Long>()
 
     fun submit(posts: List<Post>, unseenFromId: Long? = null) {
         badgeFromId = unseenFromId ?: Long.MAX_VALUE
@@ -121,9 +133,15 @@ class PostsAdapter(
                     desc = descFor(row.post.id),
                     expanded = expanded.contains(row.post.id),
                     generating = generating.contains(row.post.id),
+                    translatedText = translationFor(row.post),
+                    translatedExpanded = translatedExpanded.contains(row.post.id),
+                    translating = translating.contains(row.post.id),
+                    targetLangName = translationService.languageName(translationService.targetLanguage()),
                     onPostClick = onPostClick,
                     onMediaClick = onMediaClick,
-                    onDescribe = { handleDescribeClick(postHolder, row.post) }
+                    onDescribe = { handleDescribeClick(postHolder, row.post) },
+                    onTranslate = { handleTranslateClick(postHolder, row.post) },
+                    onPickLanguage = { showLanguagePicker() }
                 )
             }
             Row.Loading -> Unit
@@ -139,10 +157,10 @@ class PostsAdapter(
         val cached = descFor(post.id)
         if (cached != null) {
             if (expanded.remove(post.id)) {
-                collapseViews(holder, animate = true)
+                collapseAiBox(holder, animate = true)
             } else {
                 expanded.add(post.id)
-                expandViews(holder, cached, animate = true)
+                expandAiBox(holder, cached, animate = true)
             }
             return
         }
@@ -192,7 +210,7 @@ class PostsAdapter(
         if (index >= 0) notifyItemChanged(index)
     }
 
-    private fun expandViews(holder: PostViewHolder, desc: AiDescriptionService.Description, animate: Boolean) {
+    private fun expandAiBox(holder: PostViewHolder, desc: AiDescriptionService.Description, animate: Boolean) {
         holder.aiDescriptionText.text = desc.text
         holder.aiDescriptionNote.visibility = if (desc.fromAi) View.GONE else View.VISIBLE
         if (animate) {
@@ -201,11 +219,89 @@ class PostsAdapter(
         holder.aiDescriptionContainer.visibility = View.VISIBLE
     }
 
-    private fun collapseViews(holder: PostViewHolder, animate: Boolean) {
+    private fun collapseAiBox(holder: PostViewHolder, animate: Boolean) {
         if (animate) {
             TransitionManager.beginDelayedTransition(holder.itemView as ViewGroup, expandTransition())
         }
         holder.aiDescriptionContainer.visibility = View.GONE
+    }
+
+    // --- translation ---------------------------------------------------------
+
+    private fun translationFor(post: Post): String? {
+        val lang = translationService.targetLanguage()
+        return translations[post.id]
+            ?: translationService.cached(post.id, lang)?.also { translations[post.id] = it }
+    }
+
+    private fun handleTranslateClick(holder: PostViewHolder, post: Post) {
+        val lang = translationService.targetLanguage()
+        val cached = translationFor(post)
+        if (cached != null) {
+            if (translatedExpanded.remove(post.id)) {
+                if (isPostVisible(post.id)) {
+                    TransitionManager.beginDelayedTransition(holder.itemView as ViewGroup, expandTransition())
+                    holder.translateResultContainer.visibility = View.GONE
+                }
+            } else {
+                translatedExpanded.add(post.id)
+                showTranslation(holder, post, cached, lang)
+            }
+            return
+        }
+        startTranslation(post, lang)
+    }
+
+    private fun startTranslation(post: Post, lang: String) {
+        if (translating.contains(post.id)) return
+        val sourceText = post.textHtml?.let { TelegramParser.toPlainText(it) }?.trim()
+        if (sourceText.isNullOrEmpty()) return
+        translating.add(post.id)
+        notifyPostChanged(post.id)
+        scope.launch {
+            val translated = runCatching { translationService.translate(sourceText, lang) }
+                .getOrNull()?.takeIf { it.isNotBlank() }
+            translating.remove(post.id)
+            if (translated != null) {
+                translations[post.id] = translated
+                translationService.put(post.id, lang, translated)
+                translatedExpanded.add(post.id)
+            } else {
+                Toast.makeText(context, R.string.translate_error, Toast.LENGTH_SHORT).show()
+            }
+            notifyPostChanged(post.id)
+        }
+    }
+
+    private fun showTranslation(holder: PostViewHolder, post: Post, text: String, lang: String) {
+        holder.translateLangChip.text = translationService.languageName(lang)
+        holder.translateText.text = text
+        if (isPostVisible(post.id)) {
+            TransitionManager.beginDelayedTransition(holder.itemView as ViewGroup, expandTransition())
+        }
+        holder.translateResultContainer.visibility = View.VISIBLE
+    }
+
+    private fun isPostVisible(postId: Long): Boolean =
+        rows.any { it is Row.PostRow && it.post.id == postId }
+
+    private fun showLanguagePicker() {
+        val languages = translationService.languages()
+        val names = languages.map { "${it.nativeName} · ${it.englishName}" }.toTypedArray()
+        val current = translationService.targetLanguage()
+        val currentIndex = languages.indexOfFirst { it.code == current }
+
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.pick_language)
+            .setSingleChoiceItems(names, currentIndex) { dialog, which ->
+                translationService.setTargetLanguage(languages[which].code)
+                translatedExpanded.clear()
+                translations.clear()
+                notifyDataSetChanged()
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun expandTransition(): AutoTransition = AutoTransition().apply {
@@ -273,6 +369,11 @@ class PostsAdapter(
         val aiDescriptionContainer: LinearLayout = view.findViewById(R.id.aiDescriptionContainer)
         val aiDescriptionText: TextView = view.findViewById(R.id.aiDescriptionText)
         val aiDescriptionNote: TextView = view.findViewById(R.id.aiDescriptionNote)
+        val translateButton: com.google.android.material.button.MaterialButton =
+            view.findViewById(R.id.translateButton)
+        val translateResultContainer: LinearLayout = view.findViewById(R.id.translateResultContainer)
+        val translateLangChip: TextView = view.findViewById(R.id.translateLangChip)
+        val translateText: TextView = view.findViewById(R.id.translateText)
 
         fun bind(
             post: Post,
@@ -280,9 +381,15 @@ class PostsAdapter(
             desc: AiDescriptionService.Description?,
             expanded: Boolean,
             generating: Boolean,
+            translatedText: String?,
+            translatedExpanded: Boolean,
+            translating: Boolean,
+            targetLangName: String,
             onPostClick: (Post) -> Unit,
             onMediaClick: (Media, ImageView) -> Unit,
-            onDescribe: () -> Unit
+            onDescribe: () -> Unit,
+            onTranslate: () -> Unit,
+            onPickLanguage: () -> Unit
         ) {
             val context = itemView.context
 
@@ -300,12 +407,36 @@ class PostsAdapter(
             }
             aiDescribeButton.setOnClickListener { onDescribe() }
 
+            // Translate button only makes sense for posts with text.
+            val hasText = !post.textHtml.isNullOrBlank()
+            translateButton.visibility = if (hasText) View.VISIBLE else View.GONE
+            if (translating) {
+                translateButton.isEnabled = false
+                translateButton.alpha = 0.65f
+                translateButton.text = context.getString(R.string.translating)
+            } else {
+                translateButton.isEnabled = true
+                translateButton.alpha = 1f
+                translateButton.text = context.getString(R.string.translate_button)
+            }
+            translateButton.setOnClickListener { onTranslate() }
+            translateLangChip.text = targetLangName
+            translateLangChip.setOnClickListener { onPickLanguage() }
+
             if (desc != null && expanded) {
                 aiDescriptionText.text = desc.text
                 aiDescriptionNote.visibility = if (desc.fromAi) View.GONE else View.VISIBLE
                 aiDescriptionContainer.visibility = View.VISIBLE
             } else {
                 aiDescriptionContainer.visibility = View.GONE
+            }
+
+            if (translatedText != null && translatedExpanded) {
+                translateLangChip.text = targetLangName
+                translateText.text = translatedText
+                translateResultContainer.visibility = View.VISIBLE
+            } else {
+                translateResultContainer.visibility = View.GONE
             }
 
             if (post.textHtml == null) {

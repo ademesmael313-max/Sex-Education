@@ -1,0 +1,73 @@
+<resources>
+    <!-- Amharic interface (shown automatically on phones set to አማርኛ). -->
+    <string name="app_name">የጾታ ትምህርት</string>
+
+    <string name="menu_refresh">አድስ</string>
+    <string name="menu_open_telegram">ቻናሉን በቴሌግራም ክፈት</string>
+    <string name="menu_settings">ቅንብሮች</string>
+
+    <string name="error_load">ልጥፎችን ማግኘት አልተቻለም። በይነመረቡን ያረጋግጡ እና ወደ ታች ጎትተው ደግመው ይሞክሩ።</string>
+    <string name="error_no_posts">በዚህ ቻናል ላይ እስካሁን ልጥፍ አልተለጠፈም።</string>
+    <string name="reached_beginning">ወደ መጀመሪያው ልጥፍ ደረሱ።</string>
+
+    <string name="notif_channel_name">አዳዲስ ልጥፎች</string>
+    <string name="notif_channel_desc">ቻናሉ አዲስ ልጥፍ ሲወጣ ያሳውቃል</string>
+    <string name="notif_new_post">በየጾታ ትምህርት ውስጥ አዲስ ልጥፍ</string>
+    <string name="notif_new_posts">በየጾታ ትምህርት ውስጥ %1$d አዳዲስ ልጥፎች</string>
+    <string name="notif_tap_to_open">መተግበሪያውን ለመክፈት ንካ</string>
+
+    <string name="media_desc">ከልጥፉ የፎቶ ወይም ቪዲዮ</string>
+    <string name="back_to_top">ወደ ላይ ተመለስ</string>
+    <string name="badge_new">አዲስ</string>
+    <string name="section_today">ዛሬ</string>
+    <string name="section_yesterday">ትናንት</string>
+
+    <string name="ai_describe_button">የAI ማብራሪያ</string>
+    <string name="ai_generating">በማመንጨት ላይ…</string>
+    <string name="ai_description_offline_note">በስልክዎ ላይ ተፈጥሯል — ለተሻለ AI ማብራሪያ በAI ቅንብሮች ውስጥ API ቁልፍ ያክሉ</string>
+    <string name="ai_error">ማብራሪያ መፍጠር አልተቻለም። እንደገና ይሞክሩ።</string>
+    <string name="ai_describe_all_started">ማብራሪያዎች በማመንጨት ላይ…</string>
+    <string name="ai_describe_all_done">ሁሉም ማብራሪያዎች ዝግጁ ናቸው</string>
+    <string name="menu_ai_settings">AI ቅንብሮች</string>
+    <string name="menu_describe_all">ሁሉንም ማብራሪያዎች አመንጭ</string>
+    <string name="ai_settings_title">AI ቅንብሮች</string>
+    <string name="ai_settings_hint">Gemini API ቁልፍ (አማራጭ)</string>
+    <string name="ai_settings_note">ማብራሪያዎች ሁልጊዜ ይሰራሉ፦ ቁልፍ ሳይኖር በስልክዎ ላይ በከፍተኛ ደረጃ ይፈጠራሉ። የተሻለ የAI ማብራሪያ ለማግኘት ነጻ የGoogle Gemini API ቁልፍ ያክሉ።</string>
+    <string name="ai_settings_get_key">ነጻ ቁልፍ አግኝ</string>
+    <string name="save">አስቀምጥ</string>
+    <string name="cancel">ተወው</string>
+
+    <string name="lock_title">መተግበሪያው ተቆልፏል</string>
+    <string name="lock_subtitle">ለመቀጠል PIN ያስገቡ</string>
+    <string name="lock_use_pin">PIN ተጠቀም</string>
+    <string name="lock_use_fingerprint">አሻራ ተጠቀም</string>
+
+    <string name="settings_title">ቅንብሮች</string>
+    <string name="settings_lock">የመተግበሪያ ቁልፍ</string>
+    <string name="settings_lock_desc">መተግበሪያው ሲከፈት PIN ወይም አሻራ ይጠይቃል</string>
+    <string name="settings_change_pin">PIN ለውጥ</string>
+    <string name="settings_discreet">የተሰወረ የመተግበሪያ ምልክት</string>
+    <string name="settings_discreet_desc">መተግበሪያው በሆም ስክሪን ላይ «ማስታወሻዎች» በሚል ስም ይታያል</string>
+    <string name="settings_discreet_toast">የሆም ስክሪን ምልክት በቅርቡ ይለወጣል</string>
+    <string name="settings_ai_row">የAI ማብራሪያዎች</string>
+    <string name="settings_ai_row_desc">ለተሻለ ማብራሪያ አማራጭ Gemini API ቁልፍ</string>
+
+    <string name="pin_current">አሁን ያለው PIN</string>
+    <string name="pin_new">አዲስ PIN (4 ቁጥሮች)</string>
+    <string name="pin_confirm">PIN አረጋግጥ</string>
+    <string name="pin_mismatch">PIN-ዎቹ አይመሳሰሉም</string>
+    <string name="pin_bad">የተሳሳተ PIN</string>
+    <string name="pin_saved">የመተግበሪያ ቁልፍ በርቷል</string>
+    <string name="pin_disabled">የመተግበሪያ ቁልፍ ጠፍቷል</string>
+    <string name="pin_invalid">በትክክል 4 ቁጥሮችን ይጠቀሙ</string>
+    <string name="ok">እሺ</string>
+    <string name="remove">አስወግድ</string>
+    <string name="app_name_discreet">ማስታወሻዎች</string>
+
+    <string name="translate_button">ተርጉም</string>
+    <string name="translating">በመተርጎም ላይ…</string>
+    <string name="translate_error">መተርጎም አልተቻለም። እንደገና ይሞክሩ።</string>
+    <string name="settings_translate_row">ልጥፎችን ተርጉም ወደ</string>
+    <string name="settings_translate_desc">በልጥፎች ላይ ባለው የተርጉም አዝራር የሚሠራ ቋንቋ</string>
+    <string name="pick_language">ቋንቋ ምረጥ</string>
+</resources>

@@ -134,21 +134,45 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- ✨ AI Description button at the bottom of every post -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/aiDescribeButton"
-            style="@style/Widget.Material3.Button.TonalButton"
+        <!-- ✨ AI Description + 🌐 Translate buttons at the bottom of every post -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:insetTop="3dp"
-            android:insetBottom="3dp"
-            android:text="@string/ai_describe_button"
-            android:textAppearance="@style/TextAppearance.App.Meta"
-            app:cornerRadius="14dp"
-            app:icon="@drawable/ic_sparkle"
-            app:iconGravity="textStart"
-            app:iconSize="18dp" />
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/aiDescribeButton"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="5dp"
+                android:layout_weight="1"
+                android:insetTop="3dp"
+                android:insetBottom="3dp"
+                android:text="@string/ai_describe_button"
+                android:textAppearance="@style/TextAppearance.App.Meta"
+                app:cornerRadius="14dp"
+                app:icon="@drawable/ic_sparkle"
+                app:iconGravity="textStart"
+                app:iconSize="18dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/translateButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_weight="1"
+                android:insetTop="3dp"
+                android:insetBottom="3dp"
+                android:text="@string/translate_button"
+                android:textAppearance="@style/TextAppearance.App.Meta"
+                app:cornerRadius="14dp"
+                app:icon="@drawable/ic_globe"
+                app:iconGravity="textStart"
+                app:iconSize="18dp" />
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/aiDescriptionContainer"
@@ -182,6 +206,42 @@
                 android:textColor="?attr/colorOutline"
                 android:textSize="11sp"
                 android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/translateResultContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_translate_box"
+            android:orientation="vertical"
+            android:paddingStart="14dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="12dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/translateLangChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_meta_pill"
+                android:paddingStart="10dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="3dp"
+                android:textAppearance="@style/TextAppearance.App.Meta"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                android:id="@+id/translateText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:lineSpacingExtra="4dp"
+                android:textAppearance="@style/TextAppearance.App.PostBody"
+                android:textColor="@color/md_on_primary_container"
+                android:textSize="15sp" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

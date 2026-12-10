@@ -61,6 +61,7 @@ class MainActivity : AppCompatActivity() {
 
     private val repo = ChannelRepository()
     private val aiService = AiDescriptionService(this)
+    private val translationService = TranslationService(this)
 
     private var loadingOlder = false
     private var reachedEnd = false
@@ -96,6 +97,7 @@ class MainActivity : AppCompatActivity() {
             context = this,
             scope = lifecycleScope,
             aiService = aiService,
+            translationService = translationService,
             onPostClick = { post -> openPost(post) },
             onMediaClick = { media, sharedView -> openPhoto(media, sharedView) }
         )

@@ -65,11 +65,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.4 > /dev/null 2>&1; then
-            gh release upload v1.4 Sex-Education.apk --clobber
+          if gh release view v1.5 > /dev/null 2>&1; then
+            gh release upload v1.5 Sex-Education.apk --clobber
           else
-            gh release create v1.4 Sex-Education.apk \
+            gh release create v1.5 Sex-Education.apk \
               --target "$GITHUB_SHA" \
-              --title "Sex Education v1.4" \
-              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.4: Privacy Lock - optional 4-digit PIN with fingerprint/face unlock, full-screen lock keypad with animated dots, auto re-lock when the app goes to background and screenshot protection. Plus a discreet 'Notes' app icon option and a new Settings screen (AI API key moved there). Download the APK on your phone, open it, and allow installs from unknown sources when asked."
+              --title "Sex Education v1.5" \
+              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.5: Translate button on every post - Amharic by default, with Afaan Oromoo, Tigrinya, Somali and English options (Gemini-powered when an API key is set, free public translation engine otherwise, cached per post and language). Plus a full Amharic app interface for phones set to Amharic. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
           fi

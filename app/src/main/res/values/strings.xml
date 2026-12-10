@@ -62,4 +62,11 @@
     <string name="ok">OK</string>
     <string name="remove">Remove</string>
     <string name="app_name_discreet">Notes</string>
+
+    <string name="translate_button">Translate</string>
+    <string name="translating">Translating…</string>
+    <string name="translate_error">Translation failed. Try again.</string>
+    <string name="settings_translate_row">Translate posts into</string>
+    <string name="settings_translate_desc">Language used by the Translate button on posts</string>
+    <string name="pick_language">Pick language</string>
 </resources>

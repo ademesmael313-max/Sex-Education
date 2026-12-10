@@ -20,6 +20,7 @@ import com.google.android.material.textfield.TextInputEditText
 class SettingsActivity : AppCompatActivity() {
 
     private val aiService = AiDescriptionService(this)
+    private val translationService = TranslationService(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,6 +33,8 @@ class SettingsActivity : AppCompatActivity() {
         val changePinButton = findViewById<com.google.android.material.button.MaterialButton>(R.id.changePinButton)
         val switchDiscreet = findViewById<MaterialSwitch>(R.id.switchDiscreet)
         val aiKeyButton = findViewById<com.google.android.material.button.MaterialButton>(R.id.aiKeyButton)
+        val translateLanguageValue = findViewById<android.widget.TextView>(R.id.translateLanguageValue)
+        val changeLanguageButton = findViewById<com.google.android.material.button.MaterialButton>(R.id.changeLanguageButton)
 
         switchLock.isChecked = AppLock.isEnabled(this)
         changePinButton.visibility = if (switchLock.isChecked) android.view.View.VISIBLE else android.view.View.GONE
@@ -60,6 +63,12 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         aiKeyButton.setOnClickListener { showAiKeyDialog() }
+
+        fun refreshLanguageValue() {
+            translateLanguageValue.text = translationService.languageName(translationService.targetLanguage())
+        }
+        refreshLanguageValue()
+        changeLanguageButton.setOnClickListener { showLanguagePicker(refreshLanguageValue) }
     }
 
     // --- discreet icon ------------------------------------------------------
@@ -156,6 +165,22 @@ class SettingsActivity : AppCompatActivity() {
                     new != confirm -> toast(R.string.pin_mismatch)
                     else -> AppLock.setPin(this, new)
                 }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun showLanguagePicker(onChanged: () -> Unit) {
+        val languages = translationService.languages()
+        val names = languages.map { "${it.nativeName} · ${it.englishName}" }.toTypedArray()
+        val current = translationService.targetLanguage()
+        val currentIndex = languages.indexOfFirst { it.code == current }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.pick_language)
+            .setSingleChoiceItems(names, currentIndex) { dialog, which ->
+                translationService.setTargetLanguage(languages[which].code)
+                onChanged()
+                dialog.dismiss()
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
