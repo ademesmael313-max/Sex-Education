@@ -15,24 +15,7 @@ class BookmarksActivity : AppCompatActivity() {
 
     private lateinit var recycler: RecyclerView
     private lateinit var emptyView: TextView
-    private val adapter = SimplePostAdapter(
-        showDelete = true,
-        onOpen = { post ->
-            try {
-                startActivity(
-                    Intent(Intent.ACTION_VIEW, Uri.parse("${ChannelConfig.CHANNEL_URL}/${post.id}"))
-                )
-            } catch (e: Exception) {
-                finish()
-            }
-        },
-        onDelete = { post ->
-            BookmarkStore.toggle(this, post)
-            adapter.remove(post)
-            if (adapter.itemCount == 0) emptyView.visibility = View.VISIBLE
-            Toast.makeText(this, R.string.bookmark_removed, Toast.LENGTH_SHORT).show()
-        }
-    )
+    private lateinit var adapter: SimplePostAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,6 +23,25 @@ class BookmarksActivity : AppCompatActivity() {
 
         recycler = findViewById(R.id.bookmarksRecycler)
         emptyView = findViewById(R.id.bookmarksEmpty)
+
+        adapter = SimplePostAdapter(
+            showDelete = true,
+            onOpen = { post ->
+                try {
+                    startActivity(
+                        Intent(Intent.ACTION_VIEW, Uri.parse("${ChannelConfig.CHANNEL_URL}/${post.id}"))
+                    )
+                } catch (e: Exception) {
+                    finish()
+                }
+            },
+            onDelete = { post ->
+                BookmarkStore.toggle(this, post)
+                adapter.remove(post)
+                if (adapter.itemCount == 0) emptyView.visibility = View.VISIBLE
+                Toast.makeText(this, R.string.bookmark_removed, Toast.LENGTH_SHORT).show()
+            }
+        )
 
         findViewById<com.google.android.material.appbar.MaterialToolbar>(R.id.bookmarksToolbar)
             .setNavigationOnClickListener { finish() }

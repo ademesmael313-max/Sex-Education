@@ -19,11 +19,15 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import coil.imageLoader
 import coil.load
 import coil.request.ImageRequest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Fullscreen photo viewer with album support: swipe (ViewPager2) through all
@@ -104,57 +108,59 @@ class PhotoActivity : AppCompatActivity() {
     }
 
     private fun saveImage(url: String) {
-        Thread {
+        lifecycleScope.launch(Dispatchers.IO) {
             try {
                 val result = imageLoader.execute(
-                    ImageRequest.Builder(this).data(url).allowHardware(false).build()
+                    ImageRequest.Builder(this@PhotoActivity).data(url).allowHardware(false).build()
                 )
                 val bitmap = (result.drawable as? BitmapDrawable)?.bitmap
                     ?: throw IllegalStateException("Not a bitmap")
                 val uri = insertIntoGallery(bitmap, url)
-                runOnUiThread {
+                withContext(Dispatchers.Main) {
                     if (uri != null) {
-                        Toast.makeText(this, R.string.saved_to_gallery, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@PhotoActivity, R.string.saved_to_gallery, Toast.LENGTH_SHORT).show()
                     } else {
-                        Toast.makeText(this, R.string.save_failed, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@PhotoActivity, R.string.save_failed, Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (e: Exception) {
-                runOnUiThread {
-                    Toast.makeText(this, R.string.save_failed, Toast.LENGTH_SHORT).show()
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(this@PhotoActivity, R.string.save_failed, Toast.LENGTH_SHORT).show()
                 }
             }
-        }.start()
+        }
     }
 
-    private fun insertIntoGallery(bitmap: Bitmap, url: String): Uri? = try {
-        val name = "SexEducation_${url.substringAfterLast('/').take(30).ifEmpty { System.currentTimeMillis().toString() }}"
-        val values = ContentValues().apply {
-            put(MediaStore.Images.Media.DISPLAY_NAME, "$name.png")
-            put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-            if (Build.VERSION.SDK_INT >= 29) {
-                put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Sex Education")
-                put(MediaStore.Images.Media.IS_PENDING, 1)
+    private fun insertIntoGallery(bitmap: Bitmap, url: String): Uri? {
+        return try {
+            val name = "SexEducation_${url.substringAfterLast('/').take(30).ifEmpty { System.currentTimeMillis().toString() }}"
+            val values = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, "$name.png")
+                put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                if (Build.VERSION.SDK_INT >= 29) {
+                    put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Sex Education")
+                    put(MediaStore.Images.Media.IS_PENDING, 1)
+                }
             }
+            val resolver = contentResolver
+            val collection = if (Build.VERSION.SDK_INT >= 29) {
+                MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            } else {
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+            }
+            val uri = resolver.insert(collection, values) ?: return null
+            resolver.openOutputStream(uri)?.use { out ->
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            }
+            if (Build.VERSION.SDK_INT >= 29) {
+                values.clear()
+                values.put(MediaStore.Images.Media.IS_PENDING, 0)
+                resolver.update(uri, values, null, null)
+            }
+            uri
+        } catch (e: Exception) {
+            null
         }
-        val resolver = contentResolver
-        val collection = if (Build.VERSION.SDK_INT >= 29) {
-            MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-        } else {
-            MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-        }
-        val uri = resolver.insert(collection, values) ?: return null
-        resolver.openOutputStream(uri)?.use { out ->
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-        }
-        if (Build.VERSION.SDK_INT >= 29) {
-            values.clear()
-            values.put(MediaStore.Images.Media.IS_PENDING, 0)
-            resolver.update(uri, values, null, null)
-        }
-        uri
-    } catch (e: Exception) {
-        null
     }
 
     /** One zoomable page per photo. */
