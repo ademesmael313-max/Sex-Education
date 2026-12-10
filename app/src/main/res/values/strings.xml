@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Sex Education</string>
+
+    <string name="menu_refresh">Refresh</string>
+    <string name="menu_open_telegram">Open channel in Telegram</string>
+
+    <string name="error_load">Could not load posts. Check your internet connection and pull down to retry.</string>
+    <string name="error_no_posts">No posts found in this channel yet.</string>
+    <string name="reached_beginning">You reached the first post.</string>
+
+    <string name="notif_channel_name">New channel posts</string>
+    <string name="notif_channel_desc">Notifies you when the channel publishes a new post</string>
+    <string name="notif_new_post">New post in Sex Education</string>
+    <string name="notif_new_posts">%1$d new posts in Sex Education</string>
+    <string name="notif_tap_to_open">Tap to open the app</string>
+
+    <string name="media_desc">Photo or video from the post</string>
+</resources>

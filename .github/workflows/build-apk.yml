@@ -1,0 +1,57 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+concurrency:
+  group: apk-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Ensure Android SDK components
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-34" "build-tools;34.0.0" > /dev/null
+
+      - name: Build release APK
+        run: gradle :app:assembleRelease --stacktrace --no-daemon
+
+      - name: Stage APK
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk Sex-Education-v1.0.apk
+          ls -lh Sex-Education-v1.0.apk
+
+      - name: Publish to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0 > /dev/null 2>&1; then
+            gh release upload v1.0 Sex-Education-v1.0.apk --clobber
+          else
+            gh release create v1.0 Sex-Education-v1.0.apk \
+              --target "$GITHUB_SHA" \
+              --title "Sex Education v1.0" \
+              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel: full post feed with photos and videos, endless scrolling, and new-post notifications. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
+          fi
