@@ -16,9 +16,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SexEducation">
 
+        <!-- exported=true (without a launcher filter, so no duplicate icon):
+             home-screen shortcuts created by older app versions point
+             directly at this activity and must keep working after an update. -->
         <activity
             android:name=".MainActivity"
-            android:exported="false"
+            android:exported="true"
             android:theme="@style/Theme.SexEducation.Splash" />
 
         <!-- Launcher entry: normal heart icon -->
