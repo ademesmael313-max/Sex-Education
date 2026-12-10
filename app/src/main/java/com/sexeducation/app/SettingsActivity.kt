@@ -64,8 +64,15 @@ class SettingsActivity : AppCompatActivity() {
 
         aiKeyButton.setOnClickListener { showAiKeyDialog() }
 
+        val switchDataSaver = findViewById<MaterialSwitch>(R.id.switchDataSaver)
+        switchDataSaver.isChecked = AppSettings.isDataSaver(this)
+        switchDataSaver.setOnCheckedChangeListener { _, checked ->
+            AppSettings.setDataSaver(this, checked)
+        }
+
         fun refreshLanguageValue() {
-            translateLanguageValue.text = translationService.languageName(translationService.targetLanguage())
+            translateLanguageValue.text =
+                translationService.languageName(translationService.targetLanguage())
         }
         refreshLanguageValue()
         changeLanguageButton.setOnClickListener { showLanguagePicker { refreshLanguageValue() } }

@@ -69,4 +69,8 @@
     <string name="settings_translate_row">Translate posts into</string>
     <string name="settings_translate_desc">Language used by the Translate button on posts</string>
     <string name="pick_language">Pick language</string>
+
+    <string name="offline_banner">You’re offline — showing saved posts</string>
+    <string name="data_saver">Data saver</string>
+    <string name="data_saver_desc">Photos load only when you view them, using less mobile data. Posts you open are still saved for offline reading.</string>
 </resources>

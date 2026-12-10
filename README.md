@@ -11,6 +11,8 @@ A native Android app that **tracks the [t.me/Sex_educationo](https://t.me/Sex_ed
 - ⬇️ Endless scrolling — keeps loading older posts automatically
 - 🔔 **New-post notifications** — a background check runs roughly every 15 minutes and notifies you when the channel publishes something new
 - 🌐 **Translate button on every post** — one tap translates the post into Amharic (default) or Afaan Oromoo, Tigrinya, Somali or English (pick in Settings or on the language chip). Gemini-powered when an API key is set; otherwise a free translation engine is used. Cached per post and language
+- 📴 **Offline reading** — every fetched page (including pages you scroll back through) is saved on your phone; open the app with no internet and your feed loads from the offline cache with an "offline" banner. Photos you've viewed are cached too
+- 📉 **Data saver** (Settings) — skips preloading photos so the app uses less mobile data; photos load only when you scroll to them
 - 🇪🇹 **Amharic interface** — the whole app UI switches to አማርኛ automatically on phones set to Amharic
 - 🔒 **Privacy lock** — optional 4-digit PIN with **fingerprint / face unlock** (Settings → App lock). The app re-locks automatically whenever it goes to the background, and screenshots/recents are hidden while the lock is on
 - 🕶 **Discreet app icon** — Settings toggle makes the app appear as **"Notes"** with a neutral icon on the home screen

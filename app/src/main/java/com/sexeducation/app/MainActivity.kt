@@ -39,6 +39,8 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import coil.Coil
+import coil.request.ImageRequest
 import com.facebook.shimmer.ShimmerFrameLayout
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
@@ -57,6 +59,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var emptyView: View
     private lateinit var emptyText: TextView
     private lateinit var scrollToTopFab: FloatingActionButton
+    private lateinit var offlineBanner: TextView
     private lateinit var adapter: PostsAdapter
 
     private val repo = ChannelRepository()
@@ -92,6 +95,7 @@ class MainActivity : AppCompatActivity() {
         emptyView = findViewById(R.id.emptyView)
         emptyText = findViewById(R.id.emptyText)
         scrollToTopFab = findViewById(R.id.scrollToTopFab)
+        offlineBanner = findViewById(R.id.offlineBanner)
 
         adapter = PostsAdapter(
             context = this,
@@ -197,6 +201,10 @@ class MainActivity : AppCompatActivity() {
                 val unseenFrom = if (previouslySeenId >= 0) previouslySeenId + 1 else null
                 adapter.submit(feed.posts, unseenFrom)
                 reachedEnd = false
+                offlineBanner.visibility = View.GONE
+                // Save this page for offline reading.
+                FeedCache.save(this@MainActivity, feed.posts)
+                prefetchImages(feed.posts)
                 if (feed.posts.isEmpty()) {
                     emptyText.text = getString(R.string.error_no_posts)
                     emptyView.visibility = View.VISIBLE
@@ -205,8 +213,21 @@ class MainActivity : AppCompatActivity() {
                 Tracker.markSeen(this@MainActivity, feed.posts)
             } catch (e: Exception) {
                 if (adapter.itemCount == 0) {
-                    emptyText.text = getString(R.string.error_load)
-                    emptyView.visibility = View.VISIBLE
+                    // No connection (or the feed failed): fall back to the
+                    // offline cache so the user can still read everything
+                    // that was loaded before.
+                    val cached = FeedCache.load(this@MainActivity)
+                    if (cached.isNotEmpty()) {
+                        if (firstSuccessfulLoad) {
+                            firstSuccessfulLoad = false
+                            recycler.scheduleLayoutAnimation()
+                        }
+                        adapter.submit(cached)
+                        offlineBanner.visibility = View.VISIBLE
+                    } else {
+                        emptyText.text = getString(R.string.error_load)
+                        emptyView.visibility = View.VISIBLE
+                    }
                 } else {
                     Toast.makeText(this@MainActivity, R.string.error_load, Toast.LENGTH_SHORT)
                         .show()
@@ -258,6 +279,8 @@ class MainActivity : AppCompatActivity() {
                         .show()
                 } else {
                     adapter.append(older)
+                    // Older pages are part of the offline history too.
+                    FeedCache.save(this@MainActivity, older)
                 }
             } catch (e: Exception) {
                 // Network hiccup while scrolling: just try again on the next scroll.
@@ -275,6 +298,18 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) {
             Toast.makeText(this, R.string.error_load, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    /** Preloads the first photos into the disk cache (skipped in data saver). */
+    private fun prefetchImages(posts: List<Post>) {
+        if (AppSettings.isDataSaver(this)) return
+        val loader = Coil.imageLoader(this)
+        posts.asSequence()
+            .flatMap { it.media.asSequence() }
+            .take(12)
+            .forEach { media ->
+                loader.enqueue(ImageRequest.Builder(this).data(media.url).build())
+            }
     }
 
     /** Opens the fullscreen photo viewer, flying the image in from the feed. */

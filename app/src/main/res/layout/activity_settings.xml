@@ -78,6 +78,28 @@
                 android:layout_marginTop="16dp"
                 android:layout_marginBottom="16dp" />
 
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchDataSaver"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/data_saver"
+                android:textAppearance="@style/TextAppearance.App.Header.Collapsed" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="2dp"
+                android:text="@string/data_saver_desc"
+                android:textAppearance="@style/TextAppearance.App.Meta"
+                android:textColor="?android:attr/textColorSecondary" />
+
+            <com.google.android.material.divider.MaterialDivider
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="16dp" />
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
