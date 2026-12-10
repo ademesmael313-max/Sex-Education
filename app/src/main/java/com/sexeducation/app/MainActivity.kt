@@ -56,6 +56,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var adapter: PostsAdapter
 
     private val repo = ChannelRepository()
+    private val aiService = AiDescriptionService(this)
 
     private var loadingOlder = false
     private var reachedEnd = false
@@ -89,6 +90,8 @@ class MainActivity : AppCompatActivity() {
 
         adapter = PostsAdapter(
             context = this,
+            scope = lifecycleScope,
+            aiService = aiService,
             onPostClick = { post -> openPost(post) },
             onMediaClick = { media, sharedView -> openPhoto(media, sharedView) }
         )
@@ -282,7 +285,48 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ChannelConfig.CHANNEL_URL)))
             true
         }
+        R.id.action_ai_settings -> {
+            showAiSettings()
+            true
+        }
+        R.id.action_describe_all -> {
+            describeAllPosts()
+            true
+        }
         else -> super.onOptionsItemSelected(item)
+    }
+
+    /** Generates descriptions for every post currently loaded in the feed. */
+    private fun describeAllPosts() {
+        lifecycleScope.launch {
+            Toast.makeText(this@MainActivity, R.string.ai_describe_all_started, Toast.LENGTH_SHORT).show()
+            adapter.ensureDescriptions()
+            Toast.makeText(this@MainActivity, R.string.ai_describe_all_done, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Dialog for the optional Gemini API key (richer AI descriptions). */
+    private fun showAiSettings() {
+        val view = layoutInflater.inflate(R.layout.dialog_ai_settings, null)
+        val input = view.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.apiKeyInput)
+        input.setText(aiService.apiKey().orEmpty())
+
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.ai_settings_title)
+            .setView(view)
+            .setPositiveButton(R.string.save) { _, _ ->
+                aiService.saveApiKey(input.text?.toString())
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .setNeutralButton(R.string.ai_settings_get_key) { _, _ ->
+                startActivity(
+                    Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("https://aistudio.google.com/apikey")
+                    )
+                )
+            }
+            .show()
     }
 
     /** Gently pulses the heart icon on the empty state. */

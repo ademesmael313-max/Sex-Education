@@ -3,6 +3,16 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
+        android:id="@+id/action_describe_all"
+        android:title="@string/menu_describe_all"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_ai_settings"
+        android:title="@string/menu_ai_settings"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_refresh"
         android:title="@string/menu_refresh"
         app:showAsAction="never" />
