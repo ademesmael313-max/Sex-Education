@@ -198,6 +198,39 @@ class MainActivity : AppCompatActivity() {
         scheduleNewPostChecks()
         requestNotificationPermissionIfNeeded()
         refresh()
+
+        // If the app crashed last time, offer the crash report for sharing.
+        maybeOfferCrashReport()
+    }
+
+    /**
+     * After a crash, the next launch offers to share the saved report
+     * (Telegram / WhatsApp / email / clipboard) so the exact cause can be
+     * fixed. The report is cleared once the dialog is dismissed.
+     */
+    private fun maybeOfferCrashReport() {
+        if (!CrashReporter.hasReport(this)) return
+        val report = CrashReporter.readReport(this)
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.crash_report_title)
+            .setMessage(R.string.crash_report_message)
+            .setPositiveButton(R.string.crash_report_send) { _, _ -> shareText(report) }
+            .setNegativeButton(R.string.dismiss, null)
+            .setOnDismissListener { CrashReporter.clear(this) }
+            .show()
+    }
+
+    private fun shareText(text: String) {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "Sex Education crash report")
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        try {
+            startActivity(Intent.createChooser(intent, getString(R.string.crash_report_send)))
+        } catch (e: Exception) {
+            // No share target available.
+        }
     }
 
     /** Loads the newest posts (pull-to-refresh / first open). */
