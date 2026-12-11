@@ -42,6 +42,12 @@
     <string name="lock_use_fingerprint">Use fingerprint</string>
 
     <string name="settings_title">Settings</string>
+    <string name="settings_language_row">App language</string>
+    <string name="settings_language_desc">Language of the app interface</string>
+    <string name="pick_app_language">App language</string>
+    <string name="language_system_default">System default</string>
+    <string name="language_english">English</string>
+    <string name="language_amharic">አማርኛ</string>
     <string name="settings_lock">App lock</string>
     <string name="settings_lock_desc">Ask for your PIN or fingerprint when opening the app</string>
     <string name="settings_change_pin">Change PIN</string>

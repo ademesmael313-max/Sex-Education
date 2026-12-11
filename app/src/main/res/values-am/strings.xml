@@ -43,6 +43,12 @@
     <string name="lock_use_fingerprint">አሻራ ተጠቀም</string>
 
     <string name="settings_title">ቅንብሮች</string>
+    <string name="settings_language_row">የመተግበሪያ ቋንቋ</string>
+    <string name="settings_language_desc">የመተግበሪያው ገጽታ ቋንቋ</string>
+    <string name="pick_app_language">የመተግበሪያ ቋንቋ</string>
+    <string name="language_system_default">የስልክ ነባር</string>
+    <string name="language_english">English</string>
+    <string name="language_amharic">አማርኛ</string>
     <string name="settings_lock">የመተግበሪያ ቁልፍ</string>
     <string name="settings_lock_desc">መተግበሪያው ሲከፈት PIN ወይም አሻራ ይጠይቃል</string>
     <string name="settings_change_pin">PIN ለውጥ</string>
