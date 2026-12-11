@@ -38,6 +38,15 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<com.google.android.material.appbar.MaterialToolbar>(R.id.settingsToolbar)
             .setNavigationOnClickListener { finish() }
 
+        // Version banner: makes it obvious when an update did not install.
+        val versionName = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
+        } catch (e: Exception) {
+            "?"
+        }
+        findViewById<android.widget.TextView>(R.id.versionRow).text =
+            getString(R.string.settings_version_row, versionName)
+
         val switchLock = findViewById<MaterialSwitch>(R.id.switchLock)
         val changePinButton = findViewById<com.google.android.material.button.MaterialButton>(R.id.changePinButton)
         val switchDiscreet = findViewById<MaterialSwitch>(R.id.switchDiscreet)

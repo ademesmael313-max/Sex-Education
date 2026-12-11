@@ -52,8 +52,10 @@
     <string name="crash_report_title">Send crash report?</string>
     <string name="crash_report_message">The app closed unexpectedly last time. Sending the report helps fix the exact cause — share it via Telegram, WhatsApp or email, or copy the text to your developer.</string>
     <string name="crash_report_send">Send report</string>
+    <string name="crash_report_share">Share / copy instead</string>
     <string name="startup_problem_message">The app hit a problem while starting. Send the report so it can be fixed, then try opening the app again.</string>
     <string name="dismiss">Dismiss</string>
+    <string name="settings_version_row">Version %1$s — if this is lower than 1.16, your update did not install; download again from the Releases page.</string>
     <string name="settings_diagnostics">Send diagnostic report</string>
     <string name="settings_diagnostics_desc">Device info and the last crash details, used only for troubleshooting</string>
     <string name="settings_lock">App lock</string>
