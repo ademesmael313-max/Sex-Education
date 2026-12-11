@@ -77,6 +77,24 @@ class SettingsActivity : AppCompatActivity() {
 
         aiKeyButton.setOnClickListener { showAiKeyDialog() }
 
+        // Send diagnostic report (device info + last crash) for troubleshooting.
+        val diagnosticsButton =
+            findViewById<com.google.android.material.button.MaterialButton>(R.id.diagnosticsButton)
+        Springy.on(diagnosticsButton)
+        diagnosticsButton.setOnClickListener {
+            val report = CrashReporter.diagnostics(this)
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, "Sex Education diagnostic report")
+                putExtra(Intent.EXTRA_TEXT, report)
+            }
+            try {
+                startActivity(Intent.createChooser(intent, getString(R.string.settings_diagnostics)))
+            } catch (e: Exception) {
+                // No share target available.
+            }
+        }
+
         val switchDataSaver = findViewById<MaterialSwitch>(R.id.switchDataSaver)
         switchDataSaver.isChecked = AppSettings.isDataSaver(this)
         switchDataSaver.setOnCheckedChangeListener { _, checked ->

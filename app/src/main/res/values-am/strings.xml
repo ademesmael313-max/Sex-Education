@@ -49,6 +49,13 @@
     <string name="language_system_default">የስልክ ነባር</string>
     <string name="language_english">English</string>
     <string name="language_amharic">አማርኛ</string>
+
+    <string name="crash_report_title">የብልሽት ሪፖርት ይላክ?</string>
+    <string name="crash_report_message">መተግበሪያው ባለፈው ጊዜ በድንቅ ተዘግቷል። ሪፖርቱን መላክ ችግሩ የትኛው እንደሆነ እንዲታወቅ ይረዳል — በቴሌግራም፣ በዋትስአፕ ወይም በኢሜይል ይጋሩ።</string>
+    <string name="crash_report_send">ሪፖርት ላክ</string>
+    <string name="dismiss">አሰናብት</string>
+    <string name="settings_diagnostics">የምርመራ ሪፖርት ላክ</string>
+    <string name="settings_diagnostics_desc">የመሣሪያ መረጃና የመጨረሻው ብልሽት ዝርዝሮች — ለችግር አፈታት ብቻ</string>
     <string name="settings_lock">የመተግበሪያ ቁልፍ</string>
     <string name="settings_lock_desc">መተግበሪያው ሲከፈት PIN ወይም አሻራ ይጠይቃል</string>
     <string name="settings_change_pin">PIN ለውጥ</string>

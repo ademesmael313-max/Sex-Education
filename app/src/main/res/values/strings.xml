@@ -48,6 +48,13 @@
     <string name="language_system_default">System default</string>
     <string name="language_english">English</string>
     <string name="language_amharic">አማርኛ</string>
+
+    <string name="crash_report_title">Send crash report?</string>
+    <string name="crash_report_message">The app closed unexpectedly last time. Sending the report helps fix the exact cause — share it via Telegram, WhatsApp or email, or copy the text to your developer.</string>
+    <string name="crash_report_send">Send report</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="settings_diagnostics">Send diagnostic report</string>
+    <string name="settings_diagnostics_desc">Device info and the last crash details, used only for troubleshooting</string>
     <string name="settings_lock">App lock</string>
     <string name="settings_lock_desc">Ask for your PIN or fingerprint when opening the app</string>
     <string name="settings_change_pin">Change PIN</string>
