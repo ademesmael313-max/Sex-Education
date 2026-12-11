@@ -53,8 +53,10 @@
     <string name="crash_report_title">የብልሽት ሪፖርት ይላክ?</string>
     <string name="crash_report_message">መተግበሪያው ባለፈው ጊዜ በድንቅ ተዘግቷል። ሪፖርቱን መላክ ችግሩ የትኛው እንደሆነ እንዲታወቅ ይረዳል — በቴሌግራም፣ በዋትስአፕ ወይም በኢሜይል ይጋሩ።</string>
     <string name="crash_report_send">ሪፖርት ላክ</string>
+    <string name="crash_report_share">ይልቁንት አጋራ / ቅዳ</string>
     <string name="startup_problem_message">መተግበሪያው በሚነሳበት ጊዜ ችግር አጋጠሟው። ሪፖርቱን ላኩ፣ ከዚያ መተግበሪያውን እንደገና ይክፈቱ።</string>
     <string name="dismiss">አሰናብት</string>
+    <string name="settings_version_row">ቅጽ %1$s — ከ1.16 በታች ከሆነ ማሻሻያው አልተጫነም፤ ከReleases ገጽ እንደገና ያውርዱ።</string>
     <string name="settings_diagnostics">የምርመራ ሪፖርት ላክ</string>
     <string name="settings_diagnostics_desc">የመሣሪያ መረጃና የመጨረሻው ብልሽት ዝርዝሮች — ለችግር አፈታት ብቻ</string>
     <string name="settings_lock">የመተግበሪያ ቁልፍ</string>

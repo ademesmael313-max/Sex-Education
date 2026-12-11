@@ -221,34 +221,50 @@ class MainActivity : AppCompatActivity() {
     /** Shown when startup itself hit a problem (never instead of a crash). */
     private fun showStartupProblemDialog() {
         try {
-            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.crash_report_title)
-                .setMessage(R.string.startup_problem_message)
-                .setPositiveButton(R.string.crash_report_send) { _, _ ->
-                    shareText(CrashReporter.readReport(this))
-                }
-                .setNegativeButton(R.string.dismiss, null)
-                .show()
+            offerCrashReport(CrashReporter.readReport(this), R.string.startup_problem_message)
         } catch (e: Exception) {
             // Even the dialog failed - nothing more we can do here.
         }
     }
 
     /**
-     * After a crash, the next launch offers to share the saved report
-     * (Telegram / WhatsApp / email / clipboard) so the exact cause can be
-     * fixed. The report is cleared once the dialog is dismissed.
+     * After a crash, the next launch offers to send the report. One tap opens
+     * the browser on a prefilled GitHub issue (it lands in the project's
+     * Issues, where the developer reads it); "Share / copy" is the fallback.
+     * The report is cleared once the dialog is dismissed.
      */
     private fun maybeOfferCrashReport() {
         if (!CrashReporter.hasReport(this)) return
-        val report = CrashReporter.readReport(this)
+        offerCrashReport(CrashReporter.readReport(this), R.string.crash_report_message)
+    }
+
+    private fun offerCrashReport(report: String, messageRes: Int) {
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle(R.string.crash_report_title)
-            .setMessage(R.string.crash_report_message)
-            .setPositiveButton(R.string.crash_report_send) { _, _ -> shareText(report) }
+            .setMessage(messageRes)
+            .setPositiveButton(R.string.crash_report_send) { _, _ -> sendReportToGitHub(report) }
+            .setNeutralButton(R.string.crash_report_share) { _, _ -> shareText(report) }
             .setNegativeButton(R.string.dismiss, null)
             .setOnDismissListener { CrashReporter.clear(this) }
             .show()
+    }
+
+    /**
+     * Opens the browser on the project's "new issue" page with the report
+     * prefilled - one tap on Submit and it reaches the developer. Falls back
+     * to the share sheet when no browser is available.
+     */
+    private fun sendReportToGitHub(report: String) {
+        try {
+            val version = packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
+            val title = java.net.URLEncoder.encode("Crash report v$version", "UTF-8")
+            val body = java.net.URLEncoder.encode(report.take(4000), "UTF-8")
+            val url =
+                "https://github.com/ademesmael313-max/Sex-Education/issues/new?title=$title&body=$body"
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (e: Exception) {
+            shareText(report)
+        }
     }
 
     private fun shareText(text: String) {

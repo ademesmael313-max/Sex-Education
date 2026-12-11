@@ -91,11 +91,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.15 > /dev/null 2>&1; then
-            gh release upload v1.15 Sex-Education.apk --clobber
+          if gh release view v1.16 > /dev/null 2>&1; then
+            gh release upload v1.16 Sex-Education.apk --clobber
           else
-            gh release create v1.15 Sex-Education.apk \
+            gh release create v1.16 Sex-Education.apk \
               --target "$GITHUB_SHA" \
-              --title "Sex Education v1.15" \
-              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.15: startup reliability - the crash-report offer now appears before anything else can fail, startup problems are caught and reported instead of crash-looping, and the lock screen (plus the fingerprint prompt, which misbehaves on some MIUI China builds) can no longer crash the app. If the app closes on you, open it again and send the report it offers. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
+              --title "Sex Education v1.16" \
+              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.16: one-tap crash reporting - Send report opens a prefilled GitHub issue in the browser so the report reaches the developer with a single tap; Settings now shows the installed version so failed updates are obvious. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
           fi

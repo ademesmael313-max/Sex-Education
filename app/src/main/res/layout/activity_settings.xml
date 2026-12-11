@@ -25,6 +25,14 @@
             android:paddingEnd="20dp"
             android:paddingBottom="32dp">
 
+            <TextView
+                android:id="@+id/versionRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textAppearance="@style/TextAppearance.App.Meta"
+                android:textColor="?attr/colorPrimary" />
+
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switchLock"
                 android:layout_width="match_parent"
