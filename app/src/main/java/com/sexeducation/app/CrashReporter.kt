@@ -31,11 +31,23 @@ object CrashReporter {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             try {
-                write(context, thread, throwable)
+                write(context, thread.name, throwable)
             } catch (e: Exception) {
                 // Never let the reporter itself crash the crash.
             }
             previous?.uncaughtException(thread, throwable)
+        }
+    }
+
+    /**
+     * Records a caught-but-serious problem (e.g. a startup failure we
+     * swallowed so the user can still reach the report dialog).
+     */
+    fun log(context: Context, source: String, throwable: Throwable) {
+        try {
+            write(context, source, throwable)
+        } catch (e: Exception) {
+            // Best-effort.
         }
     }
 
@@ -87,7 +99,7 @@ object CrashReporter {
         }
     }
 
-    private fun write(context: Context, thread: Thread, throwable: Throwable) {
+    private fun write(context: Context, who: String, throwable: Throwable) {
         val sw = StringWriter()
         throwable.printStackTrace(PrintWriter(sw))
         val atLaunch = processStartMs > 0 &&
@@ -98,7 +110,7 @@ object CrashReporter {
             append("Time: ${now()}\n")
             append("Version: ${versionName(context)}\n")
             append("Device: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})\n")
-            append("Thread: ${thread.name}\n")
+            append("Where: $who\n")
             append("Happened at app launch: $atLaunch\n")
             append("Launcher entries: ${aliasState(context, "ALIAS_HEART")}, ${aliasState(context, "ALIAS_NOTES")}\n")
             append("\n--- Stack trace ---\n")
