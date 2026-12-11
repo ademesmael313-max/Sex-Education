@@ -17,6 +17,13 @@ class BookmarksActivity : AppCompatActivity() {
     private lateinit var emptyView: TextView
     private lateinit var adapter: SimplePostAdapter
 
+    @Deprecated("Deprecated in Java")
+    override fun finish() {
+        super.finish()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(R.anim.screen_enter_fade, R.anim.screen_exit_down)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_bookmarks)

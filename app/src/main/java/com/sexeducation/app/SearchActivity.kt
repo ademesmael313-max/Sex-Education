@@ -38,6 +38,13 @@ class SearchActivity : AppCompatActivity() {
     private val debounce = Handler(Looper.getMainLooper())
     private var pendingSearch: Runnable? = null
 
+    @Deprecated("Deprecated in Java")
+    override fun finish() {
+        super.finish()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(R.anim.screen_enter_fade, R.anim.screen_exit_down)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_search)

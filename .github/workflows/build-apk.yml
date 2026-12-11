@@ -91,11 +91,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.11 > /dev/null 2>&1; then
-            gh release upload v1.11 Sex-Education.apk --clobber
+          if gh release view v1.12 > /dev/null 2>&1; then
+            gh release upload v1.12 Sex-Education.apk --clobber
           else
-            gh release create v1.11 Sex-Education.apk \
+            gh release create v1.12 Sex-Education.apk \
               --target "$GITHUB_SHA" \
-              --title "Sex Education v1.11" \
-              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.11: crash fix - the app crashed on open from a home-screen shortcut after updating from an older version (the launcher entry moved to an adaptive alias in v1.4 while the main activity became non-exported; it is exported again so old shortcuts work). Also adds automated Robolectric startup smoke tests to CI: every layout inflates and every activity launches before each release. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
+              --title "Sex Education v1.12" \
+              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.12: premium animation pass - spring physics on every button/card/chip press, pulsing loading state on Describe/Translate buttons, staggered slide-in for feed pages, content crossfade after loading, self-drawing checkmark success toasts with slide-in bounce, error shake + red flash on the lock screen, and fade/slide screen transitions. All animations respect the system reduced-motion setting. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
           fi
