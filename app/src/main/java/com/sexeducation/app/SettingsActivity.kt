@@ -8,13 +8,16 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
 
 /**
  * Settings: privacy app lock (PIN / fingerprint), discreet launcher icon,
- * and the optional Gemini API key for AI descriptions.
+ * app language (per-app locale), and the optional Gemini API key for AI
+ * descriptions.
  */
 class SettingsActivity : AppCompatActivity() {
 
@@ -78,6 +81,56 @@ class SettingsActivity : AppCompatActivity() {
         switchDataSaver.isChecked = AppSettings.isDataSaver(this)
         switchDataSaver.setOnCheckedChangeListener { _, checked ->
             AppSettings.setDataSaver(this, checked)
+        }
+
+        // --- app language (per-app locale, works even on older Androids) ---
+        val appLanguageValue = findViewById<android.widget.TextView>(R.id.appLanguageValue)
+        val changeAppLanguageButton =
+            findViewById<com.google.android.material.button.MaterialButton>(R.id.changeAppLanguageButton)
+
+        fun currentLanguageIndex(): Int {
+            val locales = AppCompatDelegate.getApplicationLocales()
+            return when {
+                locales.isEmpty -> 0 // system default
+                locales[0]?.language == "am" -> 2
+                else -> 1 // english
+            }
+        }
+
+        fun refreshLanguage() {
+            appLanguageValue.text = when (currentLanguageIndex()) {
+                2 -> getString(R.string.language_amharic)
+                1 -> getString(R.string.language_english)
+                else -> getString(R.string.language_system_default)
+            }
+        }
+
+        fun applyLanguage(index: Int) {
+            val locales = when (index) {
+                2 -> LocaleListCompat.forLanguageTags("am")
+                1 -> LocaleListCompat.forLanguageTags("en")
+                else -> LocaleListCompat.getEmptyLocaleList()
+            }
+            AppCompatDelegate.setApplicationLocales(locales)
+            refreshLanguage()
+        }
+
+        refreshLanguage()
+        Springy.on(changeAppLanguageButton)
+        changeAppLanguageButton.setOnClickListener {
+            val options = arrayOf(
+                getString(R.string.language_system_default),
+                getString(R.string.language_english),
+                getString(R.string.language_amharic)
+            )
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.pick_app_language)
+                .setSingleChoiceItems(options, currentLanguageIndex()) { dialog, which ->
+                    applyLanguage(which)
+                    dialog.dismiss()
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
         }
 
         fun refreshLanguageValue() {
