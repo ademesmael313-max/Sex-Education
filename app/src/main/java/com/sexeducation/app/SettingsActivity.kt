@@ -7,7 +7,6 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -21,6 +20,13 @@ class SettingsActivity : AppCompatActivity() {
 
     private val aiService = AiDescriptionService(this)
     private val translationService = TranslationService(this)
+
+    @Deprecated("Deprecated in Java")
+    override fun finish() {
+        super.finish()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(R.anim.screen_enter_fade, R.anim.screen_exit_down)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,6 +42,10 @@ class SettingsActivity : AppCompatActivity() {
         val translateLanguageValue = findViewById<android.widget.TextView>(R.id.translateLanguageValue)
         val changeLanguageButton = findViewById<com.google.android.material.button.MaterialButton>(R.id.changeLanguageButton)
 
+        Springy.on(changePinButton)
+        Springy.on(aiKeyButton)
+        Springy.on(changeLanguageButton)
+
         switchLock.isChecked = AppLock.isEnabled(this)
         changePinButton.visibility = if (switchLock.isChecked) android.view.View.VISIBLE else android.view.View.GONE
 
@@ -44,12 +54,12 @@ class SettingsActivity : AppCompatActivity() {
                 showSetPinDialog(onSaved = {
                     switchLock.isChecked = true
                     changePinButton.visibility = android.view.View.VISIBLE
-                    Toast.makeText(this, R.string.pin_saved, Toast.LENGTH_SHORT).show()
+                    AnimatedToast.show(this, R.string.pin_saved, AnimatedToast.Type.SUCCESS)
                 }, onCancelled = { switchLock.isChecked = false })
             } else {
                 showDisableDialog(onDisabled = {
                     changePinButton.visibility = android.view.View.GONE
-                    Toast.makeText(this, R.string.pin_disabled, Toast.LENGTH_SHORT).show()
+                    AnimatedToast.show(this, R.string.pin_disabled)
                 }, onCancelled = { switchLock.isChecked = true })
             }
         }
@@ -59,7 +69,7 @@ class SettingsActivity : AppCompatActivity() {
         switchDiscreet.isChecked = isDiscreetEnabled()
         switchDiscreet.setOnCheckedChangeListener { _, checked ->
             setDiscreetEnabled(checked)
-            Toast.makeText(this, R.string.settings_discreet_toast, Toast.LENGTH_SHORT).show()
+            AnimatedToast.show(this, R.string.settings_discreet_toast)
         }
 
         aiKeyButton.setOnClickListener { showAiKeyDialog() }
@@ -211,7 +221,7 @@ class SettingsActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun toast(resId: Int) = Toast.makeText(this, resId, Toast.LENGTH_SHORT).show()
+    private fun toast(resId: Int) = AnimatedToast.show(this, resId)
 
     companion object {
         private const val SETTINGS_PREFS = "settings"

@@ -11,8 +11,8 @@ android {
         applicationId "com.sexeducation.app"
         minSdk 26
         targetSdk 34
-        versionCode 12
-        versionName "1.11"
+        versionCode 13
+        versionName "1.12"
     }
 
     signingConfigs {
@@ -76,6 +76,8 @@ dependencies {
     implementation 'io.coil-kt:coil:2.6.0'
     // Swipeable photo albums in the fullscreen viewer
     implementation 'androidx.viewpager2:viewpager2:1.1.0'
+    // Spring physics for button / card interactions
+    implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
 
     // Startup smoke tests (Robolectric runs the app on the JVM in CI)
     testImplementation 'junit:junit:4.13.2'

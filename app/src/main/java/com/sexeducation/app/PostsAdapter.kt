@@ -12,7 +12,6 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.google.android.material.chip.Chip
@@ -270,7 +269,7 @@ class PostsAdapter(
                 aiService.put(post.id, desc)
                 expanded.add(post.id)
             } else {
-                Toast.makeText(context, R.string.ai_error, Toast.LENGTH_SHORT).show()
+                AnimatedToast.show(context, R.string.ai_error)
             }
             notifyPostChanged(post.id)
         }
@@ -353,7 +352,7 @@ class PostsAdapter(
                 translationService.put(post.id, lang, translated)
                 translatedExpanded.add(post.id)
             } else {
-                Toast.makeText(context, R.string.translate_error, Toast.LENGTH_SHORT).show()
+                AnimatedToast.show(context, R.string.translate_error)
             }
             notifyPostChanged(post.id)
         }
@@ -451,6 +450,18 @@ class PostsAdapter(
     class LoadingViewHolder(view: View) : RecyclerView.ViewHolder(view)
 
     class PostViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+
+        init {
+            // Spring physics on every interactive element (no-ops with
+            // reduced motion; never consumes clicks).
+            Springy.on(itemView, pressScale = 0.98f) // card tap
+            Springy.on(view.findViewById(R.id.aiDescribeButton))
+            Springy.on(view.findViewById(R.id.translateButton))
+            Springy.on(view.findViewById(R.id.listenButton), pressScale = 0.9f)
+            Springy.on(view.findViewById(R.id.shareButton), pressScale = 0.88f)
+            Springy.on(view.findViewById(R.id.bookmarkButton), pressScale = 0.88f)
+        }
+
         private val text: TextView = view.findViewById(R.id.postText)
         private val mediaContainer: LinearLayout = view.findViewById(R.id.postMedia)
         private val viewsPill: LinearLayout = view.findViewById(R.id.viewsPill)
@@ -517,29 +528,24 @@ class PostsAdapter(
             }
             tagChips.visibility = if (tags.isEmpty()) View.GONE else View.VISIBLE
 
-            if (generating) {
-                aiDescribeButton.isEnabled = false
-                aiDescribeButton.alpha = 0.65f
-                aiDescribeButton.text = context.getString(R.string.ai_generating)
-            } else {
-                aiDescribeButton.isEnabled = true
-                aiDescribeButton.alpha = 1f
-                aiDescribeButton.text = context.getString(R.string.ai_describe_button)
-            }
+            // Loading state: pulsing "Generating…" instead of a spinner.
+            setPulse(
+                button = aiDescribeButton,
+                active = generating,
+                activeText = context.getString(R.string.ai_generating),
+                idleText = context.getString(R.string.ai_describe_button)
+            )
             aiDescribeButton.setOnClickListener { onDescribe() }
 
             // Translate button only makes sense for posts with text.
             val hasText = !post.textHtml.isNullOrBlank()
             translateButton.visibility = if (hasText) View.VISIBLE else View.GONE
-            if (translating) {
-                translateButton.isEnabled = false
-                translateButton.alpha = 0.65f
-                translateButton.text = context.getString(R.string.translating)
-            } else {
-                translateButton.isEnabled = true
-                translateButton.alpha = 1f
-                translateButton.text = context.getString(R.string.translate_button)
-            }
+            setPulse(
+                button = translateButton,
+                active = translating,
+                activeText = context.getString(R.string.translating),
+                idleText = context.getString(R.string.translate_button)
+            )
             translateButton.setOnClickListener { onTranslate() }
             translateLangChip.text = targetLangName
             translateLangChip.setOnClickListener { onPickLanguage() }
@@ -615,6 +621,43 @@ class PostsAdapter(
             } else {
                 datePill.visibility = View.VISIBLE
                 date.text = formatDate(post.dateIso)
+            }
+        }
+
+        /**
+         * Loading state for Describe / Translate: the button keeps its label
+         * but pulses gently (alpha breathing) while work is in flight —
+         * softer than a spinner and fits the card. Skipped when animations
+         * are disabled system-wide.
+         */
+        private fun setPulse(
+            button: com.google.android.material.button.MaterialButton,
+            active: Boolean,
+            activeText: String,
+            idleText: String
+        ) {
+            (button.tag as? android.animation.ObjectAnimator)?.cancel()
+            if (active) {
+                button.isEnabled = false
+                button.text = activeText
+                if (!Motion.isReduced(button.context)) {
+                    val pulse = android.animation.ObjectAnimator.ofFloat(
+                        button, View.ALPHA, 0.55f, 0.9f
+                    ).apply {
+                        duration = 650
+                        repeatMode = android.animation.ObjectAnimator.REVERSE
+                        repeatCount = android.animation.ObjectAnimator.INFINITE
+                        start()
+                    }
+                    button.tag = pulse
+                } else {
+                    button.alpha = 0.7f
+                }
+            } else {
+                button.tag = null
+                button.isEnabled = true
+                button.alpha = 1f
+                button.text = idleText
             }
         }
     }

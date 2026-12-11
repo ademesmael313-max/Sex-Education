@@ -49,10 +49,13 @@ class LockActivity : AppCompatActivity() {
             R.id.key0 to '0'
         )
         for ((id, digit) in ids) {
-            findViewById<MaterialButton>(id).setOnClickListener { onDigit(digit) }
+            findViewById<MaterialButton>(id).also { Springy.on(it) }
+                .setOnClickListener { onDigit(digit) }
         }
-        findViewById<MaterialButton>(R.id.keyBackspace).setOnClickListener { onBackspace() }
-        findViewById<MaterialButton>(R.id.biometricButton).setOnClickListener { showBiometric() }
+        findViewById<MaterialButton>(R.id.keyBackspace).also { Springy.on(it) }
+            .setOnClickListener { onBackspace() }
+        findViewById<MaterialButton>(R.id.biometricButton).also { Springy.on(it) }
+            .setOnClickListener { showBiometric() }
     }
 
     private fun onDigit(digit: Char) {
@@ -81,17 +84,20 @@ class LockActivity : AppCompatActivity() {
 
     private fun wrongPin() {
         val row = findViewById<View>(R.id.dotsRow)
+        // Error shake: translateX 0 -> -10 -> 10 -> -5 -> 5 -> 0 (~420ms).
         val shake = ObjectAnimator.ofFloat(
             row, View.TRANSLATION_X,
-            0f, -12f, 12f, -9f, 9f, -5f, 5f, 0f
+            0f, -10f, 10f, -5f, 5f, 0f
         )
         shake.duration = 420
         shake.start()
+        // Red flash on the dots while shaking.
+        for (dot in dots) dot.setBackgroundResource(R.drawable.bg_dot_error)
         window.decorView.postDelayed({
             pin.clear()
             updateDots(animateIndex = -1)
             checking = false
-        }, 250)
+        }, 430)
     }
 
     private fun unlock() {

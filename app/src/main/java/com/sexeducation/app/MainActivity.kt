@@ -16,7 +16,6 @@ import android.view.WindowManager
 import android.view.animation.AnimationUtils
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -75,7 +74,7 @@ class MainActivity : AppCompatActivity() {
             context = this,
             onSpeakingChanged = { postId -> adapter.onSpeakingChanged(postId) },
             onVoiceFallback = {
-                Toast.makeText(this, R.string.tts_voice_fallback, Toast.LENGTH_LONG).show()
+                AnimatedToast.show(this, R.string.tts_voice_fallback)
             }
         )
     }
@@ -112,9 +111,8 @@ class MainActivity : AppCompatActivity() {
         offlineBanner = findViewById(R.id.offlineBanner)
         filterChips = findViewById(R.id.filterChips)
 
-        findViewById<android.widget.ImageButton>(R.id.markAllReadButton).setOnClickListener {
-            markAllRead()
-        }
+        findViewById<android.widget.ImageButton>(R.id.markAllReadButton).also { Springy.on(it) }
+            .setOnClickListener { markAllRead() }
 
         adapter = PostsAdapter(
             context = this,
@@ -139,9 +137,12 @@ class MainActivity : AppCompatActivity() {
         // cascade from the layout animation.
         recycler.itemAnimator = SlideInItemAnimator()
 
-        // Posts cascade in with a staggered fall-in animation on the first load.
-        recycler.layoutAnimation =
-            AnimationUtils.loadLayoutAnimation(this, R.anim.list_layout_controller)
+        // Posts cascade in with a staggered fall-in animation on the first load
+        // (skipped entirely when the user has animations disabled).
+        if (!Motion.isReduced(this)) {
+            recycler.layoutAnimation =
+                AnimationUtils.loadLayoutAnimation(this, R.anim.list_layout_controller)
+        }
 
         applyWindowInsets()
 
@@ -163,6 +164,7 @@ class MainActivity : AppCompatActivity() {
         swipeRefresh.setColorSchemeResources(R.color.md_primary, R.color.md_tertiary)
         swipeRefresh.setOnRefreshListener { refresh() }
 
+        Springy.on(scrollToTopFab)
         scrollToTopFab.setOnClickListener {
             recycler.smoothScrollToPosition(0)
             appBar.setExpanded(true, true)
@@ -224,6 +226,7 @@ class MainActivity : AppCompatActivity() {
                     recycler.scheduleLayoutAnimation()
                 }
                 adapter.submit(feed.posts)
+                crossfadeIn()
                 postsLoaded = true
                 reachedEnd = false
                 offlineBanner.visibility = View.GONE
@@ -251,6 +254,7 @@ class MainActivity : AppCompatActivity() {
                             recycler.scheduleLayoutAnimation()
                         }
                         adapter.submit(cached)
+                        crossfadeIn()
                         postsLoaded = true
                         offlineBanner.visibility = View.VISIBLE
                         classifyTopics(cached)
@@ -260,8 +264,7 @@ class MainActivity : AppCompatActivity() {
                         emptyView.visibility = View.VISIBLE
                     }
                 } else {
-                    Toast.makeText(this@MainActivity, R.string.error_load, Toast.LENGTH_SHORT)
-                        .show()
+                    AnimatedToast.show(this@MainActivity, R.string.error_load)
                 }
             } finally {
                 if (showShimmer) {
@@ -306,9 +309,9 @@ class MainActivity : AppCompatActivity() {
                 val older = repo.fetchBefore(oldest - 1).filter { it.id < oldest }
                 if (older.isEmpty()) {
                     reachedEnd = true
-                    Toast.makeText(this@MainActivity, R.string.reached_beginning, Toast.LENGTH_SHORT)
-                        .show()
+                    AnimatedToast.show(this@MainActivity, R.string.reached_beginning)
                 } else {
+                    (recycler.itemAnimator as? SlideInItemAnimator)?.beginBatch(older.size)
                     adapter.append(older)
                     // Older pages are part of the offline history too.
                     FeedCache.save(this@MainActivity, older)
@@ -324,13 +327,31 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Opens a secondary screen with a fade + slide-up (400ms) transition. */
+    private fun openScreen(intent: Intent) {
+        startActivity(intent)
+        @Suppress("DEPRECATION")
+        overridePendingTransition(R.anim.screen_enter_up, R.anim.screen_exit_fade)
+    }
+
+    /** Content crossfades in (300ms) when it replaces the shimmer skeleton. */
+    private fun crossfadeIn() {
+        if (Motion.isReduced(this)) return
+        recycler.alpha = 0f
+        recycler.animate()
+            .alpha(1f)
+            .setDuration(300)
+            .setInterpolator(android.view.animation.DecelerateInterpolator(1.2f))
+            .start()
+    }
+
     private fun openPost(post: Post) {
         markPostRead(post)
         val url = "${ChannelConfig.CHANNEL_URL}/${post.id}"
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         } catch (e: Exception) {
-            Toast.makeText(this, R.string.error_load, Toast.LENGTH_SHORT).show()
+            AnimatedToast.show(this, R.string.error_load)
         }
     }
 
@@ -427,6 +448,7 @@ class MainActivity : AppCompatActivity() {
             text = label
             isCheckable = true
             isChecked = checked
+            Springy.on(this, pressScale = 0.93f)
             setOnClickListener { onClick() }
         }
     }
@@ -506,7 +528,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 startActivity(Intent.createChooser(share, getString(R.string.share_post)))
             } catch (e: Exception) {
-                Toast.makeText(this@MainActivity, R.string.share_failed, Toast.LENGTH_SHORT).show()
+                AnimatedToast.show(this@MainActivity, R.string.share_failed)
             }
         }
     }
@@ -516,11 +538,11 @@ class MainActivity : AppCompatActivity() {
         val added = BookmarkStore.toggle(this, post)
         adapter.refreshBookmarks()
         adapter.notifyDataSetChanged()
-        Toast.makeText(
+        AnimatedToast.show(
             this,
-            if (added) R.string.bookmark_added else R.string.bookmark_removed,
-            Toast.LENGTH_SHORT
-        ).show()
+            if (added) getString(R.string.bookmark_added) else getString(R.string.bookmark_removed),
+            if (added) AnimatedToast.Type.SUCCESS else AnimatedToast.Type.NEUTRAL
+        )
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -538,15 +560,15 @@ class MainActivity : AppCompatActivity() {
             true
         }
         R.id.action_settings -> {
-            startActivity(Intent(this, SettingsActivity::class.java))
+            openScreen(Intent(this, SettingsActivity::class.java))
             true
         }
         R.id.action_search -> {
-            startActivity(Intent(this, SearchActivity::class.java))
+            openScreen(Intent(this, SearchActivity::class.java))
             true
         }
         R.id.action_bookmarks -> {
-            startActivity(Intent(this, BookmarksActivity::class.java))
+            openScreen(Intent(this, BookmarksActivity::class.java))
             true
         }
         R.id.action_describe_all -> {
@@ -574,9 +596,9 @@ class MainActivity : AppCompatActivity() {
     /** Generates descriptions for every post currently loaded in the feed. */
     private fun describeAllPosts() {
         lifecycleScope.launch {
-            Toast.makeText(this@MainActivity, R.string.ai_describe_all_started, Toast.LENGTH_SHORT).show()
+            AnimatedToast.show(this@MainActivity, R.string.ai_describe_all_started)
             adapter.ensureDescriptions()
-            Toast.makeText(this@MainActivity, R.string.ai_describe_all_done, Toast.LENGTH_SHORT).show()
+            AnimatedToast.show(this@MainActivity, R.string.ai_describe_all_done, AnimatedToast.Type.SUCCESS)
         }
     }
 
