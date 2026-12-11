@@ -30,15 +30,22 @@ class LockActivity : AppCompatActivity() {
         )
         setContentView(R.layout.activity_lock)
 
-        dots = listOf(
-            findViewById(R.id.dot1),
-            findViewById(R.id.dot2),
-            findViewById(R.id.dot3),
-            findViewById(R.id.dot4)
-        )
+        try {
+            dots = listOf(
+                findViewById(R.id.dot1),
+                findViewById(R.id.dot2),
+                findViewById(R.id.dot3),
+                findViewById(R.id.dot4)
+            )
 
-        bindKeys()
-        showBiometric()
+            bindKeys()
+            showBiometric()
+        } catch (t: Throwable) {
+            // The lock screen must never crash-loop the user out of the app:
+            // record it so it can be reported, then record the failure.
+            CrashReporter.log(this, "lock-screen", t)
+            finish()
+        }
     }
 
     private fun bindKeys() {
@@ -120,27 +127,40 @@ class LockActivity : AppCompatActivity() {
     }
 
     private fun showBiometric() {
-        val can = BiometricManager.from(this)
-            .canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK)
+        // The biometric stack misbehaves on some OEM ROMs (MIUI China in
+        // particular); it must never take the PIN keypad down with it.
+        val can = try {
+            BiometricManager.from(this)
+                .canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK)
+        } catch (t: Throwable) {
+            CrashReporter.log(this, "biometric-check", t)
+            BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE
+        }
         if (can != BiometricManager.BIOMETRIC_SUCCESS) return
 
         findViewById<View>(R.id.biometricButton).visibility = View.VISIBLE
 
-        val prompt = BiometricPrompt(
-            this,
-            ContextCompat.getMainExecutor(this),
-            object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    unlock()
+        try {
+            val prompt = BiometricPrompt(
+                this,
+                ContextCompat.getMainExecutor(this),
+                object : BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                        unlock()
+                    }
                 }
-            }
-        )
-        val info = BiometricPrompt.PromptInfo.Builder()
-            .setTitle(getString(R.string.lock_title))
-            .setSubtitle(getString(R.string.lock_subtitle))
-            .setNegativeButtonText(getString(R.string.lock_use_pin))
-            .build()
-        prompt.authenticate(info)
+            )
+            val info = BiometricPrompt.PromptInfo.Builder()
+                .setTitle(getString(R.string.lock_title))
+                .setSubtitle(getString(R.string.lock_subtitle))
+                .setNegativeButtonText(getString(R.string.lock_use_pin))
+                .build()
+            prompt.authenticate(info)
+        } catch (t: Throwable) {
+            CrashReporter.log(this, "biometric-prompt", t)
+            // The PIN keypad still works - just drop the fingerprint option.
+            findViewById<View>(R.id.biometricButton).visibility = View.GONE
+        }
     }
 
     @Deprecated("Deprecated in Java")

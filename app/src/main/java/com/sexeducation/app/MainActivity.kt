@@ -97,6 +97,24 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        // Offer any previous crash report FIRST - before anything else can
+        // fail - so a startup crash can never hide the report dialog.
+        maybeOfferCrashReport()
+
+        try {
+            bootstrap()
+        } catch (t: Throwable) {
+            // Never crash-loop at startup: record it and let the user send it.
+            CrashReporter.log(this, "startup", t)
+            showStartupProblemDialog()
+        }
+    }
+
+    /**
+     * Everything the main screen sets up. Split out of onCreate so that a
+     * startup problem is recorded and reported instead of crash-looping.
+     */
+    private fun bootstrap() {
         setSupportActionBar(findViewById(R.id.toolbar))
 
         appBar = findViewById(R.id.appBar)
@@ -198,9 +216,22 @@ class MainActivity : AppCompatActivity() {
         scheduleNewPostChecks()
         requestNotificationPermissionIfNeeded()
         refresh()
+    }
 
-        // If the app crashed last time, offer the crash report for sharing.
-        maybeOfferCrashReport()
+    /** Shown when startup itself hit a problem (never instead of a crash). */
+    private fun showStartupProblemDialog() {
+        try {
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.crash_report_title)
+                .setMessage(R.string.startup_problem_message)
+                .setPositiveButton(R.string.crash_report_send) { _, _ ->
+                    shareText(CrashReporter.readReport(this))
+                }
+                .setNegativeButton(R.string.dismiss, null)
+                .show()
+        } catch (e: Exception) {
+            // Even the dialog failed - nothing more we can do here.
+        }
     }
 
     /**
