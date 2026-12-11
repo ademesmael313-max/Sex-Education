@@ -35,16 +35,16 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<com.google.android.material.appbar.MaterialToolbar>(R.id.settingsToolbar)
             .setNavigationOnClickListener { finish() }
 
-        Springy.on(changePinButton)
-        Springy.on(aiKeyButton)
-        Springy.on(changeLanguageButton)
-
         val switchLock = findViewById<MaterialSwitch>(R.id.switchLock)
         val changePinButton = findViewById<com.google.android.material.button.MaterialButton>(R.id.changePinButton)
         val switchDiscreet = findViewById<MaterialSwitch>(R.id.switchDiscreet)
         val aiKeyButton = findViewById<com.google.android.material.button.MaterialButton>(R.id.aiKeyButton)
         val translateLanguageValue = findViewById<android.widget.TextView>(R.id.translateLanguageValue)
         val changeLanguageButton = findViewById<com.google.android.material.button.MaterialButton>(R.id.changeLanguageButton)
+
+        Springy.on(changePinButton)
+        Springy.on(aiKeyButton)
+        Springy.on(changeLanguageButton)
 
         switchLock.isChecked = AppLock.isEnabled(this)
         changePinButton.visibility = if (switchLock.isChecked) android.view.View.VISIBLE else android.view.View.GONE
