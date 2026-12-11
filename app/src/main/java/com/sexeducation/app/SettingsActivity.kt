@@ -92,7 +92,7 @@ class SettingsActivity : AppCompatActivity() {
             val locales = AppCompatDelegate.getApplicationLocales()
             return when {
                 locales.isEmpty -> 0 // system default
-                locales[0].language == "am" -> 2
+                locales[0]?.language == "am" -> 2
                 else -> 1 // english
             }
         }
