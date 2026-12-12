@@ -30,7 +30,7 @@
     <color name="md_outline">#6F7976</color>
     <color name="md_outline_variant">#BEC9C5</color>
     <!-- App bar / status bar -->
-    <color name="appbar_scrim">#006A60</color>
+    <color name="appbar_scrim">#6A35A0</color>
     <color name="appbar_subtitle">#CCFFFFFF</color>
     <!-- Cards -->
     <color name="card_color">#FFFFFF</color>
@@ -38,7 +38,7 @@
     <!-- Skeleton loading placeholders -->
     <color name="skeleton_block">#E3EAE8</color>
     <!-- Splash screen -->
-    <color name="splash_bg">#00564E</color>
+    <color name="splash_bg">#7B2D9E</color>
     <!-- Meta pills (views / date chips on each post) -->
     <color name="meta_pill_bg">#E7EFEC</color>
     <!-- NEW badge on unseen posts -->

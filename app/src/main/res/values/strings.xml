@@ -55,7 +55,14 @@
     <string name="crash_report_share">Share / copy instead</string>
     <string name="startup_problem_message">The app hit a problem while starting. Send the report so it can be fixed, then try opening the app again.</string>
     <string name="dismiss">Dismiss</string>
-    <string name="settings_version_row">Version %1$s — if this is lower than 1.16, your update did not install; download again from the Releases page.</string>
+    <string name="settings_version_row">Version %1$s — if this is lower than 1.17, your update did not install; download again from the Releases page.</string>
+
+    <string name="tab_home">Home</string>
+    <string name="tab_search">Search</string>
+    <string name="tab_saved">Saved</string>
+    <string name="like_desc">Like this post</string>
+    <string name="liked_by_you">Liked by you</string>
+    <string name="double_tap_hint">Double-tap the photo to like</string>
     <string name="settings_diagnostics">Send diagnostic report</string>
     <string name="settings_diagnostics_desc">Device info and the last crash details, used only for troubleshooting</string>
     <string name="settings_lock">App lock</string>

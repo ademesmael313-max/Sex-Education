@@ -41,6 +41,7 @@ class PostsAdapter(
     private val onListen: (post: Post, text: String, langTag: String?) -> Unit,
     private val onShare: (Post) -> Unit,
     private val onBookmark: (Post) -> Unit,
+    private val onLike: (Post) -> Unit,
     private val onTagClick: (topic: String) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
@@ -85,6 +86,9 @@ class PostsAdapter(
 
     /** Post ids currently bookmarked. */
     private val bookmarkedIds = HashSet<Long>()
+
+    /** Post ids the user has liked (personal likes). */
+    private val likedIds = HashSet<Long>()
 
     init {
         refreshBookmarks()
@@ -137,6 +141,12 @@ class PostsAdapter(
     fun refreshBookmarks() {
         bookmarkedIds.clear()
         bookmarkedIds.addAll(BookmarkStore.all(context).map { it.id })
+    }
+
+    /** Re-reads likes from the store (after a like toggles). */
+    fun refreshLikes() {
+        likedIds.clear()
+        likedIds.addAll(posts.filter { LikeStore.isLiked(context, it.id) }.map { it.id })
     }
 
     fun notifyRowChanged(postId: Long) {
@@ -218,8 +228,10 @@ class PostsAdapter(
                     onPickLanguage = { showLanguagePicker() },
                     isSpeaking = speakingPostId == row.post.id,
                     isBookmarked = bookmarkedIds.contains(row.post.id),
+                    isLiked = likedIds.contains(row.post.id) || LikeStore.isLiked(context, row.post.id),
                     onShare = { onShare(row.post) },
                     onBookmark = { onBookmark(row.post) },
+                    onLike = { onLike(row.post) },
                     onTagClick = onTagClick,
                     onListen = {
                         val translation = translationFor(row.post)
@@ -482,6 +494,8 @@ class PostsAdapter(
         val translateText: TextView = view.findViewById(R.id.translateText)
         val listenButton: com.google.android.material.button.MaterialButton =
             view.findViewById(R.id.listenButton)
+        val likeButton: android.widget.ImageButton = view.findViewById(R.id.likeButton)
+        val likedByYou: TextView = view.findViewById(R.id.likedByYou)
         val shareButton: android.widget.ImageButton = view.findViewById(R.id.shareButton)
         val bookmarkButton: android.widget.ImageButton = view.findViewById(R.id.bookmarkButton)
 
@@ -503,8 +517,10 @@ class PostsAdapter(
             onPickLanguage: () -> Unit,
             isSpeaking: Boolean,
             isBookmarked: Boolean,
+            isLiked: Boolean,
             onShare: () -> Unit,
             onBookmark: () -> Unit,
+            onLike: () -> Unit,
             onTagClick: (String) -> Unit,
             onListen: () -> Unit
         ) {
@@ -560,7 +576,25 @@ class PostsAdapter(
             )
             listenButton.setOnClickListener { onListen() }
 
+            // Instagram-style action row.
+            Springy.on(likeButton, pressScale = 0.85f)
+            likeButton.setImageResource(R.drawable.ic_heart_outline)
+            likeButton.imageTintList = android.content.res.ColorStateList.valueOf(
+                androidx.core.content.ContextCompat.getColor(
+                    context, if (isLiked) R.color.md_error else R.color.md_on_surface_variant
+                )
+            )
+            likeButton.alpha = 1f
+            likedByYou.visibility = if (isLiked) View.VISIBLE else View.GONE
+            likeButton.setOnClickListener {
+                onLike()
+                popHeart(likeButton)
+            }
+
+            Springy.on(shareButton, pressScale = 0.85f)
             shareButton.setOnClickListener { onShare() }
+
+            Springy.on(bookmarkButton, pressScale = 0.85f)
             bookmarkButton.setOnClickListener { onBookmark() }
             bookmarkButton.setImageResource(R.drawable.ic_bookmark)
             bookmarkButton.imageTintList = android.content.res.ColorStateList.valueOf(
@@ -601,8 +635,30 @@ class PostsAdapter(
                     .inflate(R.layout.item_media, mediaContainer, false) as FrameLayout
                 val image = frame.findViewById<ImageView>(R.id.mediaImage)
                 val play = frame.findViewById<ImageView>(R.id.playOverlay)
+                val burst = frame.findViewById<ImageView>(R.id.heartBurst)
                 image.transitionName = m.url
-                image.setOnClickListener { onMediaClick(post, m, image) }
+
+                // Single tap opens the viewer (after the double-tap window
+                // closes); double tap likes the post with a heart burst.
+                val detector = android.view.GestureDetector(
+                    context,
+                    object : android.view.GestureDetector.SimpleOnGestureListener() {
+                        override fun onSingleTapConfirmed(e: android.view.MotionEvent): Boolean {
+                            onMediaClick(post, m, image)
+                            return true
+                        }
+
+                        override fun onDoubleTap(e: android.view.MotionEvent): Boolean {
+                            if (!isLiked) onLike()
+                            showBurst(burst)
+                            return true
+                        }
+                    }
+                )
+                image.setOnTouchListener { v, event ->
+                    detector.onTouchEvent(event)
+                }
+
                 image.load(m.url) { crossfade(true) }
                 play.visibility = if (m.isVideo) View.VISIBLE else View.GONE
                 mediaContainer.addView(frame)
@@ -659,6 +715,41 @@ class PostsAdapter(
                 button.alpha = 1f
                 button.text = idleText
             }
+        }
+
+        /** Small scale pop on the like heart when tapped. */
+        private fun popHeart(button: android.widget.ImageButton) {
+            if (Motion.isReduced(button.context)) return
+            button.animate().cancel()
+            button.scaleX = 0.7f
+            button.scaleY = 0.7f
+            button.animate()
+                .scaleX(1f).scaleY(1f)
+                .setDuration(320)
+                .setInterpolator(android.view.animation.OvershootInterpolator(2.2f))
+                .start()
+        }
+
+        /** Instagram-style big heart burst over the photo (double tap). */
+        private fun showBurst(burst: ImageView) {
+            if (Motion.isReduced(burst.context)) return
+            burst.animate().cancel()
+            burst.visibility = View.VISIBLE
+            burst.alpha = 0.95f
+            burst.scaleX = 0.45f
+            burst.scaleY = 0.45f
+            burst.animate()
+                .scaleX(1.25f).scaleY(1.25f)
+                .setDuration(260)
+                .setInterpolator(android.view.animation.OvershootInterpolator(1.6f))
+                .withEndAction {
+                    burst.animate()
+                        .alpha(0f)
+                        .setDuration(420)
+                        .withEndAction { burst.visibility = View.INVISIBLE }
+                        .start()
+                }
+                .start()
         }
     }
 
