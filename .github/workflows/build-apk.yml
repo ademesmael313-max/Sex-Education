@@ -91,11 +91,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.16 > /dev/null 2>&1; then
-            gh release upload v1.16 Sex-Education.apk --clobber
+          if gh release view v1.17 > /dev/null 2>&1; then
+            gh release upload v1.17 Sex-Education.apk --clobber
           else
-            gh release create v1.16 Sex-Education.apk \
+            gh release create v1.17 Sex-Education.apk \
               --target "$GITHUB_SHA" \
-              --title "Sex Education v1.16" \
-              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.16: one-tap crash reporting - Send report opens a prefilled GitHub issue in the browser so the report reaches the developer with a single tap; Settings now shows the installed version so failed updates are obvious. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
+              --title "Sex Education v1.17" \
+              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.17: Instagram-style UI - bottom navigation bar (Home / Search / Saved), full-bleed photos, a like heart with double-tap-to-like burst animation, an action row with like/share/save on every post, and a new gradient logo (violet-pink-orange). Download the APK on your phone, open it, and allow installs from unknown sources when asked."
           fi

@@ -68,6 +68,11 @@
         <item name="fontFamily">@font/inter_medium</item>
     </style>
 
+    <!-- Bottom navigation: rounded pill behind the active tab (Instagram-like). -->
+    <style name="Widget.App.BottomNav.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">?attr/colorSecondaryContainer</item>
+    </style>
+
     <!-- White icons/text on the teal toolbar. -->
     <style name="ToolbarOverlay" parent="android:ThemeOverlay.Material.Dark" />
 

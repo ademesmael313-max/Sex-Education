@@ -30,7 +30,7 @@
     <color name="md_outline">#89938F</color>
     <color name="md_outline_variant">#3F4946</color>
     <!-- App bar / status bar -->
-    <color name="appbar_scrim">#0F4A43</color>
+    <color name="appbar_scrim">#2A1740</color>
     <color name="appbar_subtitle">#CCFFFFFF</color>
     <!-- Cards -->
     <color name="card_color">#17201D</color>

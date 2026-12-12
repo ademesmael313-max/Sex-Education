@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <!-- New brand logo gradient: violet -> pink -> orange -->
     <gradient
         android:angle="315"
-        android:startColor="#00897B"
-        android:centerColor="#00695C"
-        android:endColor="#004D42"
+        android:startColor="#8A3AB9"
+        android:centerColor="#E8537C"
+        android:endColor="#F6A23C"
         android:type="linear" />
 </shape>

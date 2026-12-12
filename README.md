@@ -1,7 +1,11 @@
 # Sex Education — Telegram Channel Tracker (Android)
 
-A native Android app that **tracks the [t.me/Sex_educationo](https://t.me/Sex_educationo) Telegram channel**:
+A native Android app that **tracks the [t.me/Sex_educationo](https://t.me/Sex_educationo) Telegram channel**, with an Instagram-style interface:
 
+- 🧭 **Bottom navigation bar** — Home / Search / Saved tabs with a sliding pill indicator
+- ❤️ **Like, share, save** — an action row on every post; **double-tap any photo to like it** with a big heart burst animation (personal likes stored on your device)
+- 🖼️ **Full-bleed photos** — edge-to-edge media in large cards, just like a photo feed
+- 🎨 **New gradient logo** (violet → pink → orange) on the launcher, splash and header
 - 📱 Full feed of all channel posts — text with links and emojis, photos, video thumbnails, view counts and dates
 - ✍️ **Inter typography** (4 bundled weights) with a tuned type scale for effortless reading
 - 🗓 **Date sections** between posts (Today / Yesterday / 12 Mar 2026) so the feed reads like a timeline

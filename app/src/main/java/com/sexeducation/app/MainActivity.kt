@@ -62,6 +62,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var scrollToTopFab: FloatingActionButton
     private lateinit var offlineBanner: TextView
     private lateinit var filterChips: ChipGroup
+    private lateinit var bottomNav: com.google.android.material.bottomnavigation.BottomNavigationView
     private lateinit var adapter: PostsAdapter
 
     private var postsLoaded = false
@@ -132,6 +133,31 @@ class MainActivity : AppCompatActivity() {
         findViewById<android.widget.ImageButton>(R.id.markAllReadButton).also { Springy.on(it) }
             .setOnClickListener { markAllRead() }
 
+        // Instagram-style bottom navigation: Home / Search / Saved.
+        bottomNav = findViewById(R.id.bottomNav)
+        bottomNav.selectedItemId = R.id.tab_home
+        bottomNav.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.tab_home -> {
+                    if (bottomNav.selectedItemId == R.id.tab_home) {
+                        // Already home: scroll back to the top.
+                        recycler.smoothScrollToPosition(0)
+                        appBar.setExpanded(true, true)
+                    }
+                    true
+                }
+                R.id.tab_search -> {
+                    switchTab(Intent(this, SearchActivity::class.java))
+                    true
+                }
+                R.id.tab_saved -> {
+                    switchTab(Intent(this, BookmarksActivity::class.java))
+                    true
+                }
+                else -> false
+            }
+        }
+
         adapter = PostsAdapter(
             context = this,
             scope = lifecycleScope,
@@ -146,6 +172,7 @@ class MainActivity : AppCompatActivity() {
             },
             onShare = { post -> sharePostAsCard(post) },
             onBookmark = { post -> toggleBookmark(post) },
+            onLike = { post -> toggleLike(post) },
             onTagClick = { topic -> applyFilter(PostsAdapter.Filter.Topic(topic)) }
         )
         recycler.layoutManager = LinearLayoutManager(this)
@@ -414,6 +441,20 @@ class MainActivity : AppCompatActivity() {
         overridePendingTransition(R.anim.screen_enter_up, R.anim.screen_exit_fade)
     }
 
+    /** Switches a bottom-nav tab with a quick crossfade (no slide, tab feel). */
+    private fun switchTab(intent: Intent) {
+        startActivity(intent)
+        @Suppress("DEPRECATION")
+        overridePendingTransition(R.anim.fade_quick_in, R.anim.fade_quick_out)
+    }
+
+    /** Likes (or un-likes) a post; personal likes stored on the device. */
+    private fun toggleLike(post: Post) {
+        LikeStore.toggle(this, post.id)
+        adapter.refreshLikes()
+        adapter.notifyRowChanged(post.id)
+    }
+
     /** Content crossfades in (300ms) when it replaces the shimmer skeleton. */
     private fun crossfadeIn() {
         if (Motion.isReduced(this)) return
@@ -665,9 +706,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        // Reflect bookmark changes made in the bookmarks screen.
+        // Reflect bookmark/like changes made on other screens.
         adapter.refreshBookmarks()
+        adapter.refreshLikes()
         adapter.notifyDataSetChanged()
+        bottomNav.selectedItemId = R.id.tab_home
         if (AppLock.isEnabled(this) && !AppLock.unlocked && !isFinishing) {
             startActivity(Intent(this, LockActivity::class.java))
         }
