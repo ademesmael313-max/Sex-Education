@@ -79,9 +79,6 @@ class PostsAdapter(
     /** Posts currently being translated. */
     private val translating = mutableSetOf<Long>()
 
-    /** Last view-count string bound per post id (drives the odometer roll). */
-    private val seenViews = mutableMapOf<Long, String>()
-
     /** Posts whose translation box is expanded. */
     private val translatedExpanded = mutableSetOf<Long>()
 
@@ -517,6 +514,9 @@ class PostsAdapter(
         private val viewsPill: LinearLayout = view.findViewById(R.id.viewsPill)
         private val views: RollingCounterView = view.findViewById(R.id.postViews)
         private val likeFill: ImageView = view.findViewById(R.id.likeButtonFill)
+
+        /** (post id, value) last bound here — drives the odometer roll. */
+        private var lastViewsValue: Pair<Long, String>? = null
         private val datePill: LinearLayout = view.findViewById(R.id.datePill)
         private val date: TextView = view.findViewById(R.id.postDate)
         private val badgeNew: TextView = view.findViewById(R.id.badgeNew)
@@ -720,12 +720,14 @@ class PostsAdapter(
                 viewsPill.visibility = View.VISIBLE
                 // Roll only when this same post's count changed (refresh);
                 // scroll rebinding sets the value statically.
-                val previous = seenViews[post.id]
+                val previous = lastViewsValue
                 views.setRollingText(
                     post.views,
-                    animate = previous != null && previous != post.views
+                    animate = previous != null &&
+                        previous.first == post.id &&
+                        previous.second != post.views
                 )
-                seenViews[post.id] = post.views
+                lastViewsValue = post.id to post.views
             }
 
             if (post.dateIso == null) {
@@ -791,7 +793,7 @@ class PostsAdapter(
          */
         private fun animateHeartFill(toLiked: Boolean) {
             (likeFill.tag as? android.animation.ValueAnimator)?.cancel()
-            if (Motion.isReduced(context)) {
+            if (Motion.isReduced(likeFill.context)) {
                 setHeartFillStatic(toLiked)
                 return
             }

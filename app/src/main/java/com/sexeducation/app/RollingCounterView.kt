@@ -59,8 +59,7 @@ class RollingCounterView @JvmOverloads constructor(
         displayText = value
         if (value == old) return
 
-        val roll = animate && old != null && !Motion.isReduced(context) && width > 0
-        if (!roll) {
+        if (old == null || !animate || Motion.isReduced(context) || width == 0) {
             buildStatic(value)
             return
         }
