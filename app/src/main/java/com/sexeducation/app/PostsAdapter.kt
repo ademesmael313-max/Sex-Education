@@ -12,6 +12,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.google.android.material.chip.Chip
@@ -77,6 +78,9 @@ class PostsAdapter(
 
     /** Posts currently being translated. */
     private val translating = mutableSetOf<Long>()
+
+    /** Last view-count string bound per post id (drives the odometer roll). */
+    private val seenViews = mutableMapOf<Long, String>()
 
     /** Posts whose translation box is expanded. */
     private val translatedExpanded = mutableSetOf<Long>()
@@ -160,9 +164,43 @@ class PostsAdapter(
             is Filter.Unread -> posts.filter { ReadStore.isUnread(context, it) }
             is Filter.Topic -> posts.filter { topicOf(it) == f.topic || secondaryTopicOf(it) == f.topic }
         }
+        val newRows = buildRows(filtered)
+        if (rows.isEmpty()) {
+            // First layout: the list's entrance animation handles it.
+            rows.addAll(newRows)
+            notifyDataSetChanged()
+            return
+        }
+        // Filter reflow: DiffUtil emits add/remove/move/change events so each
+        // card glides to its new coordinates instead of teleporting.
+        val oldRows = rows.toList()
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize() = oldRows.size
+            override fun getNewListSize() = newRows.size
+
+            override fun areItemsTheSame(oldPos: Int, newPos: Int): Boolean {
+                val o = oldRows[oldPos]
+                val n = newRows[newPos]
+                return when {
+                    o is Row.PostRow && n is Row.PostRow -> o.post.id == n.post.id
+                    o is Row.Section && n is Row.Section -> o.label == n.label
+                    else -> o == Row.Loading && n == Row.Loading
+                }
+            }
+
+            override fun areContentsTheSame(oldPos: Int, newPos: Int): Boolean {
+                val o = oldRows[oldPos]
+                val n = newRows[newPos]
+                return when {
+                    o is Row.PostRow && n is Row.PostRow -> o.post == n.post
+                    o is Row.Section && n is Row.Section -> o.label == n.label
+                    else -> true
+                }
+            }
+        }, true)
         rows.clear()
-        rows.addAll(buildRows(filtered))
-        notifyDataSetChanged()
+        rows.addAll(newRows)
+        diff.dispatchUpdatesTo(this)
     }
 
     private fun topicOf(post: Post): String? = TopicStore.tags(context, post.id)?.firstOrNull()
@@ -477,7 +515,8 @@ class PostsAdapter(
         private val text: TextView = view.findViewById(R.id.postText)
         private val mediaContainer: LinearLayout = view.findViewById(R.id.postMedia)
         private val viewsPill: LinearLayout = view.findViewById(R.id.viewsPill)
-        private val views: TextView = view.findViewById(R.id.postViews)
+        private val views: RollingCounterView = view.findViewById(R.id.postViews)
+        private val likeFill: ImageView = view.findViewById(R.id.likeButtonFill)
         private val datePill: LinearLayout = view.findViewById(R.id.datePill)
         private val date: TextView = view.findViewById(R.id.postDate)
         private val badgeNew: TextView = view.findViewById(R.id.badgeNew)
@@ -576,19 +615,26 @@ class PostsAdapter(
             )
             listenButton.setOnClickListener { onListen() }
 
-            // Instagram-style action row.
+            // Instagram-style action row. The outline heart stays neutral;
+            // the red state is the liquid fill overlay on top of it.
             Springy.on(likeButton, pressScale = 0.85f)
             likeButton.setImageResource(R.drawable.ic_heart_outline)
             likeButton.imageTintList = android.content.res.ColorStateList.valueOf(
                 androidx.core.content.ContextCompat.getColor(
-                    context, if (isLiked) R.color.md_error else R.color.md_on_surface_variant
+                    context, R.color.md_on_surface_variant
                 )
             )
             likeButton.alpha = 1f
             likedByYou.visibility = if (isLiked) View.VISIBLE else View.GONE
+            if ((likeFill.tag as? android.animation.ValueAnimator)?.isRunning == true) {
+                // A liquid fill is animating; it settles into the correct
+                // state on its own, so the rebind leaves it alone.
+            } else {
+                setHeartFillStatic(isLiked)
+            }
             likeButton.setOnClickListener {
                 onLike()
-                popHeart(likeButton)
+                animateHeartFill(toLiked = LikeStore.isLiked(context, post.id))
             }
 
             Springy.on(shareButton, pressScale = 0.85f)
@@ -649,7 +695,10 @@ class PostsAdapter(
                         }
 
                         override fun onDoubleTap(e: android.view.MotionEvent): Boolean {
-                            if (!isLiked) onLike()
+                            if (!isLiked) {
+                                onLike()
+                                animateHeartFill(toLiked = true)
+                            }
                             showBurst(burst)
                             return true
                         }
@@ -669,7 +718,14 @@ class PostsAdapter(
                 viewsPill.visibility = View.GONE
             } else {
                 viewsPill.visibility = View.VISIBLE
-                views.text = post.views
+                // Roll only when this same post's count changed (refresh);
+                // scroll rebinding sets the value statically.
+                val previous = seenViews[post.id]
+                views.setRollingText(
+                    post.views,
+                    animate = previous != null && previous != post.views
+                )
+                seenViews[post.id] = post.views
             }
 
             if (post.dateIso == null) {
@@ -717,17 +773,65 @@ class PostsAdapter(
             }
         }
 
-        /** Small scale pop on the like heart when tapped. */
-        private fun popHeart(button: android.widget.ImageButton) {
-            if (Motion.isReduced(button.context)) return
-            button.animate().cancel()
-            button.scaleX = 0.7f
-            button.scaleY = 0.7f
-            button.animate()
-                .scaleX(1f).scaleY(1f)
-                .setDuration(320)
-                .setInterpolator(android.view.animation.OvershootInterpolator(2.2f))
-                .start()
+        /** Applies the fill state instantly (no animation). */
+        private fun setHeartFillStatic(liked: Boolean) {
+            (likeFill.tag as? android.animation.ValueAnimator)?.cancel()
+            likeFill.tag = null
+            likeFill.visibility = if (liked) View.VISIBLE else View.INVISIBLE
+            androidx.core.view.ViewCompat.setClipBounds(likeFill, null)
+            likeFill.scaleX = 1f
+            likeFill.scaleY = 1f
+            likeFill.rotation = 0f
+        }
+
+        /**
+         * Liquid heart: the red fill rises bottom-to-top like liquid being
+         * poured in, sloshing (rotation wobble) as it settles, with a soft
+         * swell. Un-liking drains it back down quickly.
+         */
+        private fun animateHeartFill(toLiked: Boolean) {
+            (likeFill.tag as? android.animation.ValueAnimator)?.cancel()
+            if (Motion.isReduced(context)) {
+                setHeartFillStatic(toLiked)
+                return
+            }
+            if (likeFill.height == 0) {
+                setHeartFillStatic(toLiked)
+                return
+            }
+            val anim = android.animation.ValueAnimator.ofFloat(
+                if (toLiked) 0f else 1f,
+                if (toLiked) 1f else 0f
+            )
+            anim.duration = if (toLiked) 520L else 240L
+            anim.interpolator = android.view.animation.DecelerateInterpolator(1.4f)
+            anim.addUpdateListener { a ->
+                val level = a.animatedValue as Float
+                val h = likeFill.height
+                val top = (h * (1f - level)).toInt()
+                androidx.core.view.ViewCompat.setClipBounds(
+                    likeFill,
+                    android.graphics.Rect(0, top, likeFill.width, h)
+                )
+                // Swell while filling, plus a damped slosh wobble.
+                val swell = 1f + 0.22f * Math.sin(level * Math.PI).toFloat()
+                likeFill.scaleX = swell
+                likeFill.scaleY = swell
+                likeFill.rotation = if (toLiked) {
+                    Math.sin(level * Math.PI * 2.2).toFloat() * 7f * (1f - level * 0.4f)
+                } else {
+                    Math.sin(level * Math.PI).toFloat() * -4f * level
+                }
+            }
+            anim.addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    likeFill.tag = null
+                    setHeartFillStatic(toLiked)
+                }
+            })
+            likeFill.tag = anim
+            if (toLiked) likeFill.visibility = View.VISIBLE
+            anim.start()
         }
 
         /** Instagram-style big heart burst over the photo (double tap). */
