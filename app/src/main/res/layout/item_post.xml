@@ -74,14 +74,30 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <ImageButton
-                android:id="@+id/likeButton"
+            <FrameLayout
                 android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/like_desc"
-                android:src="@drawable/ic_heart_outline"
-                app:tint="?attr/colorOnSurfaceVariant" />
+                android:layout_height="44dp">
+
+                <ImageButton
+                    android:id="@+id/likeButton"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/like_desc"
+                    android:src="@drawable/ic_heart_outline"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+
+                <!-- Liquid heart fill: clipped bottom-to-top when liking. -->
+                <ImageView
+                    android:id="@+id/likeButtonFill"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_stat_heart"
+                    android:visibility="invisible"
+                    app:tint="@color/md_error" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/likedByYou"
@@ -146,13 +162,14 @@
                     android:src="@drawable/ic_eye"
                     app:tint="?attr/colorOnSurfaceVariant" />
 
-                <TextView
+                <!-- Rolling odometer counter for the view count. -->
+                <com.sexeducation.app.RollingCounterView
                     android:id="@+id/postViews"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
-                    android:textAppearance="@style/TextAppearance.App.Meta"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <Space

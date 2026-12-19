@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Forward navigation: the previous screen recedes — it slides back,
+     shrinks slightly and dims, reading as depth in 3D space. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="340"
+    android:interpolator="@android:interpolator/decelerate_quint">
+    <translate
+        android:fromXDelta="0%p"
+        android:toXDelta="-26%p" />
+    <scale
+        android:fromXScale="1.0"
+        android:fromYScale="1.0"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:toXScale="0.94"
+        android:toYScale="0.94" />
+    <alpha
+        android:fromAlpha="1.0"
+        android:toAlpha="0.72" />
+</set>

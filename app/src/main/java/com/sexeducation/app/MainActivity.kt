@@ -182,6 +182,10 @@ class MainActivity : AppCompatActivity() {
         // cascade from the layout animation.
         recycler.itemAnimator = SlideInItemAnimator()
 
+        // Pulling past the last post stretches the gaps between the items
+        // (rubber-band overscroll) instead of moving the list as a block.
+        RubberBandEffect(recycler).attach()
+
         // Posts cascade in with a staggered fall-in animation on the first load
         // (skipped entirely when the user has animations disabled).
         if (!Motion.isReduced(this)) {
@@ -434,11 +438,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Opens a secondary screen with a fade + slide-up (400ms) transition. */
+    /**
+     * Opens a secondary screen with a directional push: the new screen
+     * slides in from the right while this one recedes — sliding back,
+     * shrinking and dimming — reading as depth in 3D space.
+     */
     private fun openScreen(intent: Intent) {
         startActivity(intent)
         @Suppress("DEPRECATION")
-        overridePendingTransition(R.anim.screen_enter_up, R.anim.screen_exit_fade)
+        overridePendingTransition(R.anim.push_in_right, R.anim.push_out_recede)
     }
 
     /** Switches a bottom-nav tab with a quick crossfade (no slide, tab feel). */

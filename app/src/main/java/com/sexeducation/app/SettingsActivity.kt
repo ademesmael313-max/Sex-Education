@@ -28,7 +28,7 @@ class SettingsActivity : AppCompatActivity() {
     override fun finish() {
         super.finish()
         @Suppress("DEPRECATION")
-        overridePendingTransition(R.anim.screen_enter_fade, R.anim.screen_exit_down)
+        overridePendingTransition(R.anim.pop_in_return, R.anim.pop_out_right)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
