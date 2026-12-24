@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared Axis Z-depth, forward: the outgoing screen recedes — quick fade
+     (160ms) while shrinking slightly to 0.97 over 300ms. Reading: the
+     previous layer falls back in depth, never a horizontal sweep. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android">
+    <alpha
+        android:duration="160"
+        android:fromAlpha="1"
+        android:interpolator="@interpolator/fast_out_linear_in"
+        android:toAlpha="0" />
+    <scale
+        android:duration="300"
+        android:fromXScale="1.0"
+        android:fromYScale="1.0"
+        android:interpolator="@interpolator/fast_out_slow_in"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:toXScale="0.97"
+        android:toYScale="0.97" />
+</set>

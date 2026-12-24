@@ -39,4 +39,39 @@ object MotionTokens {
      * and double-fire transitions.
      */
     const val NAVIGATION_GUARD_MS = 500L
+
+    // --- Shared Axis Z-depth (hierarchical sub-screens) ----------------------
+    //
+    // Forward reads as "stepping deeper into a focused plane": the incoming
+    // screen rises toward the viewer (0.94 -> 1) while the previous layer
+    // recedes (1 -> 0.97). Pop reverses the depth axis: the dismissed screen
+    // lifts away (1 -> 1.05), the prior layer returns (0.97 -> 1).
+    // Never a horizontal sweep, never a bounce — calm and continuous.
+    // (Numeric values live here as the single source of truth; the window
+    // animation XMLs in res/anim mirror them exactly.)
+
+    /** Forward enter: content fade duration (after a 90ms hold). */
+    const val Z_FORWARD_ENTER_FADE_MS = 260L
+    const val Z_FORWARD_ENTER_FADE_DELAY_MS = 90L
+    /** Forward enter: surface scale duration, 0.94 -> 1. */
+    const val Z_FORWARD_ENTER_SCALE_MS = 360L
+    const val Z_FORWARD_ENTER_INITIAL_SCALE = 0.94f
+
+    /** Forward exit: outgoing layer fades out quickly. */
+    const val Z_FORWARD_EXIT_FADE_MS = 160L
+    /** Forward exit: outgoing layer shrinks toward 0.97. */
+    const val Z_FORWARD_EXIT_SCALE_MS = 300L
+    const val Z_FORWARD_EXIT_TARGET_SCALE = 0.97f
+
+    /** Pop enter: returning layer fades back in. */
+    const val Z_POP_ENTER_FADE_MS = 240L
+    /** Pop enter: returning layer scales 0.97 -> 1. */
+    const val Z_POP_ENTER_SCALE_MS = 320L
+    const val Z_POP_ENTER_INITIAL_SCALE = 0.97f
+
+    /** Pop exit: dismissed layer fades out. */
+    const val Z_POP_EXIT_FADE_MS = 180L
+    /** Pop exit: dismissed layer lifts away, scaling to 1.05. */
+    const val Z_POP_EXIT_SCALE_MS = 280L
+    const val Z_POP_EXIT_TARGET_SCALE = 1.05f
 }

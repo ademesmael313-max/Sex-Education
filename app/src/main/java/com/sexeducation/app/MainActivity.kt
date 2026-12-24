@@ -446,14 +446,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Opens a secondary screen with a directional push: the new screen
-     * slides in from the right while this one recedes — sliding back,
-     * shrinking and dimming — reading as depth in 3D space.
+     * Opens a hierarchical sub-screen (Settings and future module
+     * sub-screens) with the Shared Axis Z-depth transition: the new screen
+     * rises gently toward the viewer while this layer recedes in depth —
+     * stepping deeper into a focused plane, never a horizontal sweep.
+     * Reduced motion falls back to a clean crossfade.
      */
     private fun openScreen(intent: Intent) {
-        startActivity(intent)
-        @Suppress("DEPRECATION")
-        overridePendingTransition(R.anim.push_in_right, R.anim.push_out_recede)
+        ZDepthTransitions.launch(this, intent)
     }
 
     /** Switches a bottom-nav tab with a quick crossfade (no slide, tab feel). */
@@ -730,11 +730,11 @@ class MainActivity : AppCompatActivity() {
             true
         }
         R.id.action_search -> {
-            openScreen(Intent(this, SearchActivity::class.java))
+            switchTab(Intent(this, SearchActivity::class.java))
             true
         }
         R.id.action_bookmarks -> {
-            openScreen(Intent(this, BookmarksActivity::class.java))
+            switchTab(Intent(this, BookmarksActivity::class.java))
             true
         }
         R.id.action_describe_all -> {

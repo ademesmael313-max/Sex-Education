@@ -41,8 +41,9 @@ class SearchActivity : AppCompatActivity() {
     @Deprecated("Deprecated in Java")
     override fun finish() {
         super.finish()
-        @Suppress("DEPRECATION")
-        overridePendingTransition(R.anim.pop_in_return, R.anim.pop_out_right)
+        // Tab destination: pop with the subtle crossfade so back matches
+        // how the tab was entered from the bottom bar.
+        ZDepthTransitions.popAfterFinishAsTab(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -91,11 +91,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.19 > /dev/null 2>&1; then
-            gh release upload v1.19 Sex-Education.apk --clobber
+          if gh release view v1.20 > /dev/null 2>&1; then
+            gh release upload v1.20 Sex-Education.apk --clobber
           else
-            gh release create v1.19 Sex-Education.apk \
+            gh release create v1.20 Sex-Education.apk \
               --target "$GITHUB_SHA" \
-              --title "Sex Education v1.19" \
-              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.19: post detail screen with a container transform - tapping a card now expands it seamlessly into a full reading screen (bounds, corner radius and color morph in one calm motion, and back reverses it toward the card), full text with links, hero photo opening the viewer, and like/share/save plus an Open in Telegram button. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
+              --title "Sex Education v1.20" \
+              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.20: calmer navigation depth - sub-screens like Settings now step gently toward you in depth instead of sweeping in from the side, tabs crossfade softly in both directions, and all motion falls back to a plain crossfade when system animations are off. Card-to-detail container transform from v1.19 unchanged. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
           fi

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared Axis Z-depth, pop: the returning screen lifts back to the front
+     — fade 240ms + scale 0.97 -> 1 over 320ms. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android">
+    <alpha
+        android:duration="240"
+        android:fromAlpha="0"
+        android:interpolator="@interpolator/linear_out_slow_in"
+        android:toAlpha="1" />
+    <scale
+        android:duration="320"
+        android:fromXScale="0.97"
+        android:fromYScale="0.97"
+        android:interpolator="@interpolator/fast_out_slow_in"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:toXScale="1.0"
+        android:toYScale="1.0" />
+</set>

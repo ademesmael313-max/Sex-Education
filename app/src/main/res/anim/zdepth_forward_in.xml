@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared Axis Z-depth, forward: the incoming screen rises gently toward
+     the viewer (fade 260ms after a 90ms hold + scale 0.94 -> 1 over 360ms).
+     Applies to the whole window, so nothing clips against container bounds. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android">
+    <alpha
+        android:duration="260"
+        android:fromAlpha="0"
+        android:interpolator="@interpolator/linear_out_slow_in"
+        android:startOffset="90"
+        android:toAlpha="1" />
+    <scale
+        android:duration="360"
+        android:fromXScale="0.94"
+        android:fromYScale="0.94"
+        android:interpolator="@interpolator/fast_out_slow_in"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:toXScale="1.0"
+        android:toYScale="1.0" />
+</set>
