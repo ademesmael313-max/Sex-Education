@@ -141,4 +141,9 @@
     <string name="topic_qa">Q&amp;A</string>
     <string name="topic_media">Media</string>
     <string name="topic_general">General</string>
+
+    <!-- Post detail screen -->
+    <string name="close_button">Close</string>
+    <string name="open_in_telegram">Open in Telegram</string>
+    <string name="post_not_available">This post is not in the offline cache anymore — opening it in Telegram.</string>
 </resources>

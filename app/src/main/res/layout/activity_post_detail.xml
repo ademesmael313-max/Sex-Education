@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Post detail screen. The root card surface is the shared element that the
+     feed card expands into via MaterialContainerTransform (corner radius
+     morphs 24dp -> 0dp, container color morphs card_color -> background). -->
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:cardBackgroundColor="@color/md_background"
+    app:cardCornerRadius="0dp"
+    app:cardElevation="0dp">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <ScrollView
+            android:id="@+id/scroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="24dp">
+
+                <!-- Hero media (first photo, or video poster with a play
+                     badge). Tap opens the viewer / video player. -->
+                <FrameLayout
+                    android:id="@+id/heroFrame"
+                    android:layout_width="match_parent"
+                    android:layout_height="280dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:id="@+id/heroImage"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop" />
+
+                    <ImageView
+                        android:id="@+id/playOverlay"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_play"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_play"
+                        android:visibility="gone"
+                        app:tint="@android:color/white" />
+                </FrameLayout>
+
+                <!-- Meta row: date and view count. -->
+                <LinearLayout
+                    android:id="@+id/metaRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="18dp"
+                    android:paddingTop="14dp"
+                    android:paddingEnd="18dp">
+
+                    <TextView
+                        android:id="@+id/detailDate"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.App.Meta"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="8dp"
+                        android:text="·"
+                        android:textAppearance="@style/TextAppearance.App.Meta"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <ImageView
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:alpha="0.75"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_eye"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
+                        android:id="@+id/detailViews"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:textAppearance="@style/TextAppearance.App.Meta"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+
+                <!-- Full post text (rich HTML with links). -->
+                <TextView
+                    android:id="@+id/detailText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:lineSpacingExtra="4.5dp"
+                    android:paddingStart="18dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="18dp"
+                    android:textAppearance="@style/TextAppearance.App.PostBody"
+                    android:textColor="?android:attr/textColorPrimary" />
+
+                <!-- Topic tags (display only). -->
+                <HorizontalScrollView
+                    android:id="@+id/tagsScroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/tagChips"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
+                <!-- Like / share / save action row (same controls as the feed
+                     card, so the detail feels continuous with the list). -->
+                <LinearLayout
+                    android:id="@+id/actionRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="14dp">
+
+                    <FrameLayout
+                        android:layout_width="44dp"
+                        android:layout_height="44dp">
+
+                        <ImageButton
+                            android:id="@+id/likeButton"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/like_desc"
+                            android:src="@drawable/ic_heart_outline"
+                            app:tint="?attr/colorOnSurfaceVariant" />
+
+                        <ImageView
+                            android:id="@+id/likeFill"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_stat_heart"
+                            android:visibility="invisible"
+                            app:tint="@color/md_error" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/likedByYou"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingStart="2dp"
+                        android:paddingEnd="8dp"
+                        android:text="@string/liked_by_you"
+                        android:textAppearance="@style/TextAppearance.App.Meta"
+                        android:textColor="@color/md_error"
+                        android:visibility="gone" />
+
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1" />
+
+                    <ImageButton
+                        android:id="@+id/shareButton"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/share_post"
+                        android:src="@drawable/ic_send"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+
+                    <ImageButton
+                        android:id="@+id/bookmarkButton"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/menu_bookmarks"
+                        android:src="@drawable/ic_bookmark"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+
+                <!-- Link out to the original Telegram post. -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/openTelegramButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="18dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="18dp"
+                    android:contentDescription="@string/open_in_telegram"
+                    android:text="@string/open_in_telegram"
+                    app:icon="@drawable/ic_send" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Close affordance for users without a back gesture. -->
+        <ImageButton
+            android:id="@+id/closeButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="12dp"
+            android:background="@drawable/bg_close_button"
+            android:contentDescription="@string/close_button"
+            android:src="@drawable/ic_close"
+            app:tint="?attr/colorOnSurface" />
+    </FrameLayout>
+</com.google.android.material.card.MaterialCardView>

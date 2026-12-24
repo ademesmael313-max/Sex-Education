@@ -142,4 +142,9 @@
     <string name="topic_qa">ጥያቄና መልስ</string>
     <string name="topic_media">መገናኛ</string>
     <string name="topic_general">አጠቃላይ</string>
+
+    <!-- Post detail screen -->
+    <string name="close_button">ዝጋ</string>
+    <string name="open_in_telegram">በቴሌግራም ክፈት</string>
+    <string name="post_not_available">ይህ ልጥፍ በኦፍላይን ካሽ ውስጥ አልተገኘም — በቴሌግራም ይከፈታል።</string>
 </resources>

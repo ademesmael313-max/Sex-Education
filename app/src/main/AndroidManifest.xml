@@ -81,6 +81,11 @@
             android:name=".BookmarksActivity"
             android:exported="false" />
 
+        <!-- Post detail: entered via a container transform from the feed. -->
+        <activity
+            android:name=".PostDetailActivity"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

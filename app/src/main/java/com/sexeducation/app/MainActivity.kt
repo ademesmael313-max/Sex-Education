@@ -163,7 +163,7 @@ class MainActivity : AppCompatActivity() {
             scope = lifecycleScope,
             aiService = aiService,
             translationService = translationService,
-            onPostClick = { post -> openPost(post) },
+            onPostClick = { post, cardView -> openPost(post, cardView) },
             onMediaClick = { post, media, sharedView ->
                 if (media.isVideo) openVideo(post.id) else openPhotoAlbum(post, media, sharedView)
             },
@@ -192,6 +192,13 @@ class MainActivity : AppCompatActivity() {
             recycler.layoutAnimation =
                 AnimationUtils.loadLayoutAnimation(this, R.anim.list_layout_controller)
         }
+
+        // Source side of the container transform: captures the tapped card's
+        // bounds so the detail screen can morph out of exactly that card.
+        setExitSharedElementCallback(
+            com.google.android.material.transition.platform
+                .MaterialContainerTransformSharedElementCallback()
+        )
 
         applyWindowInsets()
 
@@ -474,13 +481,43 @@ class MainActivity : AppCompatActivity() {
             .start()
     }
 
-    private fun openPost(post: Post) {
+    /** Guards against double-taps launching the morph twice. */
+    private var lastCardLaunchAt = 0L
+
+    /**
+     * Opens a post's detail screen with a container transform: the tapped
+     * card surface expands seamlessly into the fullscreen detail surface
+     * (bounds, corner radius and color morph together — no cut, no fade of
+     * the container). Falls back to the Telegram post if anything fails.
+     */
+    private fun openPost(post: Post, cardView: View?) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastCardLaunchAt < MotionTokens.NAVIGATION_GUARD_MS) return
+        lastCardLaunchAt = now
+
         markPostRead(post)
-        val url = "${ChannelConfig.CHANNEL_URL}/${post.id}"
+        val intent = Intent(this, PostDetailActivity::class.java)
+            .putExtra(PostDetailActivity.EXTRA_POST_ID, post.id)
+        val options = if (cardView != null) {
+            // The card's transitionName is the container key set in the
+            // adapter bind — the detail root uses the very same key.
+            cardView.transitionName = PostTransitionKeys.container(post.id)
+            ActivityOptionsCompat.makeSceneTransitionAnimation(
+                this, cardView, PostTransitionKeys.container(post.id)
+            )
+        } else {
+            null
+        }
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            startActivity(intent, options?.toBundle())
         } catch (e: Exception) {
-            AnimatedToast.show(this, R.string.error_load)
+            try {
+                startActivity(
+                    Intent(Intent.ACTION_VIEW, Uri.parse("${ChannelConfig.CHANNEL_URL}/${post.id}"))
+                )
+            } catch (e2: Exception) {
+                AnimatedToast.show(this, R.string.error_load)
+            }
         }
     }
 
