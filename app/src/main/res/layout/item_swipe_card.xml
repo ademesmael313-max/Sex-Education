@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One swipeable myth/fact card. Direction badges fade in with drag
+     progress (MYTH left, FACT right) without obscuring readability. -->
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/swipeCard"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:cardBackgroundColor="@color/card_color"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/card_stroke"
+    app:strokeWidth="1dp">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <TextView
+            android:id="@+id/cardStatement"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
+            android:padding="28dp"
+            android:textAppearance="@style/TextAppearance.App.PostBody"
+            android:textColor="?android:attr/textColorPrimary" />
+
+        <TextView
+            android:id="@+id/badgeMyth"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="16dp"
+            android:alpha="0"
+            android:background="@drawable/bg_glossary_badge"
+            android:backgroundTint="@color/glossary_myth_container"
+            android:paddingStart="12dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="6dp"
+            android:rotation="-12"
+            android:text="@string/myth_badge"
+            android:textAppearance="@style/TextAppearance.App.Section"
+            android:textColor="@color/glossary_myth_on"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/badgeFact"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="16dp"
+            android:alpha="0"
+            android:background="@drawable/bg_glossary_badge"
+            android:backgroundTint="@color/glossary_fact_container"
+            android:paddingStart="12dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="6dp"
+            android:rotation="12"
+            android:text="@string/fact_badge"
+            android:textAppearance="@style/TextAppearance.App.Section"
+            android:textColor="@color/glossary_fact_on"
+            android:importantForAccessibility="no" />
+    </FrameLayout>
+</com.google.android.material.card.MaterialCardView>

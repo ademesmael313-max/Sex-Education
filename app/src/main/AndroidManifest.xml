@@ -86,6 +86,11 @@
             android:name=".PostDetailActivity"
             android:exported="false" />
 
+        <!-- Self-check quiz (multiple choice + myth/fact swipe deck). -->
+        <activity
+            android:name=".QuizActivity"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

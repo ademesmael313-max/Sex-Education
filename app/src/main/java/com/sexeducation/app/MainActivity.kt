@@ -725,6 +725,11 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ChannelConfig.CHANNEL_URL)))
             true
         }
+        R.id.action_quiz -> {
+            // Self-check quiz: comprehension checks + the myth/fact deck.
+            ZDepthTransitions.launch(this, Intent(this, QuizActivity::class.java))
+            true
+        }
         R.id.action_settings -> {
             openScreen(Intent(this, SettingsActivity::class.java))
             true

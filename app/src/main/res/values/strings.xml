@@ -161,4 +161,21 @@
     <string name="show_less">Show less</string>
     <string name="medical_note">Medical note</string>
     <string name="related_terms">Related terms</string>
+
+    <!-- Self-check quiz -->
+    <string name="menu_quiz">Quick quiz</string>
+    <string name="quiz_title">Quick quiz</string>
+    <string name="quiz_progress">Question %1$d of %2$d</string>
+    <string name="quiz_swipe_prompt">Myth or fact?</string>
+    <string name="quiz_next">Next</string>
+    <string name="quiz_undo">Undo</string>
+    <string name="quiz_correct_title">Correct</string>
+    <string name="quiz_incorrect_title">Not quite — here is the truth</string>
+    <string name="quiz_finished_title">Quick quiz complete</string>
+    <string name="quiz_score">%1$d of %2$d correct</string>
+    <string name="quiz_restart">Start over</string>
+    <string name="quiz_encourage_perfect">Perfect — every answer correct.</string>
+    <string name="quiz_encourage_good">Well done — the explanations stick with practice.</string>
+    <string name="quiz_encourage_retry">Every try teaches something — read the explanations and go again.</string>
+    <string name="swipe_card_hint_a11y">%1$s. Swipe right if you think it is a fact, left if you think it is a myth, or use the Myth and Fact buttons below.</string>
 </resources>

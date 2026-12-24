@@ -162,4 +162,21 @@
     <string name="show_less">ቀንስ</string>
     <string name="medical_note">ሕክምናዊ ማስታወሻ</string>
     <string name="related_terms">ተዛማጅ ቃላት</string>
+
+    <!-- Self-check quiz -->
+    <string name="menu_quiz">አጭር ጥያቄ</string>
+    <string name="quiz_title">አጭር ጥያቄ</string>
+    <string name="quiz_progress">ጥያቄ %1$d ከ%2$d</string>
+    <string name="quiz_swipe_prompt">አሳሳብ ወይስ እውነታ?</string>
+    <string name="quiz_next">ቀጣይ</string>
+    <string name="quiz_undo">መለስ</string>
+    <string name="quiz_correct_title">ትክክል</string>
+    <string name="quiz_incorrect_title">ጥሩ ሙከራ — እውነታው ይህን ነው</string>
+    <string name="quiz_finished_title">ጥያቄው ተጠናቀቀ</string>
+    <string name="quiz_score">%1$d ከ%2$d ትክክል</string>
+    <string name="quiz_restart">እንደገና ጀምር</string>
+    <string name="quiz_encourage_perfect">ፍጹም — ሁሉም መልሶች ትክክል ናቸው።</string>
+    <string name="quiz_encourage_good">ጥሩ ስራ — በተጨማሪ ማብራሪያ እየተለማመዱ ነው።</string>
+    <string name="quiz_encourage_retry">እያንዳንዱ ሙከራ ይማራል — ማብራሪያዎቹን አንብበው ደግመው ይሞክሩ።</string>
+    <string name="swipe_card_hint_a11y">%1$s. እውነታ ከሆነ ወደ ቀኝ ያንሸራትቱ፣ አሳሳብ ከሆነ ወደ ግራ — ወይም ከታች ያሉትን አሳሳብ እና እውነታ አዝራሮችን ይጠቀሙ።</string>
 </resources>
