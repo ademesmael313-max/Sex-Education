@@ -163,7 +163,7 @@ class MainActivity : AppCompatActivity() {
             scope = lifecycleScope,
             aiService = aiService,
             translationService = translationService,
-            onPostClick = { post -> openPost(post) },
+            onPostClick = { post, cardView -> openPost(post, cardView) },
             onMediaClick = { post, media, sharedView ->
                 if (media.isVideo) openVideo(post.id) else openPhotoAlbum(post, media, sharedView)
             },
@@ -192,6 +192,13 @@ class MainActivity : AppCompatActivity() {
             recycler.layoutAnimation =
                 AnimationUtils.loadLayoutAnimation(this, R.anim.list_layout_controller)
         }
+
+        // Source side of the container transform: captures the tapped card's
+        // bounds so the detail screen can morph out of exactly that card.
+        setExitSharedElementCallback(
+            com.google.android.material.transition.platform
+                .MaterialContainerTransformSharedElementCallback()
+        )
 
         applyWindowInsets()
 
@@ -439,14 +446,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Opens a secondary screen with a directional push: the new screen
-     * slides in from the right while this one recedes — sliding back,
-     * shrinking and dimming — reading as depth in 3D space.
+     * Opens a hierarchical sub-screen (Settings and future module
+     * sub-screens) with the Shared Axis Z-depth transition: the new screen
+     * rises gently toward the viewer while this layer recedes in depth —
+     * stepping deeper into a focused plane, never a horizontal sweep.
+     * Reduced motion falls back to a clean crossfade.
      */
     private fun openScreen(intent: Intent) {
-        startActivity(intent)
-        @Suppress("DEPRECATION")
-        overridePendingTransition(R.anim.push_in_right, R.anim.push_out_recede)
+        ZDepthTransitions.launch(this, intent)
     }
 
     /** Switches a bottom-nav tab with a quick crossfade (no slide, tab feel). */
@@ -474,13 +481,43 @@ class MainActivity : AppCompatActivity() {
             .start()
     }
 
-    private fun openPost(post: Post) {
+    /** Guards against double-taps launching the morph twice. */
+    private var lastCardLaunchAt = 0L
+
+    /**
+     * Opens a post's detail screen with a container transform: the tapped
+     * card surface expands seamlessly into the fullscreen detail surface
+     * (bounds, corner radius and color morph together — no cut, no fade of
+     * the container). Falls back to the Telegram post if anything fails.
+     */
+    private fun openPost(post: Post, cardView: View?) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastCardLaunchAt < MotionTokens.NAVIGATION_GUARD_MS) return
+        lastCardLaunchAt = now
+
         markPostRead(post)
-        val url = "${ChannelConfig.CHANNEL_URL}/${post.id}"
+        val intent = Intent(this, PostDetailActivity::class.java)
+            .putExtra(PostDetailActivity.EXTRA_POST_ID, post.id)
+        val options = if (cardView != null) {
+            // The card's transitionName is the container key set in the
+            // adapter bind — the detail root uses the very same key.
+            cardView.transitionName = PostTransitionKeys.container(post.id)
+            ActivityOptionsCompat.makeSceneTransitionAnimation(
+                this, cardView, PostTransitionKeys.container(post.id)
+            )
+        } else {
+            null
+        }
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            startActivity(intent, options?.toBundle())
         } catch (e: Exception) {
-            AnimatedToast.show(this, R.string.error_load)
+            try {
+                startActivity(
+                    Intent(Intent.ACTION_VIEW, Uri.parse("${ChannelConfig.CHANNEL_URL}/${post.id}"))
+                )
+            } catch (e2: Exception) {
+                AnimatedToast.show(this, R.string.error_load)
+            }
         }
     }
 
@@ -688,16 +725,21 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ChannelConfig.CHANNEL_URL)))
             true
         }
+        R.id.action_quiz -> {
+            // Self-check quiz: comprehension checks + the myth/fact deck.
+            ZDepthTransitions.launch(this, Intent(this, QuizActivity::class.java))
+            true
+        }
         R.id.action_settings -> {
             openScreen(Intent(this, SettingsActivity::class.java))
             true
         }
         R.id.action_search -> {
-            openScreen(Intent(this, SearchActivity::class.java))
+            switchTab(Intent(this, SearchActivity::class.java))
             true
         }
         R.id.action_bookmarks -> {
-            openScreen(Intent(this, BookmarksActivity::class.java))
+            switchTab(Intent(this, BookmarksActivity::class.java))
             true
         }
         R.id.action_describe_all -> {

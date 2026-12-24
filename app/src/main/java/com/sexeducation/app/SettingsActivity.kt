@@ -27,8 +27,9 @@ class SettingsActivity : AppCompatActivity() {
     @Deprecated("Deprecated in Java")
     override fun finish() {
         super.finish()
-        @Suppress("DEPRECATION")
-        overridePendingTransition(R.anim.pop_in_return, R.anim.pop_out_right)
+        // Pop the Z-depth pair: this screen lifts away from the viewer
+        // while the feed returns to the front.
+        ZDepthTransitions.popAfterFinish(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

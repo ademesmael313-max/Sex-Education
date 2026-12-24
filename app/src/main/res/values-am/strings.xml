@@ -142,4 +142,41 @@
     <string name="topic_qa">ጥያቄና መልስ</string>
     <string name="topic_media">መገናኛ</string>
     <string name="topic_general">አጠቃላይ</string>
+
+    <!-- Post detail screen -->
+    <string name="close_button">ዝጋ</string>
+    <string name="back_desc">ተመለስ</string>
+    <string name="open_in_telegram">በቴሌግራም ክፈት</string>
+    <string name="post_not_available">ይህ ልጥፍ በኦፍላይን ካሽ ውስጥ አልተገኘም — በቴሌግራም ይከፈታል።</string>
+
+    <!-- Glossary / myth-vs-fact sheet -->
+    <string name="sheet_handle">መጎታ</string>
+    <string name="glossary_badge">የቃላት ትርጓሜ</string>
+    <string name="myth_badge">የተሳሳተ እምነት</string>
+    <string name="fact_badge">እውነታ</string>
+    <string name="myth_chip">አሳሳብ እና እውነታ</string>
+    <string name="reveal_fact">እውነታውን አሳይ</string>
+    <string name="show_myth">አሳሳቡን አሳይ</string>
+    <string name="another_myth">ሌላ አሳሳብ</string>
+    <string name="read_more">ተጨማሪ አንብብ</string>
+    <string name="show_less">ቀንስ</string>
+    <string name="medical_note">ሕክምናዊ ማስታወሻ</string>
+    <string name="related_terms">ተዛማጅ ቃላት</string>
+
+    <!-- Self-check quiz -->
+    <string name="menu_quiz">አጭር ጥያቄ</string>
+    <string name="quiz_title">አጭር ጥያቄ</string>
+    <string name="quiz_progress">ጥያቄ %1$d ከ%2$d</string>
+    <string name="quiz_swipe_prompt">አሳሳብ ወይስ እውነታ?</string>
+    <string name="quiz_next">ቀጣይ</string>
+    <string name="quiz_undo">መለስ</string>
+    <string name="quiz_correct_title">ትክክል</string>
+    <string name="quiz_incorrect_title">ጥሩ ሙከራ — እውነታው ይህን ነው</string>
+    <string name="quiz_finished_title">ጥያቄው ተጠናቀቀ</string>
+    <string name="quiz_score">%1$d ከ%2$d ትክክል</string>
+    <string name="quiz_restart">እንደገና ጀምር</string>
+    <string name="quiz_encourage_perfect">ፍጹም — ሁሉም መልሶች ትክክል ናቸው።</string>
+    <string name="quiz_encourage_good">ጥሩ ስራ — በተጨማሪ ማብራሪያ እየተለማመዱ ነው።</string>
+    <string name="quiz_encourage_retry">እያንዳንዱ ሙከራ ይማራል — ማብራሪያዎቹን አንብበው ደግመው ይሞክሩ።</string>
+    <string name="swipe_card_hint_a11y">%1$s. እውነታ ከሆነ ወደ ቀኝ ያንሸራትቱ፣ አሳሳብ ከሆነ ወደ ግራ — ወይም ከታች ያሉትን አሳሳብ እና እውነታ አዝራሮችን ይጠቀሙ።</string>
 </resources>

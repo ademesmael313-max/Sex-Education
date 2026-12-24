@@ -10,6 +10,13 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/action_quiz"
+        android:icon="@drawable/ic_sparkle"
+        android:title="@string/menu_quiz"
+        app:iconTint="?attr/colorOnPrimary"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/action_bookmarks"
         android:title="@string/menu_bookmarks"
         app:showAsAction="never" />

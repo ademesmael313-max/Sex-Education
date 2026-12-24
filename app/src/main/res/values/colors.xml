@@ -28,6 +28,13 @@
     <color name="md_surface_variant">#DAE5E1</color>
     <color name="md_on_surface_variant">#3F4946</color>
     <color name="md_outline">#6F7976</color>
+    <!-- Glossary sheet accents -->
+    <color name="glossary_myth_on">#8A4B00</color>
+    <color name="glossary_myth_container">#F8E7CE</color>
+    <color name="glossary_fact_on">#005C53</color>
+    <color name="glossary_fact_container">#C9F0E8</color>
+    <color name="sheet_handle">#66BEC9C5</color>
+
     <color name="md_outline_variant">#BEC9C5</color>
     <!-- App bar / status bar -->
     <color name="appbar_scrim">#6A35A0</color>

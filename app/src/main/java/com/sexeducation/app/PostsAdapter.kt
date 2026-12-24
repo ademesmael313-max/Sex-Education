@@ -37,7 +37,7 @@ class PostsAdapter(
     private val scope: CoroutineScope,
     private val aiService: AiDescriptionService,
     private val translationService: TranslationService,
-    private val onPostClick: (Post) -> Unit,
+    private val onPostClick: (Post, View) -> Unit,
     private val onMediaClick: (Post, Media, ImageView) -> Unit,
     private val onListen: (post: Post, text: String, langTag: String?) -> Unit,
     private val onShare: (Post) -> Unit,
@@ -549,7 +549,7 @@ class PostsAdapter(
             translatedExpanded: Boolean,
             translating: Boolean,
             targetLangName: String,
-            onPostClick: (Post) -> Unit,
+            onPostClick: (Post, View) -> Unit,
             onMediaClick: (Post, Media, ImageView) -> Unit,
             onDescribe: () -> Unit,
             onTranslate: () -> Unit,
@@ -565,7 +565,10 @@ class PostsAdapter(
         ) {
             val context = itemView.context
 
-            itemView.setOnClickListener { onPostClick(post) }
+            // The card surface itself is the shared element the detail
+            // screen expands from (MaterialContainerTransform).
+            itemView.transitionName = PostTransitionKeys.container(post.id)
+            itemView.setOnClickListener { onPostClick(post, itemView) }
             badgeNew.visibility = if (isNew) View.VISIBLE else View.GONE
 
             // Topic tag chips (max 2, tappable to filter).
