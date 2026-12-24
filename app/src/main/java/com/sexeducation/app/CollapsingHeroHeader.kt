@@ -5,7 +5,6 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.core.view.ViewCompat
 import kotlin.math.abs
 
 /**
@@ -56,7 +55,10 @@ class CollapsingHeroHeader(
      * so orientation changes and restoration land in the right visual state.
      */
     fun bind() {
-        ViewCompat.setOnScrollChangeListener(scroll) { _, scrollY, _, _, _ ->
+        // View-level scroll telemetry (API 23+): fires on the UI thread but
+        // only touches render-thread properties, so no relayout occurs.
+        @Suppress("UNCHECKED_CHANGE")
+        scroll.setOnScrollChangeListener { _, _, scrollY, _, _ ->
             onScrolled(scrollY)
         }
         scroll.post { onScrolled(scroll.scrollY) }

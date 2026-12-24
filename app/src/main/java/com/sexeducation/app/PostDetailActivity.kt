@@ -161,7 +161,7 @@ class PostDetailActivity : AppCompatActivity() {
             contentTopInsetNeeded = true
             applyContentTopInset()
         }
-        collapsingHeader = CollapsingHeroHeader(
+        val header = CollapsingHeroHeader(
             scroll = findViewById(R.id.scroll),
             hero = heroFrame,
             toolbar = findViewById(R.id.toolbar),
@@ -169,7 +169,8 @@ class PostDetailActivity : AppCompatActivity() {
             hairline = findViewById(R.id.toolbarHairline),
             barColor = ContextCompat.getColor(this, R.color.md_surface)
         )
-        collapsingHeader.bind()
+        collapsingHeader = header
+        header.bind()
 
         // --- meta -----------------------------------------------------------
         findViewById<TextView>(R.id.detailDate).text =
