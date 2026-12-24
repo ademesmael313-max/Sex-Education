@@ -3,7 +3,7 @@ package com.sexeducation.app
 /** What the glossary sheet is currently showing (immutable sheet state). */
 sealed interface SheetContent {
     data class GlossaryTerm(val termId: String) : SheetContent
-    data class MythFactEntry(val mythId: String) : SheetContent
+    data class MythFact(val mythId: String) : SheetContent
     object Hidden : SheetContent
 }
 
@@ -198,7 +198,7 @@ object Glossary {
     )
 
     val myths: List<MythFactEntry> = listOf(
-        MythFact(
+        MythFactEntry(
             id = "first_time",
             myth = "You can't get pregnant the first time you have sex.",
             fact = "Pregnancy is possible any time ovulation and sperm meet — including the very " +
@@ -206,14 +206,14 @@ object Glossary {
                 "relied on this myth.",
             keywords = listOf("first time", "first sex")
         ),
-        MythFact(
+        MythFactEntry(
             id = "two_condoms",
             myth = "Wearing two condoms gives double protection.",
             fact = "The friction between two condoms makes both more likely to slip or tear. One " +
                 "correctly worn condom, with water-based lubricant, is the safe way to use them.",
             keywords = listOf("two condoms", "double condom", "double protection")
         ),
-        MythFact(
+        MythFactEntry(
             id = "sti_look",
             myth = "You can tell someone has an STI just by looking at them.",
             fact = "Most STIs show no symptoms at all for months or years — people can look and feel " +
@@ -221,7 +221,7 @@ object Glossary {
                 "only way to know.",
             keywords = listOf("you can tell", "looks healthy", "signs of sti")
         ),
-        MythFact(
+        MythFactEntry(
             id = "withdrawal",
             myth = "Pulling out before ejaculation is reliable birth control.",
             fact = "Pre-ejaculate can carry sperm, and timing fails under real-world pressure — " +
@@ -229,7 +229,7 @@ object Glossary {
                 "gives no protection against STIs.",
             keywords = listOf("withdrawal", "pulling out", "pull out")
         ),
-        MythFact(
+        MythFactEntry(
             id = "period_pregnancy",
             myth = "You can't get pregnant during your period.",
             fact = "It's uncommon but possible, especially with short cycles — sperm survive up to " +
@@ -237,7 +237,7 @@ object Glossary {
                 "'safe' day without real contraception.",
             keywords = listOf("during your period", "on your period", "while menstruating")
         ),
-        MythFact(
+        MythFactEntry(
             id = "masturbation_harm",
             myth = "Masturbation causes weakness, infertility or mental illness.",
             fact = "Medical research finds no harm — it is a normal part of human sexuality across " +
@@ -245,7 +245,7 @@ object Glossary {
                 "'masturbation illness' because it does not exist.",
             keywords = listOf("masturbation", "weakness", "infertility")
         ),
-        MythFact(
+        MythFactEntry(
             id = "hiv_gay",
             myth = "Only gay men get HIV.",
             fact = "HIV is passed by blood, semen, vaginal fluids and breast milk — not by identity. " +
@@ -253,7 +253,7 @@ object Glossary {
                 "unprotected sex can be exposed.",
             keywords = listOf("gay", "heterosexual", "HIV")
         ),
-        MythFact(
+        MythFactEntry(
             id = "ec_abortion",
             myth = "Emergency contraception causes an abortion.",
             fact = "Emergency contraception works before a pregnancy begins — it delays ovulation so " +
