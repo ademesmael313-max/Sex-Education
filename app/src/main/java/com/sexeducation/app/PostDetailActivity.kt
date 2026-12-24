@@ -44,6 +44,11 @@ class PostDetailActivity : AppCompatActivity() {
     /** Organic glossary / myth-vs-fact sheet (created lazily). */
     private val glossarySheet by lazy { GlossaryBottomSheet(this) }
 
+    /** Scroll-linked collapsing hero + translucent pinned bar. */
+    private var collapsingHeader: CollapsingHeroHeader? = null
+    private var contentTopInsetNeeded = false
+    private var statusBarHeight = 0
+
     private lateinit var heroFrame: View
     private lateinit var heroImage: ImageView
     private lateinit var playOverlay: ImageView
@@ -120,8 +125,17 @@ class PostDetailActivity : AppCompatActivity() {
         likedByYou = findViewById(R.id.likedByYou)
         tagChips = findViewById(R.id.tagChips)
 
-        findViewById<ImageButton>(R.id.closeButton).also { Springy.on(it) }
+        // --- pinned translucent toolbar ---------------------------------------
+        // Back reverses the container transform toward the feed card.
+        findViewById<ImageButton>(R.id.backButton).also { Springy.on(it, pressScale = 0.85f) }
             .setOnClickListener { finish() }
+        findViewById<ImageButton>(R.id.toolbarShare).also { Springy.on(it, pressScale = 0.85f) }
+            .setOnClickListener { shareAsCard(post) }
+        findViewById<ImageButton>(R.id.toolbarBookmark).also { Springy.on(it, pressScale = 0.85f) }
+            .setOnClickListener { toggleBookmark(post) }
+        // Compact identity shown once the hero collapses: the post's topic
+        // (editorial title), falling back to its date.
+        findViewById<TextView>(R.id.toolbarTitle).text = compactTitle(post)
 
         // --- hero media -----------------------------------------------------
         val media = post.media.firstOrNull()
@@ -138,6 +152,24 @@ class PostDetailActivity : AppCompatActivity() {
                 if (isVideo) openVideo(post.id) else openPhotoAlbum(post, media.url)
             }
         }
+
+        // Scroll-linked collapse: hero retreats with parallax, the pinned
+        // bar crossfades in and takes over the identity. All render-thread
+        // properties — no relayout per frame. Short articles (no media)
+        // start fully collapsed: opaque bar, titled, content below it.
+        if (media == null) {
+            contentTopInsetNeeded = true
+            applyContentTopInset()
+        }
+        collapsingHeader = CollapsingHeroHeader(
+            scroll = findViewById(R.id.scroll),
+            hero = heroFrame,
+            toolbar = findViewById(R.id.toolbar),
+            title = findViewById(R.id.toolbarTitle),
+            hairline = findViewById(R.id.toolbarHairline),
+            barColor = ContextCompat.getColor(this, R.color.md_surface)
+        )
+        collapsingHeader.bind()
 
         // --- meta -----------------------------------------------------------
         findViewById<TextView>(R.id.detailDate).text =
@@ -320,22 +352,39 @@ class PostDetailActivity : AppCompatActivity() {
     }
 
     private fun bindBookmark(post: Post) {
-        val button = findViewById<ImageButton>(R.id.bookmarkButton)
-        fun paint() {
-            button.imageTintList = android.content.res.ColorStateList.valueOf(
+        paintBookmarks(post)
+        val bottom = findViewById<ImageButton>(R.id.bookmarkButton)
+        Springy.on(bottom, pressScale = 0.85f)
+        bottom.setOnClickListener { toggleBookmark(post) }
+    }
+
+    private fun toggleBookmark(post: Post) {
+        BookmarkStore.toggle(this, post)
+        paintBookmarks(post)
+    }
+
+    /** Both the pinned bar and the bottom action row reflect the state. */
+    private fun paintBookmarks(post: Post) {
+        val bookmarked = BookmarkStore.isBookmarked(this, post.id)
+        // Bottom row: tinted icon on the surface, as in the feed.
+        findViewById<ImageButton>(R.id.bookmarkButton).imageTintList =
+            android.content.res.ColorStateList.valueOf(
                 ContextCompat.getColor(
                     this,
-                    if (BookmarkStore.isBookmarked(this, post.id)) R.color.md_tertiary
-                    else R.color.md_on_surface_variant
+                    if (bookmarked) R.color.md_tertiary else R.color.md_on_surface_variant
                 )
             )
-        }
-        paint()
-        Springy.on(button, pressScale = 0.85f)
-        button.setOnClickListener {
-            BookmarkStore.toggle(this, post)
-            paint()
-        }
+        // Toolbar icon stays white over its scrim pill (legible over bright
+        // artwork); state reads through emphasis.
+        val toolbarIcon = findViewById<ImageButton>(R.id.toolbarBookmark)
+        toolbarIcon.alpha = if (bookmarked) 1f else 0.55f
+    }
+
+    /** Compact toolbar title: topic tag, else the post's date. */
+    private fun compactTitle(post: Post): String {
+        val topic = TopicStore.tags(this, post.id)?.firstOrNull()
+        if (topic != null) return TopicStore.displayName(this, topic)
+        return PostsAdapter.formatDate(post.dateIso) ?: getString(R.string.app_name)
     }
 
     // --- outbound navigation -------------------------------------------------
@@ -393,16 +442,16 @@ class PostDetailActivity : AppCompatActivity() {
     // --- insets ---------------------------------------------------------------
 
     private fun applyWindowInsets() {
-        val closeButton = findViewById<ImageButton>(R.id.closeButton)
+        val toolbar = findViewById<View>(R.id.toolbar)
         val content = findViewById<View>(R.id.content)
-        val baseTopMargin = (12 * resources.displayMetrics.density).toInt()
         val baseBottomPadding = content.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root)) { _, insets ->
             val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
             val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
-            val lp = closeButton.layoutParams as android.widget.FrameLayout.LayoutParams
-            lp.topMargin = baseTopMargin + top
-            closeButton.layoutParams = lp
+            // The pinned bar overlays the status-bar region (edge-to-edge).
+            statusBarHeight = top
+            toolbar.setPadding(toolbar.paddingLeft, top, toolbar.paddingRight, toolbar.paddingBottom)
+            if (contentTopInsetNeeded) applyContentTopInset()
             content.setPadding(
                 content.paddingLeft,
                 content.paddingTop,
@@ -411,6 +460,18 @@ class PostDetailActivity : AppCompatActivity() {
             )
             WindowInsetsCompat.CONSUMED
         }
+    }
+
+    /** Short articles (no hero): push content below the pinned bar. */
+    private fun applyContentTopInset() {
+        val content = findViewById<View?>(R.id.content) ?: return
+        val toolbarHeight = (56 * resources.displayMetrics.density).toInt()
+        content.setPadding(
+            content.paddingLeft,
+            statusBarHeight + toolbarHeight,
+            content.paddingRight,
+            content.paddingBottom
+        )
     }
 
     companion object {

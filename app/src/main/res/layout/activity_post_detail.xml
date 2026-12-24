@@ -235,16 +235,75 @@
             </LinearLayout>
         </ScrollView>
 
-        <!-- Close affordance for users without a back gesture. -->
-        <ImageButton
-            android:id="@+id/closeButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_gravity="top|end"
-            android:layout_margin="12dp"
-            android:background="@drawable/bg_close_button"
-            android:contentDescription="@string/close_button"
-            android:src="@drawable/ic_close"
-            app:tint="?attr/colorOnSurface" />
+        <!-- Pinned translucent top bar: transparent over the hero, it
+             crossfades to a translucent surface with a hairline and takes
+             over the title as the hero collapses (scroll-linked). Icons
+             carry a subtle scrim pill so they stay legible over bright
+             artwork at every scroll position. -->
+        <LinearLayout
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/toolbarRow"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp">
+
+                <ImageButton
+                    android:id="@+id/backButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_icon_scrim"
+                    android:contentDescription="@string/back_desc"
+                    android:src="@drawable/ic_arrow_back"
+                    app:tint="@android:color/white" />
+
+                <TextView
+                    android:id="@+id/toolbarTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:singleLine="true"
+                    android:textAppearance="@style/TextAppearance.App.Header.Collapsed"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <ImageButton
+                    android:id="@+id/toolbarShare"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_icon_scrim"
+                    android:contentDescription="@string/share_post"
+                    android:src="@drawable/ic_share"
+                    app:tint="@android:color/white" />
+
+                <ImageButton
+                    android:id="@+id/toolbarBookmark"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_icon_scrim"
+                    android:contentDescription="@string/menu_bookmarks"
+                    android:src="@drawable/ic_bookmark"
+                    app:tint="@android:color/white" />
+            </LinearLayout>
+
+            <!-- Hairline divider: fades in with the bar's translucency. -->
+            <View
+                android:id="@+id/toolbarHairline"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:alpha="0"
+                android:background="@color/md_outline_variant"
+                android:importantForAccessibility="no" />
+        </LinearLayout>
     </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

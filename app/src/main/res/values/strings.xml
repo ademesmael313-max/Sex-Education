@@ -144,6 +144,7 @@
 
     <!-- Post detail screen -->
     <string name="close_button">Close</string>
+    <string name="back_desc">Go back</string>
     <string name="open_in_telegram">Open in Telegram</string>
     <string name="post_not_available">This post is not in the offline cache anymore — opening it in Telegram.</string>
 

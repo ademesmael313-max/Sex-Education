@@ -74,4 +74,13 @@ object MotionTokens {
     /** Pop exit: dismissed layer lifts away, scaling to 1.05. */
     const val Z_POP_EXIT_SCALE_MS = 280L
     const val Z_POP_EXIT_TARGET_SCALE = 1.05f
+
+    // --- Collapsing hero header (scroll-linked) -------------------------------
+
+    /** Hero parallax fraction of scroll (lags behind content; < 1 keeps it attached). */
+    const val HERO_PARALLAX_FACTOR = 0.35f
+    /** Hero scale at full collapse (gentle retreat, never a grow). */
+    const val HERO_COLLAPSED_SCALE = 0.94f
+    /** Pinned top bar translucency at full collapse (0..1). */
+    const val BAR_MAX_ALPHA = 0.92f
 }

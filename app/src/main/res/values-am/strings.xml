@@ -145,6 +145,7 @@
 
     <!-- Post detail screen -->
     <string name="close_button">ዝጋ</string>
+    <string name="back_desc">ተመለስ</string>
     <string name="open_in_telegram">በቴሌግራም ክፈት</string>
     <string name="post_not_available">ይህ ልጥፍ በኦፍላይን ካሽ ውስጥ አልተገኘም — በቴሌግራም ይከፈታል።</string>
 
