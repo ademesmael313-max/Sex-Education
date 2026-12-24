@@ -227,7 +227,7 @@ class SwipeDeckView(
         ViewCompat.setHasTransientState(card, true)
 
         val offX = if (toRight) width * 1.3f else -width * 1.3f
-        val endAction = {
+        val endAction = Runnable {
             ViewCompat.setHasTransientState(card, false)
             removeView(card)
             lastCommitted = item to answeredMyth
