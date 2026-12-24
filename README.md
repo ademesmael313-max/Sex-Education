@@ -9,6 +9,7 @@ A native Android app that **tracks the [t.me/Sex_educationo](https://t.me/Sex_ed
 - 🌊 **High-craft motion** — directional screen pushes (the previous screen recedes in 3D depth), rubber-band overscroll that stretches the gaps between cards, filters that glide cards to their new spots, a liquid heart fill that sloshes as you like, and odometer-style rolling view counts
 - 📖 **Post detail with container transform** — tapping a card expands it seamlessly into a calm fullscreen reading surface (Material Container Transform: bounds, corner radius and color morph as one continuous surface); back reverses the morph toward the card
 - 🌀 **Tiered navigation motion** — hierarchical sub-screens (Settings) step in with a Shared-Axis Z-depth rise (no side sweeps), tabs crossfade subtly both ways, and every tier degrades to a plain crossfade when animations are disabled
+- 📚 **Contextual glossary sheet** — every post detail shows clarification chips for terms it mentions (consent, PrEP, STIs…) plus a Myth-vs-Fact reveal; the organic bottom sheet morphs between terms and animates Myth (amber) ↔ Fact (teal) accents, without ever leaving your reading position
 - 📱 Full feed of all channel posts — text with links and emojis, photos, video thumbnails, view counts and dates
 - ✍️ **Inter typography** (4 bundled weights) with a tuned type scale for effortless reading
 - 🗓 **Date sections** between posts (Today / Yesterday / 12 Mar 2026) so the feed reads like a timeline

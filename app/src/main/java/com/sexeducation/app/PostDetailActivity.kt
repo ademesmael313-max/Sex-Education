@@ -41,6 +41,9 @@ class PostDetailActivity : AppCompatActivity() {
 
     private var post: Post? = null
 
+    /** Organic glossary / myth-vs-fact sheet (created lazily). */
+    private val glossarySheet by lazy { GlossaryBottomSheet(this) }
+
     private lateinit var heroFrame: View
     private lateinit var heroImage: ImageView
     private lateinit var playOverlay: ImageView
@@ -166,6 +169,12 @@ class PostDetailActivity : AppCompatActivity() {
             tagChips.addView(chip)
         }
 
+        // --- contextual clarifications ---------------------------------------
+        // Glossary terms spotted in this post + one related myth-vs-fact;
+        // tapping peeks at the definition in the organic sheet without
+        // leaving the reading position.
+        bindInsightChips(post)
+
         // --- action row -----------------------------------------------------
         bindLike(post)
         findViewById<ImageButton>(R.id.shareButton).also { Springy.on(it, pressScale = 0.85f) }
@@ -184,6 +193,65 @@ class PostDetailActivity : AppCompatActivity() {
                     AnimatedToast.show(this, R.string.error_load)
                 }
             }
+    }
+
+    /**
+     * Builds the contextual clarification chips: every glossary term whose
+     * alias appears in the post text (plus a related myth-vs-fact). Chips
+     * open [GlossaryBottomSheet], which morphs between terms in place.
+     */
+    private fun bindInsightChips(post: Post) {
+        val chipsRow = findViewById<android.widget.LinearLayout>(R.id.insightChips)
+        chipsRow.removeAllViews()
+
+        val plainText = if (post.textHtml == null) "" else try {
+            @Suppress("DEPRECATION")
+            Html.fromHtml(post.textHtml, Html.FROM_HTML_MODE_LEGACY).toString()
+        } catch (e: Exception) {
+            post.textHtml ?: ""
+        }
+
+        for (term in Glossary.matchTerms(plainText)) {
+            val chip = Chip(this).apply {
+                text = term.title
+                isCheckable = false
+                chipStrokeWidth = 0f
+                textSize = 11f
+                isChipIconVisible = true
+                chipIcon = ContextCompat.getDrawable(this@PostDetailActivity, R.drawable.ic_info)
+                chipIconTint = ContextCompat.getColorStateList(
+                    this@PostDetailActivity, R.color.md_on_surface_variant
+                )
+                setOnClickListener {
+                    glossarySheet.show(SheetContent.GlossaryTerm(term.id), this)
+                }
+            }
+            chipsRow.addView(chip)
+        }
+
+        if (Glossary.myths.isNotEmpty()) {
+            val mythIndex = Glossary.matchMyth(plainText) ?: 0
+            val chip = Chip(this).apply {
+                setText(R.string.myth_chip)
+                isCheckable = false
+                chipStrokeWidth = 0f
+                textSize = 11f
+                isChipIconVisible = true
+                chipIcon = ContextCompat.getDrawable(this@PostDetailActivity, R.drawable.ic_sparkle)
+                chipIconTint = ContextCompat.getColorStateList(
+                    this@PostDetailActivity, R.color.md_on_surface_variant
+                )
+                setOnClickListener {
+                    glossarySheet.show(
+                        SheetContent.MythFact(Glossary.myths[mythIndex].id), this
+                    )
+                }
+            }
+            chipsRow.addView(chip)
+        }
+
+        findViewById<View>(R.id.insightsRow).visibility =
+            if (chipsRow.childCount == 0) View.GONE else View.VISIBLE
     }
 
     // --- like / bookmark -----------------------------------------------------

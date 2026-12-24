@@ -146,4 +146,18 @@
     <string name="close_button">Close</string>
     <string name="open_in_telegram">Open in Telegram</string>
     <string name="post_not_available">This post is not in the offline cache anymore — opening it in Telegram.</string>
+
+    <!-- Glossary / myth-vs-fact sheet -->
+    <string name="sheet_handle">Drag handle</string>
+    <string name="glossary_badge">Glossary</string>
+    <string name="myth_badge">Myth</string>
+    <string name="fact_badge">Fact</string>
+    <string name="myth_chip">Myth vs Fact</string>
+    <string name="reveal_fact">Show the fact</string>
+    <string name="show_myth">Show the myth</string>
+    <string name="another_myth">Another myth</string>
+    <string name="read_more">Read more</string>
+    <string name="show_less">Show less</string>
+    <string name="medical_note">Medical note</string>
+    <string name="related_terms">Related terms</string>
 </resources>

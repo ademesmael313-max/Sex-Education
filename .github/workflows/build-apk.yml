@@ -91,11 +91,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.20 > /dev/null 2>&1; then
-            gh release upload v1.20 Sex-Education.apk --clobber
+          if gh release view v1.21 > /dev/null 2>&1; then
+            gh release upload v1.21 Sex-Education.apk --clobber
           else
-            gh release create v1.20 Sex-Education.apk \
+            gh release create v1.21 Sex-Education.apk \
               --target "$GITHUB_SHA" \
-              --title "Sex Education v1.20" \
-              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.20: calmer navigation depth - sub-screens like Settings now step gently toward you in depth instead of sweeping in from the side, tabs crossfade softly in both directions, and all motion falls back to a plain crossfade when system animations are off. Card-to-detail container transform from v1.19 unchanged. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
+              --title "Sex Education v1.21" \
+              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.21: contextual learning sheet - open a post and find clarification chips under the tags: tap a term (consent, contraception, PrEP, STI...) for a short definition and medical note, or tap Myth vs Fact to reveal the truth behind common misconceptions. The sheet rises from the bottom, morphs gently between terms, and you can keep reading the post behind it. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
           fi

@@ -130,6 +130,25 @@
                         android:orientation="horizontal" />
                 </HorizontalScrollView>
 
+                <!-- Contextual clarifications: glossary terms found in this
+                     post plus a related myth-vs-fact. Tapping opens the
+                     organic sheet without leaving the reading position. -->
+                <HorizontalScrollView
+                    android:id="@+id/insightsRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/insightChips"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
                 <!-- Like / share / save action row (same controls as the feed
                      card, so the detail feels continuous with the list). -->
                 <LinearLayout
