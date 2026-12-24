@@ -143,14 +143,14 @@ class PostDetailActivity : AppCompatActivity() {
         ViewCompat.setAccessibilityHeading(findViewById(R.id.metaRow), true)
 
         // --- body -----------------------------------------------------------
-        val text = findViewById<TextView>(R.id.detailText)
+        val body = findViewById<TextView>(R.id.detailText)
         if (post.textHtml == null) {
-            text.visibility = View.GONE
+            body.visibility = View.GONE
         } else {
-            text.visibility = View.VISIBLE
+            body.visibility = View.VISIBLE
             @Suppress("DEPRECATION")
-            text.text = Html.fromHtml(post.textHtml, Html.FROM_HTML_MODE_LEGACY)
-            text.movementMethod = LinkMovementMethod.getInstance()
+            body.text = Html.fromHtml(post.textHtml, Html.FROM_HTML_MODE_LEGACY)
+            body.movementMethod = LinkMovementMethod.getInstance()
         }
 
         // --- tags -----------------------------------------------------------
