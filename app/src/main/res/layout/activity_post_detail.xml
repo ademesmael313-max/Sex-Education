@@ -287,6 +287,15 @@
                     android:textColor="?attr/colorOnSurface" />
 
                 <ImageButton
+                    android:id="@+id/toolbarListen"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_icon_scrim"
+                    android:contentDescription="@string/listen_button"
+                    android:src="@drawable/ic_volume_up"
+                    app:tint="@android:color/white" />
+
+                <ImageButton
                     android:id="@+id/toolbarReading"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
@@ -323,5 +332,13 @@
                 android:background="@color/md_outline_variant"
                 android:importantForAccessibility="no" />
         </LinearLayout>
+
+        <!-- Floating read-aloud mini-player (pill <-> card), kept above the
+             navigation gesture bar via runtime insets. -->
+        <com.sexeducation.app.AudioMiniPlayerView
+            android:id="@+id/audioPlayer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom" />
     </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

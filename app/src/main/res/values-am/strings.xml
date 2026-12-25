@@ -221,5 +221,19 @@
     <string name="reflection_next">ቀጣይ</string>
     <string name="reflection_tap_front">ወደ ናሙና አነጋገር ለመመለስ ነክ።</string>
     <string name="reflection_tap_back">ወደ መነሻ ሁኔታው ለመመለስ ነክ።</string>
+    <string name="audio_listening">አንብቦ ማዳመጥ</string>
+    <string name="audio_preparing">ንባቡ በመዘጋጀት ላይ…</string>
+    <string name="audio_pause">ንባቡን አቁም</string>
+    <string name="audio_resume">ንባቡን ቀጥል</string>
+    <string name="audio_dismiss">ንባቡን አቋርጥ</string>
+    <string name="audio_collapse">መጫወቻውን አሳንስ</string>
+    <string name="audio_previous">ቀዳሚ አንቀጽ</string>
+    <string name="audio_next">ቀጣይ አንቀጽ</string>
+    <string name="audio_paragraph_of">አንቀጽ %1$d ከ%2$d</string>
+    <string name="audio_no_engine">አንብቦ ማዳመጥ በዚህ ስልክ አይገኝም — የንግግር መሣሪያ አልተጫነም።</string>
+    <string name="audio_speed_desc">የንባብ ፍጥነት %1$s እጥፍ</string>
+    <string name="audio_progress_desc">የንባብ ሂደት</string>
+    <string name="audio_state_playing">እየተጫወተ ነው</string>
+    <string name="audio_state_paused">ቆሟል</string>
     <string name="swipe_card_hint_a11y">%1$s. እውነታ ከሆነ ወደ ቀኝ ያንሸራትቱ፣ አሳሳብ ከሆነ ወደ ግራ — ወይም ከታች ያሉትን አሳሳብ እና እውነታ አዝራሮችን ይጠቀሙ።</string>
 </resources>

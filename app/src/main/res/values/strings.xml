@@ -220,5 +220,19 @@
     <string name="reflection_next">Next</string>
     <string name="reflection_tap_front">Tap to flip to sample phrasing.</string>
     <string name="reflection_tap_back">Tap to flip back to the scenario.</string>
+    <string name="audio_listening">Reading aloud</string>
+    <string name="audio_preparing">Preparing reading…</string>
+    <string name="audio_pause">Pause reading</string>
+    <string name="audio_resume">Resume reading</string>
+    <string name="audio_dismiss">Stop reading</string>
+    <string name="audio_collapse">Collapse player</string>
+    <string name="audio_previous">Previous paragraph</string>
+    <string name="audio_next">Next paragraph</string>
+    <string name="audio_paragraph_of">Paragraph %1$d of %2$d</string>
+    <string name="audio_no_engine">Reading aloud is not available on this phone — no speech engine is installed.</string>
+    <string name="audio_speed_desc">Reading speed %1$s times</string>
+    <string name="audio_progress_desc">Reading progress</string>
+    <string name="audio_state_playing">Playing</string>
+    <string name="audio_state_paused">Paused</string>
     <string name="swipe_card_hint_a11y">%1$s. Swipe right if you think it is a fact, left if you think it is a myth, or use the Myth and Fact buttons below.</string>
 </resources>

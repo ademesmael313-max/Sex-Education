@@ -52,6 +52,11 @@ class PostDetailActivity : AppCompatActivity() {
     /** Adaptive topic tint of this post (drives surface + morph colors). */
     private var topicTint: Int? = null
 
+    /** Offline read-aloud controller (system TTS, paragraph queue). */
+    private var ttsController: LessonTtsController? = null
+    private lateinit var audioPlayerView: AudioMiniPlayerView
+    private var pendingAudioIndex: Int = -1
+
     private lateinit var heroFrame: View
     private lateinit var heroImage: ImageView
     private lateinit var playOverlay: ImageView
@@ -82,6 +87,7 @@ class PostDetailActivity : AppCompatActivity() {
             return
         }
         post = loaded
+        pendingAudioIndex = savedInstanceState?.getInt("audio_index", -1) ?: -1
         bind(loaded)
         applyWindowInsets()
     }
@@ -157,6 +163,26 @@ class PostDetailActivity : AppCompatActivity() {
         // leaving the article — applied live and persisted.
         findViewById<ImageButton>(R.id.toolbarReading).also { Springy.on(it, pressScale = 0.85f) }
             .setOnClickListener { showReadingComfort() }
+
+        // Listen: read the article aloud with the floating mini-player.
+        audioPlayerView = findViewById(R.id.audioPlayer)
+        audioPlayerView.attach(object : AudioMiniPlayerView.Listener {
+            override fun onToggle() { ttsController?.toggle() }
+            override fun onPrevious() { ttsController?.previous() }
+            override fun onNext() { ttsController?.next() }
+            override fun onSpeed(speed: Float) { ttsController?.setSpeed(speed) }
+            override fun onDismiss() { ttsController?.dismiss() }
+        })
+        findViewById<ImageButton>(R.id.toolbarListen).also { Springy.on(it, pressScale = 0.85f) }
+            .setOnClickListener {
+                AppHaptics.confirmSoft(it)
+                ensureController().start()
+            }
+        // Restored after rotation: the player reappears paused where it was.
+        if (pendingAudioIndex >= 0) {
+            ensureController().showPaused(pendingAudioIndex)
+            pendingAudioIndex = -1
+        }
         findViewById<ImageButton>(R.id.toolbarShare).also { Springy.on(it, pressScale = 0.85f) }
             .setOnClickListener { shareAsCard(post) }
         findViewById<ImageButton>(R.id.toolbarBookmark).also { Springy.on(it, pressScale = 0.85f) }
@@ -475,6 +501,35 @@ class PostDetailActivity : AppCompatActivity() {
         }
     }
 
+    /** Creates (once) the read-aloud controller for this article. */
+    private fun ensureController(): LessonTtsController {
+        val current = post
+        if (current == null) {
+            return LessonTtsController(this, "", emptyList()) { state ->
+                audioPlayerView.render(state)
+            }.also { ttsController = it }
+        }
+        return ttsController ?: LessonTtsController(
+            this,
+            compactTitle(current),
+            LessonTtsController.paragraphsOf(plainBody())
+        ) { state ->
+            audioPlayerView.render(state)
+            audioPlayerView.paintSpeed(state.playbackSpeed)
+        }.also { ttsController = it }
+    }
+
+    /** The post's text as clean, readable plain paragraphs source. */
+    private fun plainBody(): String {
+        val p = post ?: return ""
+        return if (p.textHtml == null) "" else try {
+            @Suppress("DEPRECATION")
+            Html.fromHtml(p.textHtml, Html.FROM_HTML_MODE_LEGACY).toString()
+        } catch (e: Exception) {
+            p.textHtml ?: ""
+        }
+    }
+
     /** Opens the Aa sheet; every change applies live via [applyReadingPrefs]. */
     private fun showReadingComfort() {
         ReadingComfortSheet(this, ReadingPreferences.get(this), topicTint) {
@@ -511,6 +566,27 @@ class PostDetailActivity : AppCompatActivity() {
         pane.background = bg
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun onPause() {
+        super.onPause()
+        // Covered by Quick Exit / the lock / anything else: stop speaking
+        // immediately. The player stays and can be resumed deliberately.
+        ttsController?.pause()
+    }
+
+    override fun onDestroy() {
+        ttsController?.shutdown()
+        ttsController = null
+        super.onDestroy()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        ttsController?.let {
+            if (it.isShowing()) outState.putInt("audio_index", it.currentIndex())
+        }
+    }
+
     // --- insets ---------------------------------------------------------------
 
     private fun applyWindowInsets() {
@@ -524,6 +600,13 @@ class PostDetailActivity : AppCompatActivity() {
             statusBarHeight = top
             toolbar.setPadding(toolbar.paddingLeft, top, toolbar.paddingRight, toolbar.paddingBottom)
             if (contentTopInsetNeeded) applyContentTopInset()
+            // The floating player stays clear of the gesture bar.
+            val player = findViewById<View?>(R.id.audioPlayer)
+            if (player != null) {
+                val lp = player.layoutParams as android.widget.FrameLayout.LayoutParams
+                lp.bottomMargin = (16 * resources.displayMetrics.density).toInt() + bottom
+                player.layoutParams = lp
+            }
             content.setPadding(
                 content.paddingLeft,
                 content.paddingTop,
