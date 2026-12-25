@@ -49,6 +49,14 @@ class PostDetailActivity : AppCompatActivity() {
     private var contentTopInsetNeeded = false
     private var statusBarHeight = 0
 
+    /** Adaptive topic tint of this post (drives surface + morph colors). */
+    private var topicTint: Int? = null
+
+    /** Offline read-aloud controller (system TTS, paragraph queue). */
+    private var ttsController: LessonTtsController? = null
+    private lateinit var audioPlayerView: AudioMiniPlayerView
+    private var pendingAudioIndex: Int = -1
+
     private lateinit var heroFrame: View
     private lateinit var heroImage: ImageView
     private lateinit var playOverlay: ImageView
@@ -79,6 +87,7 @@ class PostDetailActivity : AppCompatActivity() {
             return
         }
         post = loaded
+        pendingAudioIndex = savedInstanceState?.getInt("audio_index", -1) ?: -1
         bind(loaded)
         applyWindowInsets()
     }
@@ -106,12 +115,17 @@ class PostDetailActivity : AppCompatActivity() {
             duration = MotionTokens.CONTAINER_TRANSFORM_MS
             interpolator = MotionTokens.CONTAINER_INTERPOLATOR
             // One continuous surface: crossfade the contents inside the
-            // morphing container, never fade the container itself.
+            // morphing container, never fade the container itself. The
+            // start/end colors follow the topic tint, matching the exact
+            // shade the feed card was washed with.
             fadeMode = MaterialContainerTransform.FADE_MODE_CROSS
             scrimColor = Color.TRANSPARENT
-            startContainerColor = ContextCompat.getColor(this@PostDetailActivity, R.color.card_color)
-            endContainerColor = ContextCompat.getColor(this@PostDetailActivity, R.color.md_background)
+            startContainerColor = TopicTints.cardTint(this@PostDetailActivity, currentTopicId())
+            endContainerColor = TopicTints.detailSurface(this@PostDetailActivity, currentTopicId())
         }
+
+    private fun currentTopicId(): String? =
+        post?.let { TopicStore.tags(this, it.id)?.firstOrNull() }
 
     private fun bind(post: Post) {
         val root = findViewById<View>(R.id.root)
@@ -125,10 +139,50 @@ class PostDetailActivity : AppCompatActivity() {
         likedByYou = findViewById(R.id.likedByYou)
         tagChips = findViewById(R.id.tagChips)
 
+        // Adaptive surface tinting: the reading surface carries the post's
+        // topic wash (7% over the background) and the container-transform
+        // morph colors follow it.
+        topicTint = TopicTints.tintOf(currentTopicId())
+        findViewById<View>(R.id.root).also { rootCard ->
+            (rootCard as? com.google.android.material.card.MaterialCardView)
+                ?.setCardBackgroundColor(
+                    TopicTints.detailSurface(this, currentTopicId())
+                )
+        }
+        // Re-install the morph with tint-aware start/end container colors
+        // (installed before the post was known at first).
+        window.sharedElementEnterTransition = containerTransform()
+        window.sharedElementReturnTransition = containerTransform()
+
         // --- pinned translucent toolbar ---------------------------------------
         // Back reverses the container transform toward the feed card.
         findViewById<ImageButton>(R.id.backButton).also { Springy.on(it, pressScale = 0.85f) }
             .setOnClickListener { finish() }
+
+        // Aa: reading comfort (text size, line spacing, theme) without
+        // leaving the article — applied live and persisted.
+        findViewById<ImageButton>(R.id.toolbarReading).also { Springy.on(it, pressScale = 0.85f) }
+            .setOnClickListener { showReadingComfort() }
+
+        // Listen: read the article aloud with the floating mini-player.
+        audioPlayerView = findViewById(R.id.audioPlayer)
+        audioPlayerView.attach(object : AudioMiniPlayerView.Listener {
+            override fun onToggle() { ttsController?.toggle() }
+            override fun onPrevious() { ttsController?.previous() }
+            override fun onNext() { ttsController?.next() }
+            override fun onSpeed(speed: Float) { ttsController?.setSpeed(speed) }
+            override fun onDismiss() { ttsController?.dismiss() }
+        })
+        findViewById<ImageButton>(R.id.toolbarListen).also { Springy.on(it, pressScale = 0.85f) }
+            .setOnClickListener {
+                AppHaptics.confirmSoft(it)
+                ensureController().start()
+            }
+        // Restored after rotation: the player reappears paused where it was.
+        if (pendingAudioIndex >= 0) {
+            ensureController().showPaused(pendingAudioIndex)
+            pendingAudioIndex = -1
+        }
         findViewById<ImageButton>(R.id.toolbarShare).also { Springy.on(it, pressScale = 0.85f) }
             .setOnClickListener { shareAsCard(post) }
         findViewById<ImageButton>(R.id.toolbarBookmark).also { Springy.on(it, pressScale = 0.85f) }
@@ -188,6 +242,7 @@ class PostDetailActivity : AppCompatActivity() {
             body.text = Html.fromHtml(post.textHtml, Html.FROM_HTML_MODE_LEGACY)
             body.movementMethod = LinkMovementMethod.getInstance()
         }
+        applyReadingPrefs()
 
         // --- tags -----------------------------------------------------------
         tagChips.removeAllViews()
@@ -256,6 +311,7 @@ class PostDetailActivity : AppCompatActivity() {
                     this@PostDetailActivity, R.color.md_on_surface_variant
                 )
                 setOnClickListener {
+                    AppHaptics.selectionTick(this)
                     glossarySheet.show(SheetContent.GlossaryTerm(term.id), this)
                 }
             }
@@ -275,6 +331,7 @@ class PostDetailActivity : AppCompatActivity() {
                     this@PostDetailActivity, R.color.md_on_surface_variant
                 )
                 setOnClickListener {
+                    AppHaptics.selectionTick(this)
                     glossarySheet.show(
                         SheetContent.MythFact(Glossary.myths[mythIndex].id), this
                     )
@@ -295,6 +352,7 @@ class PostDetailActivity : AppCompatActivity() {
             if (LikeStore.isLiked(this, post.id)) View.VISIBLE else View.GONE
         Springy.on(likeButton, pressScale = 0.85f)
         likeButton.setOnClickListener {
+            AppHaptics.confirmSoft(likeButton)
             LikeStore.toggle(this, post.id)
             val liked = LikeStore.isLiked(this, post.id)
             likedByYou.visibility = if (liked) View.VISIBLE else View.GONE
@@ -323,7 +381,7 @@ class PostDetailActivity : AppCompatActivity() {
             if (toLiked) 0f else 1f,
             if (toLiked) 1f else 0f
         )
-        anim.duration = if (toLiked) 520L else 240L
+        anim.duration = if (toLiked) MotionTokens.HEART_FILL_MS else MotionTokens.HEART_DRAIN_MS
         anim.interpolator = android.view.animation.DecelerateInterpolator(1.4f)
         anim.addUpdateListener { a ->
             val level = a.animatedValue as Float
@@ -356,7 +414,10 @@ class PostDetailActivity : AppCompatActivity() {
         paintBookmarks(post)
         val bottom = findViewById<ImageButton>(R.id.bookmarkButton)
         Springy.on(bottom, pressScale = 0.85f)
-        bottom.setOnClickListener { toggleBookmark(post) }
+        bottom.setOnClickListener {
+            AppHaptics.confirmSoft(bottom)
+            toggleBookmark(post)
+        }
     }
 
     private fun toggleBookmark(post: Post) {
@@ -440,6 +501,92 @@ class PostDetailActivity : AppCompatActivity() {
         }
     }
 
+    /** Creates (once) the read-aloud controller for this article. */
+    private fun ensureController(): LessonTtsController {
+        val current = post
+        if (current == null) {
+            return LessonTtsController(this, "", emptyList()) { state ->
+                audioPlayerView.render(state)
+            }.also { ttsController = it }
+        }
+        return ttsController ?: LessonTtsController(
+            this,
+            compactTitle(current),
+            LessonTtsController.paragraphsOf(plainBody())
+        ) { state ->
+            audioPlayerView.render(state)
+            audioPlayerView.paintSpeed(state.playbackSpeed)
+        }.also { ttsController = it }
+    }
+
+    /** The post's text as clean, readable plain paragraphs source. */
+    private fun plainBody(): String {
+        val p = post ?: return ""
+        return if (p.textHtml == null) "" else try {
+            @Suppress("DEPRECATION")
+            Html.fromHtml(p.textHtml, Html.FROM_HTML_MODE_LEGACY).toString()
+        } catch (e: Exception) {
+            p.textHtml ?: ""
+        }
+    }
+
+    /** Opens the Aa sheet; every change applies live via [applyReadingPrefs]. */
+    private fun showReadingComfort() {
+        ReadingComfortSheet(this, ReadingPreferences.get(this), topicTint) {
+            applyReadingPrefs()
+        }.show()
+    }
+
+    /**
+     * Applies the saved reading comfort to the article pane only — the top
+     * bar, hero header and navigation chrome stay untouched. Live-safe:
+     * called on bind and on every sheet change.
+     */
+    private fun applyReadingPrefs() {
+        val prefs = ReadingPreferences.get(this)
+        val body = findViewById<TextView>(R.id.detailText)
+        val pane = findViewById<View>(R.id.readingPane)
+
+        // Text size: 16sp base (PostBody) scaled; line spacing multiplier.
+        body.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16f * prefs.fontScale)
+        body.setLineSpacing(0f, prefs.lineSpacing.multiplier)
+
+        val (base, text) = when (prefs.theme) {
+            ReadingPreferences.ReadingTheme.AUTO ->
+                ContextCompat.getColor(this, R.color.md_surface) to
+                    ContextCompat.getColor(this, R.color.md_on_surface)
+            ReadingPreferences.ReadingTheme.PAPER_SEPIA -> READING_SEPIA_BG to READING_SEPIA_TEXT
+            ReadingPreferences.ReadingTheme.CALM_DARK -> READING_DARK_BG to READING_DARK_TEXT
+        }
+        body.setTextColor(text)
+        val bg = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = 16 * resources.displayMetrics.density
+            setColor(TopicTints.blend(base, topicTint, 0.05f))
+        }
+        pane.background = bg
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onPause() {
+        super.onPause()
+        // Covered by Quick Exit / the lock / anything else: stop speaking
+        // immediately. The player stays and can be resumed deliberately.
+        ttsController?.pause()
+    }
+
+    override fun onDestroy() {
+        ttsController?.shutdown()
+        ttsController = null
+        super.onDestroy()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        ttsController?.let {
+            if (it.isShowing()) outState.putInt("audio_index", it.currentIndex())
+        }
+    }
+
     // --- insets ---------------------------------------------------------------
 
     private fun applyWindowInsets() {
@@ -453,6 +600,13 @@ class PostDetailActivity : AppCompatActivity() {
             statusBarHeight = top
             toolbar.setPadding(toolbar.paddingLeft, top, toolbar.paddingRight, toolbar.paddingBottom)
             if (contentTopInsetNeeded) applyContentTopInset()
+            // The floating player stays clear of the gesture bar.
+            val player = findViewById<View?>(R.id.audioPlayer)
+            if (player != null) {
+                val lp = player.layoutParams as android.widget.FrameLayout.LayoutParams
+                lp.bottomMargin = (16 * resources.displayMetrics.density).toInt() + bottom
+                player.layoutParams = lp
+            }
             content.setPadding(
                 content.paddingLeft,
                 content.paddingTop,
@@ -477,5 +631,10 @@ class PostDetailActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_POST_ID = "extra_post_id"
+
+        private val READING_SEPIA_BG = Color.rgb(0xF7, 0xEB, 0xDB)
+        private val READING_SEPIA_TEXT = Color.rgb(0x4A, 0x3F, 0x32)
+        private val READING_DARK_BG = Color.rgb(0x16, 0x1B, 0x19)
+        private val READING_DARK_TEXT = Color.rgb(0xE3, 0xE8, 0xE5)
     }
 }

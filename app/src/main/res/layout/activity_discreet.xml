@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Discreet neutral screen: looks like a plain notes app — no sensitive
+     imagery, titles or copy. Long-press anywhere or tap the lock to
+     return to the app (state below is untouched). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/discreetRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingTop="24dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="10dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/discreet_title"
+            android:textAppearance="@style/TextAppearance.App.Header.Collapsed"
+            android:textColor="?attr/colorOnSurface" />
+
+        <ImageButton
+            android:id="@+id/discreetBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/discreet_back_desc"
+            android:src="@drawable/ic_quick_exit"
+            app:tint="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/colorOutlineVariant"
+        android:importantForAccessibility="no" />
+
+    <!-- A calm, generic study timer. -->
+    <TextView
+        android:id="@+id/discreetClock"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="48dp"
+        android:textAppearance="@style/TextAppearance.App.Header"
+        android:textColor="?attr/colorOnSurface" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="6dp"
+        android:text="@string/discreet_session"
+        android:textAppearance="@style/TextAppearance.App.Meta"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <!-- Placeholder note lines (pure decoration). -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="18dp"
+        android:layout_marginTop="32dp"
+        android:layout_marginEnd="18dp"
+        android:orientation="vertical">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="10dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_skeleton_line"
+            android:importantForAccessibility="no" />
+
+        <View
+            android:layout_width="220dp"
+            android:layout_height="10dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_skeleton_line"
+            android:importantForAccessibility="no" />
+
+        <View
+            android:layout_width="150dp"
+            android:layout_height="10dp"
+            android:background="@drawable/bg_skeleton_line"
+            android:importantForAccessibility="no" />
+    </LinearLayout>
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:padding="16dp"
+        android:text="@string/discreet_return_hint"
+        android:textAppearance="@style/TextAppearance.App.Meta"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+</LinearLayout>

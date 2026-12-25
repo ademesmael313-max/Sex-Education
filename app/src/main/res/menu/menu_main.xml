@@ -16,6 +16,22 @@
         app:iconTint="?attr/colorOnPrimary"
         app:showAsAction="always" />
 
+    <!-- Ask yourself: private reflection deck (scenario -> phrasing). -->
+    <item
+        android:id="@+id/action_reflect"
+        android:icon="@drawable/ic_reflect"
+        android:title="@string/menu_ask_yourself"
+        app:iconTint="?attr/colorOnPrimary"
+        app:showAsAction="ifRoom" />
+
+    <!-- Quick exit: instantly covers the app with a neutral notes screen. -->
+    <item
+        android:id="@+id/action_quick_exit"
+        android:icon="@drawable/ic_quick_exit"
+        android:title="@string/menu_quick_exit"
+        app:iconTint="?attr/colorOnPrimary"
+        app:showAsAction="always" />
+
     <item
         android:id="@+id/action_bookmarks"
         android:title="@string/menu_bookmarks"

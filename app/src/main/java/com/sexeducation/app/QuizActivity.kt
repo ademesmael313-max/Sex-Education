@@ -90,8 +90,14 @@ class QuizActivity : AppCompatActivity() {
 
         nextButton.setOnClickListener { advance() }
         undoButton.setOnClickListener { deckView?.undo() }
-        mythButton.setOnClickListener { deckView?.commitTop(toRight = false) }
-        factButton.setOnClickListener { deckView?.commitTop(toRight = true) }
+        mythButton.setOnClickListener {
+            AppHaptics.selectionTick(mythButton)
+            deckView?.commitTop(toRight = false)
+        }
+        factButton.setOnClickListener {
+            AppHaptics.selectionTick(factButton)
+            deckView?.commitTop(toRight = true)
+        }
         for (b in listOf(nextButton, undoButton, mythButton, factButton)) Springy.on(b)
 
         renderQuestion(animate = false)
@@ -148,7 +154,7 @@ class QuizActivity : AppCompatActivity() {
             android.transition.TransitionManager.beginDelayedTransition(
                 questionContainer,
                 android.transition.AutoTransition().apply {
-                    duration = 240
+                    duration = MotionTokens.DURATION_MEDIUM
                     interpolator = DecelerateInterpolator(1.2f)
                 }
             )
@@ -197,6 +203,9 @@ class QuizActivity : AppCompatActivity() {
         val correct = chosen == question.correctIndex
         answeredThisQuestion = true
         answers[index] = correct
+        // Crisp when locking in a good answer; a gentle detent (never a
+        // harsh buzz) when gently corrected.
+        if (correct) AppHaptics.confirmSoft(row) else AppHaptics.rejectSoft(row)
 
         val fillRes = if (correct) R.color.glossary_fact_container else R.color.glossary_myth_container
         val onRes = if (correct) R.color.glossary_fact_on else R.color.glossary_myth_on
@@ -241,7 +250,7 @@ class QuizActivity : AppCompatActivity() {
         }
         val argb = ArgbEvaluator()
         colorAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = ROW_MORPH_MS
+            duration = MotionTokens.DURATION_MEDIUM
             interpolator = DecelerateInterpolator(1f)
             addUpdateListener { a ->
                 val f = a.animatedValue as Float
@@ -268,7 +277,7 @@ class QuizActivity : AppCompatActivity() {
         icon.scaleY = 0.6f
         icon.animate()
             .alpha(1f).scaleX(1f).scaleY(1f)
-            .setDuration(240)
+            .setDuration(MotionTokens.DURATION_MEDIUM)
             .setInterpolator(android.view.animation.OvershootInterpolator(1.2f))
             .start()
     }
@@ -288,6 +297,8 @@ class QuizActivity : AppCompatActivity() {
         val deck = SwipeDeckView(this)
         deckView = deck
         deck.onCommitted = { _, answeredMyth ->
+            // Commit settle: soft confirmation for the judgement.
+            AppHaptics.confirmSoft(deck)
             val item = QuizBank.questions[index] as Question.Swipe
             val correct = answeredMyth == item.isMyth
             answeredThisQuestion = true
@@ -319,7 +330,7 @@ class QuizActivity : AppCompatActivity() {
             android.transition.TransitionManager.beginDelayedTransition(
                 feedbackContainer.parent as ViewGroup,
                 android.transition.AutoTransition().apply {
-                    duration = 260
+                    duration = MotionTokens.DURATION_MEDIUM
                     interpolator = DecelerateInterpolator(1.2f)
                 }
             )
@@ -352,7 +363,7 @@ class QuizActivity : AppCompatActivity() {
         val target = ((index + 1) * 100 / total)
         if (animate && !Motion.isReduced(this)) {
             val anim = ValueAnimator.ofInt(quizProgress.progress, target)
-            anim.duration = 320
+            anim.duration = 320  // progress continuity: gentle glide
             anim.interpolator = DecelerateInterpolator(1.1f)
             anim.addUpdateListener { a -> quizProgress.progress = a.animatedValue as Int }
             anim.start()
@@ -381,6 +392,8 @@ class QuizActivity : AppCompatActivity() {
         view.findViewById<TextView>(R.id.summaryMessage).text = encouragement(correctCount, total)
         questionContainer.addView(view)
 
+        // Calm completion pulse.
+        AppHaptics.milestone(nextButton)
         nextButton.setText(R.string.quiz_restart)
         nextButton.isEnabled = true
         nextButton.setOnClickListener { restart() }
@@ -412,7 +425,4 @@ class QuizActivity : AppCompatActivity() {
             android.content.res.ColorStateList.valueOf(color)
     }
 
-    companion object {
-        private const val ROW_MORPH_MS = 240L
-    }
 }

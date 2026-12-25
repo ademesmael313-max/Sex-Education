@@ -91,6 +91,16 @@
             android:name=".QuizActivity"
             android:exported="false" />
 
+        <!-- Ask yourself: reflection card deck (3D flip, non-graded). -->
+        <activity
+            android:name=".ReflectionActivity"
+            android:exported="false" />
+
+        <!-- Quick exit: neutral notes screen shown above the app. -->
+        <activity
+            android:name=".DiscreetActivity"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

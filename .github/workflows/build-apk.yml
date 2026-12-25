@@ -91,11 +91,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.23 > /dev/null 2>&1; then
-            gh release upload v1.23 Sex-Education.apk --clobber
+          if gh release view v1.30 > /dev/null 2>&1; then
+            gh release upload v1.30 Sex-Education.apk --clobber
           else
-            gh release create v1.23 Sex-Education.apk \
+            gh release create v1.30 Sex-Education.apk \
               --target "$GITHUB_SHA" \
-              --title "Sex Education v1.23" \
-              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.23: self-check quiz - tap the sparkles icon in the toolbar for a calm quick quiz: multiple-choice checks with gentle color feedback and explanations that expand in place, plus a swipeable Myth-vs-Fact card deck that tilts with your finger, springs back if you change your mind, and always offers Myth/Fact/Undo buttons for accessibility. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
+              --title "Sex Education v1.30" \
+              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.30: private read-aloud mini-player - a headphones button on the article screen reads the post aloud with the offline system voice: a floating pill with a razor-thin progress edge morphs into a control card with paragraph skip, play/pause and speed presets; it pauses itself when headphones unplug, a call comes in, or the app is covered (Quick Exit/lock), and resumes where you left it. v1.29: Ask Yourself reflection cards - a speech-bubble toolbar action opens a private deck of flippable index cards: each front is a real-life scenario (pausing a fast moment, restating a boundary, negotiating protection...) and flipping the card shows supportive sample phrasing, why it works, an optional journal cue, copy-to-clipboard and a mark-as-practiced toggle. Calm 3D flip, swipeable deck with dots, works with TalkBack. v1.28: instant discovery - a search pill now sits above the filter chips and expands in place into a calm search surface with recent and suggested safe queries; typing filters the feed live (combined with the active topic chip) so matching cards glide into place, with a supportive empty state offering Clear search & filters and suggested topics. v1.27: reading atmosphere - cards and the reading screen now carry a subtle color wash matched to each topic, and a new Aa button in the top bar opens reading comfort: text size slider, line spacing and Auto/Sepia/Calm-dark reading themes with a live preview, applied instantly and remembered. v1.26: privacy-first safety - the app preview in the Recent apps switcher is now blank by default (screenshots of app content are also blocked; toggle it in Settings), and a new eye-off quick exit button instantly covers the app with a neutral notes screen that you return from with a long-press - your exact place, scroll and quiz state are preserved. The PIN/fingerprint app lock keeps guarding after backgrounding. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
           fi

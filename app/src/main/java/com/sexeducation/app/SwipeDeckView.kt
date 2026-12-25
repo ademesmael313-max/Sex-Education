@@ -59,7 +59,6 @@ class SwipeDeckView(
     private var downY = 0f
     private var dragging = false
     private var velocity: VelocityTracker? = null
-    private var reduced = Motion.isReduced(context)
 
     /** Called when the learner commits a judgement ([isMythAnswer]). */
     var onCommitted: ((item: QuizSwipeItem, isMythAnswer: Boolean) -> Unit)? = null
@@ -150,7 +149,7 @@ class SwipeDeckView(
     /** Tracks the finger 1:1 with tilt; grows the card underneath. */
     private fun applyDrag(card: View, dx: Float) {
         card.translationX = dx
-        if (!reduced) {
+        if (!Motion.isReduced(context)) {
             card.rotation = (dx / width.coerceAtLeast(1)) * TILT_DEGREES
         }
         val fraction = (dx / commitDistance()).coerceIn(-1f, 1f)
@@ -183,7 +182,7 @@ class SwipeDeckView(
     /** Low-bounce spring return to origin. */
     private fun springBack(card: View) {
         busy = true
-        val interp = if (reduced) DecelerateInterpolator(1f)
+        val interp = if (Motion.isReduced(context)) DecelerateInterpolator(1f)
         else OvershootInterpolator(LOW_BOUNCE)
         card.animate()
             .translationX(0f)
@@ -235,7 +234,7 @@ class SwipeDeckView(
             busy = false
             onCommitted?.invoke(item, answeredMyth)
         }
-        if (reduced) {
+        if (Motion.isReduced(context)) {
             // Calm fallback: short alpha exit, no travel.
             card.animate().alpha(0f).setDuration(180)
                 .withEndAction(endAction).start()
@@ -276,7 +275,7 @@ class SwipeDeckView(
         val card = topCard ?: return
         busy = true
         val fromX = (if (answeredMyth) -1f else 1f) * width * 1.3f
-        if (reduced) {
+        if (Motion.isReduced(context)) {
             card.alpha = 0f
             card.animate().alpha(1f).setDuration(180)
                 .withEndAction { busy = false }.start()

@@ -44,6 +44,7 @@ class BookmarksActivity : AppCompatActivity() {
                 }
             },
             onDelete = { post ->
+                AppHaptics.confirmSoft(findViewById(android.R.id.content))
                 BookmarkStore.toggle(this, post)
                 adapter.remove(post)
                 if (adapter.itemCount == 0) emptyView.visibility = View.VISIBLE

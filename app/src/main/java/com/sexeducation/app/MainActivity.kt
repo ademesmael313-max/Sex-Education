@@ -13,7 +13,6 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.WindowManager
-import android.view.animation.AnimationUtils
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.SystemBarStyle
@@ -62,6 +61,23 @@ class MainActivity : AppCompatActivity() {
     private lateinit var scrollToTopFab: FloatingActionButton
     private lateinit var offlineBanner: TextView
     private lateinit var filterChips: ChipGroup
+    private lateinit var searchInput: android.widget.EditText
+    private lateinit var searchClear: android.widget.ImageButton
+    private lateinit var suggestionsBox: android.view.View
+    private lateinit var recentChips: ChipGroup
+    private lateinit var suggestedChips: ChipGroup
+    private lateinit var searchResultsCount: TextView
+    private lateinit var clearFiltersButton: com.google.android.material.button.MaterialButton
+
+    /** Collapses the expanded search bar before back pops anything. */
+    private val collapseSearchOnBack =
+        object : androidx.activity.OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() { collapseSearch() }
+        }
+
+    /** Debounce for search typing (responsive without thrashing state). */
+    private val searchDebounce =
+        android.os.Handler(android.os.Looper.getMainLooper())
     private lateinit var bottomNav: com.google.android.material.bottomnavigation.BottomNavigationView
     private lateinit var adapter: PostsAdapter
 
@@ -89,25 +105,86 @@ class MainActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* granted or not, the app still works */ }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        try {
+            installSplashScreen()
+        } catch (t: Throwable) {
+            // A splash/theme problem must never hide the report dialog.
+            CrashReporter.log(this, "splash", t)
+        }
         // Draw the teal header under the status bar; white status icons suit it
         // in both light and dark mode.
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
-        )
+        try {
+            enableEdgeToEdge(
+                statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+            )
+        } catch (t: Throwable) {
+            CrashReporter.log(this, "edge-to-edge", t)
+        }
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+
+        // Guarded inflation: a layout/theme problem on a specific device
+        // used to close the app silently BEFORE the report offer could run.
+        // Now it is recorded and the report dialog is still shown.
+        var contentReady = false
+        try {
+            setContentView(R.layout.activity_main)
+            contentReady = true
+        } catch (t: Throwable) {
+            CrashReporter.log(this, "inflation", t)
+            showFallbackProblemScreen()
+        }
 
         // Offer any previous crash report FIRST - before anything else can
         // fail - so a startup crash can never hide the report dialog.
-        maybeOfferCrashReport()
+        if (contentReady) {
+            maybeOfferCrashReport()
+        }
 
         try {
-            bootstrap()
+            if (contentReady) bootstrap()
         } catch (t: Throwable) {
             // Never crash-loop at startup: record it and let the user send it.
             CrashReporter.log(this, "startup", t)
             showStartupProblemDialog()
+        }
+    }
+
+    /**
+     * Last-resort screen when the main layout itself could not inflate on
+     * this device: built from plain framework widgets (no app resources,
+     * so it cannot fail the same way) with a one-tap report sender.
+     */
+    private fun showFallbackProblemScreen() {
+        try {
+            val pad = (20 * resources.displayMetrics.density).toInt()
+            val root = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                setGravity(android.view.Gravity.CENTER)
+                setPadding(pad, pad, pad, pad)
+            }
+            root.addView(
+                android.widget.TextView(this).apply {
+                    text = "The app hit a startup problem on this phone.\nTap Send report once - it reaches the developer directly."
+                    setPadding(0, 0, 0, pad)
+                }
+            )
+            root.addView(
+                android.widget.Button(this).apply {
+                    text = "Send report"
+                    setOnClickListener {
+                        try {
+                            sendReportToGitHub(CrashReporter.readReport(this@MainActivity))
+                        } catch (e: Exception) {
+                            // Already the last resort.
+                        }
+                    }
+                }
+            )
+            setContentView(root)
+            maybeOfferCrashReport()
+        } catch (e: Exception) {
+            // Nothing further can be done; the report is on disk for the
+            // next launch or a manual export.
         }
     }
 
@@ -130,6 +207,20 @@ class MainActivity : AppCompatActivity() {
         offlineBanner = findViewById(R.id.offlineBanner)
         filterChips = findViewById(R.id.filterChips)
 
+        // --- morphing search bar ---------------------------------------------
+        searchInput = findViewById(R.id.searchInput)
+        searchClear = findViewById(R.id.searchClear)
+        suggestionsBox = findViewById(R.id.suggestionsBox)
+        recentChips = findViewById(R.id.recentChips)
+        suggestedChips = findViewById(R.id.suggestedChips)
+        searchResultsCount = findViewById(R.id.searchResultsCount)
+        clearFiltersButton = findViewById(R.id.clearFiltersButton)
+        wireSearchBar()
+        wireEmptyStateSuggestions()
+
+        // Expanded search collapses on back BEFORE the destination pops.
+        onBackPressedDispatcher.addCallback(this, collapseSearchOnBack)
+
         findViewById<android.widget.ImageButton>(R.id.markAllReadButton).also { Springy.on(it) }
             .setOnClickListener { markAllRead() }
 
@@ -137,6 +228,7 @@ class MainActivity : AppCompatActivity() {
         bottomNav = findViewById(R.id.bottomNav)
         bottomNav.selectedItemId = R.id.tab_home
         bottomNav.setOnItemSelectedListener { item ->
+            AppHaptics.selectionTick(bottomNav)
             when (item.itemId) {
                 R.id.tab_home -> {
                     if (bottomNav.selectedItemId == R.id.tab_home) {
@@ -186,12 +278,8 @@ class MainActivity : AppCompatActivity() {
         // (rubber-band overscroll) instead of moving the list as a block.
         RubberBandEffect(recycler).attach()
 
-        // Posts cascade in with a staggered fall-in animation on the first load
-        // (skipped entirely when the user has animations disabled).
-        if (!Motion.isReduced(this)) {
-            recycler.layoutAnimation =
-                AnimationUtils.loadLayoutAnimation(this, R.anim.list_layout_controller)
-        }
+        // First load: posts settle in as a capped staggered wave
+        // (StaggeredEntrance handles reduced motion itself).
 
         // Source side of the container transform: captures the tapped card's
         // bounds so the detail screen can morph out of exactly that card.
@@ -341,7 +429,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 if (firstSuccessfulLoad) {
                     firstSuccessfulLoad = false
-                    recycler.scheduleLayoutAnimation()
+                    StaggeredEntrance.apply(recycler, System.identityHashCode(feed.posts))
                 }
                 adapter.submit(feed.posts)
                 crossfadeIn()
@@ -369,7 +457,7 @@ class MainActivity : AppCompatActivity() {
                     if (cached.isNotEmpty()) {
                         if (firstSuccessfulLoad) {
                             firstSuccessfulLoad = false
-                            recycler.scheduleLayoutAnimation()
+                            StaggeredEntrance.apply(recycler, System.identityHashCode(cached))
                         }
                         adapter.submit(cached)
                         crossfadeIn()
@@ -476,7 +564,7 @@ class MainActivity : AppCompatActivity() {
         recycler.alpha = 0f
         recycler.animate()
             .alpha(1f)
-            .setDuration(300)
+            .setDuration(MotionTokens.DURATION_MEDIUM)
             .setInterpolator(android.view.animation.DecelerateInterpolator(1.2f))
             .start()
     }
@@ -577,6 +665,171 @@ class MainActivity : AppCompatActivity() {
         updateFilterEmptyState()
     }
 
+    // --- morphing search bar --------------------------------------------------
+
+    /** Safe, evergreen queries shown as suggestion chips. */
+    private val safeSuggestions = listOf("Consent", "Contraception", "STIs", "PrEP", "Puberty")
+
+    private fun wireSearchBar() {
+        // The whole row opens the surface; focusing the field does the same
+        // (the pill is the field in its collapsed state).
+        findViewById<android.view.View>(R.id.searchRow).setOnClickListener { expandSearch() }
+        searchInput.setOnFocusChangeListener { _, hasFocus -> if (hasFocus) expandSearch() }
+
+        searchInput.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
+            override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
+
+            override fun afterTextChanged(text: android.text.Editable?) {
+                val q = text?.toString().orEmpty()
+                searchClear.visibility = if (q.isBlank()) View.GONE else View.VISIBLE
+                // Debounced live filtering: the feed reflows in place.
+                searchDebounce.removeCallbacksAndMessages(null)
+                searchDebounce.postDelayed({ applyQuery(q) }, 200)
+            }
+        })
+
+        searchInput.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
+                val q = searchInput.text?.toString()?.trim().orEmpty()
+                if (q.isNotBlank()) RecentQueries.add(this, q)
+                AppHaptics.confirmSoft(searchInput)
+                searchInput.clearFocus()
+                hideKeyboard()
+                rebuildSuggestionChips()
+                true
+            } else {
+                false
+            }
+        }
+
+        searchClear.setOnClickListener {
+            AppHaptics.selectionTick(it)
+            searchInput.setText("")
+            applyQuery("")
+        }
+
+        rebuildSuggestionChips()
+    }
+
+    /** Expands the pill into the search surface with a calm bounds morph. */
+    private fun expandSearch() {
+        if (suggestionsBox.visibility == View.VISIBLE) return
+        beginSearchMorph(MotionTokens.DURATION_MEDIUM)
+        suggestionsBox.visibility = View.VISIBLE
+        rebuildSuggestionChips()
+        searchInput.requestFocus()
+        collapseSearchOnBack.isEnabled = true
+    }
+
+    /** Collapses back to the pill; focus and IME leave calmly. */
+    private fun collapseSearch() {
+        if (suggestionsBox.visibility != View.VISIBLE) {
+            collapseSearchOnBack.isEnabled = false
+            return
+        }
+        beginSearchMorph(MotionTokens.DURATION_SHORT)
+        suggestionsBox.visibility = View.GONE
+        searchInput.clearFocus()
+        hideKeyboard()
+        collapseSearchOnBack.isEnabled = false
+    }
+
+    /** Bounds + fade morph of the search card (the calm surface change). */
+    private fun beginSearchMorph(duration: Long) {
+        if (Motion.isReduced(this)) return
+        // suggestionsBox -> its ChipGroup parents -> card content -> card.
+        var parent: android.view.ViewGroup? = suggestionsBox.parent as? android.view.ViewGroup
+        repeat(3) { parent = parent?.parent as? android.view.ViewGroup }
+        parent?.let {
+            android.transition.TransitionManager.beginDelayedTransition(
+                it,
+                android.transition.AutoTransition().apply {
+                    this.duration = duration
+                    interpolator = android.view.animation.DecelerateInterpolator(1.2f)
+                }
+            )
+        }
+    }
+
+    private fun hideKeyboard() {
+        try {
+            val imm = getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+            imm?.hideSoftInputFromWindow(searchInput.windowToken, 0)
+        } catch (e: Exception) {
+            // Best-effort.
+        }
+    }
+
+    private fun rebuildSuggestionChips() {
+        recentChips.removeAllViews()
+        val recents = RecentQueries.all(this)
+        findViewById<TextView>(R.id.recentLabel)?.visibility =
+            if (recents.isEmpty()) View.GONE else View.VISIBLE
+        for (q in recents) {
+            recentChips.addView(queryChip(q) {
+                searchInput.setText(q)
+                searchInput.setSelection(q.length)
+                applyQuery(q)
+            })
+        }
+        suggestedChips.removeAllViews()
+        for (q in safeSuggestions) {
+            suggestedChips.addView(queryChip(q) {
+                searchInput.setText(q)
+                searchInput.setSelection(q.length)
+                applyQuery(q)
+                RecentQueries.add(this, q)
+            })
+        }
+    }
+
+    private fun queryChip(label: String, onClick: () -> Unit): Chip = Chip(this).apply {
+        text = label
+        isCheckable = false
+        chipStrokeWidth = 0f
+        textSize = 12f
+        Springy.on(this, pressScale = 0.93f)
+        setOnClickListener {
+            AppHaptics.selectionTick(this)
+            onClick()
+        }
+    }
+
+    /** Applies the query instantly and reports the count politely. */
+    private fun applyQuery(q: String) {
+        adapter.setQuery(q)
+        searchResultsCount.text =
+            getString(R.string.search_results_count, adapter.itemCount)
+        updateFilterEmptyState()
+    }
+
+    /** Suggested topic chips + clear action on the "no results" state. */
+    private fun wireEmptyStateSuggestions() {
+        clearFiltersButton.setOnClickListener {
+            AppHaptics.confirmSoft(it)
+            searchInput.setText("")
+            applyQuery("")
+            collapseSearch()
+            applyFilter(PostsAdapter.Filter.All)
+        }
+        val group = findViewById<ChipGroup>(R.id.emptySuggestions)
+        for (topic in listOf("consent", "contraception", "sti")) {
+            val chip = Chip(this).apply {
+                text = TopicStore.displayName(this@MainActivity, topic)
+                isCheckable = false
+                chipStrokeWidth = 0f
+                textSize = 12f
+                Springy.on(this, pressScale = 0.93f)
+                setOnClickListener {
+                    AppHaptics.selectionTick(this)
+                    applyFilter(PostsAdapter.Filter.Topic(topic))
+                }
+            }
+            group.addView(chip)
+        }
+    }
+
     /** Rebuilds the chip bar (All / Unread·N / topics) from adapter data. */
     private fun rebuildFilterChips() {
         filterChips.removeAllViews()
@@ -615,20 +868,28 @@ class MainActivity : AppCompatActivity() {
             isCheckable = true
             isChecked = checked
             Springy.on(this, pressScale = 0.93f)
-            setOnClickListener { onClick() }
+            setOnClickListener {
+                AppHaptics.selectionTick(this)
+                onClick()
+            }
         }
     }
 
     /** Friendly empty state when a filter shows nothing. */
     private fun updateFilterEmptyState() {
         val filter = adapter.currentFilter()
-        if (postsLoaded && adapter.itemCount == 0 && filter !is PostsAdapter.Filter.All) {
-            emptyText.text = when (filter) {
-                is PostsAdapter.Filter.Unread -> getString(R.string.caught_up)
-                is PostsAdapter.Filter.Topic -> getString(R.string.filter_no_topic)
+        val queryActive = adapter.hasActiveQuery()
+        val noMatches = postsLoaded && adapter.itemCount == 0 && adapter.allPosts().isNotEmpty()
+        if (noMatches && (queryActive || filter !is PostsAdapter.Filter.All)) {
+            emptyText.text = when {
+                queryActive -> getString(R.string.search_no_results)
+                filter is PostsAdapter.Filter.Unread -> getString(R.string.caught_up)
+                filter is PostsAdapter.Filter.Topic -> getString(R.string.filter_no_topic)
                 else -> return
             }
             emptyView.visibility = View.VISIBLE
+            clearFiltersButton.visibility = View.VISIBLE
+            findViewById<ChipGroup>(R.id.emptySuggestions).visibility = View.VISIBLE
         } else if (postsLoaded && adapter.allPosts().isNotEmpty()) {
             emptyView.visibility = View.GONE
         }
@@ -648,6 +909,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun markAllRead() {
+        AppHaptics.milestone(bottomNav)
         ReadStore.markAllRead(this, adapter.allPosts())
         if (adapter.currentFilter() is PostsAdapter.Filter.Unread) {
             adapter.refresh()
@@ -713,6 +975,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_main, menu)
+        // Quick exit stays hidden if the user turned it off in Settings.
+        menu.findItem(R.id.action_quick_exit)?.isVisible =
+            PrivacyPreferences.isQuickExitEnabled(this)
         return true
     }
 
@@ -723,6 +988,21 @@ class MainActivity : AppCompatActivity() {
         }
         R.id.action_open -> {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ChannelConfig.CHANNEL_URL)))
+            true
+        }
+        R.id.action_quick_exit -> {
+            // Calm 140ms fade to the neutral notes screen; everything
+            // below keeps its state and restores exactly.
+            AppHaptics.confirmSoft(findViewById(R.id.toolbar))
+            val intent = Intent(this, DiscreetActivity::class.java)
+            startActivity(intent)
+            @Suppress("DEPRECATION")
+            overridePendingTransition(R.anim.quick_exit_in, R.anim.quick_exit_out)
+            true
+        }
+        R.id.action_reflect -> {
+            // "Ask yourself": private reflection deck with flippable cards.
+            ZDepthTransitions.launch(this, Intent(this, ReflectionActivity::class.java))
             true
         }
         R.id.action_quiz -> {

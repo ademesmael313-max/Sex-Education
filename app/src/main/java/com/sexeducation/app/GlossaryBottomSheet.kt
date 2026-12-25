@@ -242,7 +242,7 @@ class GlossaryBottomSheet(context: Context) {
         if (Motion.isReduced(appContext)) return
         val root = sheet.findViewById<LinearLayout>(R.id.sheetContent) ?: return
         val transition = android.transition.AutoTransition().apply {
-            duration = MORPH_MS
+            duration = MotionTokens.durationOr(appContext, MotionTokens.DURATION_MEDIUM)
             interpolator = DecelerateInterpolator(1.2f)
         }
         android.transition.TransitionManager.beginDelayedTransition(root, transition)
@@ -277,7 +277,7 @@ class GlossaryBottomSheet(context: Context) {
         val startBg = badge.backgroundTintList?.defaultColor ?: bgColor
         val argb = android.animation.ArgbEvaluator()
         val anim = ValueAnimator.ofFloat(0f, 1f)
-        anim.duration = BADGE_TINT_MS
+        anim.duration = MotionTokens.durationOr(appContext, MotionTokens.DURATION_MEDIUM)
         anim.interpolator = DecelerateInterpolator(1f)
         anim.addUpdateListener { a ->
             val f = a.animatedValue as Float
@@ -292,7 +292,5 @@ class GlossaryBottomSheet(context: Context) {
     companion object {
         /** Softly tinted backdrop scrim alpha. */
         const val SCRIM_ALPHA = 0.36f
-        private const val MORPH_MS = 240L
-        private const val BADGE_TINT_MS = 260L
     }
 }

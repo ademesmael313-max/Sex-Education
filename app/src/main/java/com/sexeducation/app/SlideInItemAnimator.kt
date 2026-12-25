@@ -10,7 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 
 /**
  * RecyclerView item animator that slides newly added posts in from below
- * (translateY 20dp -> 0 + fade, 420ms, decelerating) with a 30ms stagger
+ * (translateY 20dp -> 0 + fade, DURATION_LONG, decelerating) with a 30ms stagger
  * between the items of one batch (endless-scroll pages).
  * Removals, moves and changes keep the default Material motion.
  * Skips the animation entirely when the user has animations disabled
@@ -27,7 +27,7 @@ class SlideInItemAnimator : DefaultItemAnimator() {
     fun beginBatch(itemCount: Int) {
         pendingDelays.clear()
         for (i in 0 until itemCount) {
-            pendingDelays.addLast((i * 30L).coerceAtMost(240L))
+            pendingDelays.addLast((i * MotionTokens.LIST_STAGGER_MS).coerceAtMost(240L))
         }
     }
 
@@ -45,7 +45,7 @@ class SlideInItemAnimator : DefaultItemAnimator() {
             .translationY(0f)
             .alpha(1f)
             .setStartDelay(pendingDelays.removeFirstOrNull() ?: 0L)
-            .setDuration(DURATION_MS)
+            .setDuration(MotionTokens.durationOr(view.context, MotionTokens.DURATION_LONG))
             .setInterpolator(DecelerateInterpolator(1.3f))
             .setListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
@@ -85,7 +85,4 @@ class SlideInItemAnimator : DefaultItemAnimator() {
         TypedValue.COMPLEX_UNIT_DIP, 20f, view.resources.displayMetrics
     )
 
-    companion object {
-        private const val DURATION_MS = 420L
-    }
 }

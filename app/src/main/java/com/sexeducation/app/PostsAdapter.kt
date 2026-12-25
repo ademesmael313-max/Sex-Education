@@ -62,6 +62,13 @@ class PostsAdapter(
     private val today: LocalDate = LocalDate.now()
 
     private var currentFilter: Filter = Filter.All
+
+    /** Active search query ("" = none); combined with [currentFilter]. */
+    private var query = ""
+
+    /** Plain-text cache per post id, for fast query matching. */
+    private val plainTexts = mutableMapOf<Long, String>()
+
     private val rows = mutableListOf<Row>()
 
     /** Generated descriptions for this session (persisted via the service). */
@@ -116,6 +123,20 @@ class PostsAdapter(
 
     fun currentFilter(): Filter = currentFilter
 
+    /**
+     * Sets the search query; combined with the active filter (query +
+     * category chip). The feed reflows via DiffUtil so matching cards
+     * settle into place instead of snapping.
+     */
+    fun setQuery(q: String) {
+        val trimmed = q.trim()
+        if (trimmed == query) return
+        query = trimmed
+        rebuildRows()
+    }
+
+    fun hasActiveQuery(): Boolean = query.isNotBlank()
+
     /** Re-applies the current filter after data changed externally. */
     fun refresh() = rebuildRows()
 
@@ -156,11 +177,12 @@ class PostsAdapter(
     }
 
     private fun rebuildRows() {
-        val filtered = when (val f = currentFilter) {
+        val base = when (val f = currentFilter) {
             is Filter.All -> posts
             is Filter.Unread -> posts.filter { ReadStore.isUnread(context, it) }
             is Filter.Topic -> posts.filter { topicOf(it) == f.topic || secondaryTopicOf(it) == f.topic }
         }
+        val filtered = base.filter { matchesQuery(it) }
         val newRows = buildRows(filtered)
         if (rows.isEmpty()) {
             // First layout: the list's entrance animation handles it.
@@ -198,6 +220,15 @@ class PostsAdapter(
         rows.clear()
         rows.addAll(newRows)
         diff.dispatchUpdatesTo(this)
+    }
+
+    /** Whole-text, case-insensitive match against the post's plain text. */
+    private fun matchesQuery(post: Post): Boolean {
+        if (query.isBlank()) return true
+        val text = plainTexts.getOrPut(post.id) {
+            post.textHtml?.let { TelegramParser.toPlainText(it) } ?: ""
+        }
+        return text.contains(query, ignoreCase = true)
     }
 
     private fun topicOf(post: Post): String? = TopicStore.tags(context, post.id)?.firstOrNull()
@@ -245,6 +276,11 @@ class PostsAdapter(
             is Row.Section -> (holder as SectionViewHolder).bind(row.label)
             is Row.PostRow -> {
                 val postHolder = holder as PostViewHolder
+                // Adaptive surface tinting: an ultra-subtle tonal wash keyed
+                // to the post's topic (8% over the card color; AA contrast
+                // intact) — the same wash the detail screen morphs into.
+                (postHolder.itemView as? com.google.android.material.card.MaterialCardView)
+                    ?.setCardBackgroundColor(TopicTints.cardTint(context, topicOf(row.post)))
                 postHolder.bind(
                     post = row.post,
                     isNew = ReadStore.isUnread(context, row.post),
@@ -445,7 +481,7 @@ class PostsAdapter(
     }
 
     private fun expandTransition(): AutoTransition = AutoTransition().apply {
-        duration = 240
+        duration = MotionTokens.DURATION_MEDIUM
     }
 
     // --- section grouping ---------------------------------------------------
@@ -580,7 +616,10 @@ class PostsAdapter(
                     isClickable = true
                     chipStrokeWidth = 0f
                     textSize = 11f
-                    setOnClickListener { onTagClick(tag) }
+                    setOnClickListener {
+                        AppHaptics.selectionTick(this)
+                        onTagClick(tag)
+                    }
                 }
                 tagChips.addView(chip)
             }
@@ -636,6 +675,7 @@ class PostsAdapter(
                 setHeartFillStatic(isLiked)
             }
             likeButton.setOnClickListener {
+                AppHaptics.confirmSoft(likeButton)
                 onLike()
                 animateHeartFill(toLiked = LikeStore.isLiked(context, post.id))
             }
@@ -644,7 +684,10 @@ class PostsAdapter(
             shareButton.setOnClickListener { onShare() }
 
             Springy.on(bookmarkButton, pressScale = 0.85f)
-            bookmarkButton.setOnClickListener { onBookmark() }
+            bookmarkButton.setOnClickListener {
+                AppHaptics.confirmSoft(bookmarkButton)
+                onBookmark()
+            }
             bookmarkButton.setImageResource(R.drawable.ic_bookmark)
             bookmarkButton.imageTintList = android.content.res.ColorStateList.valueOf(
                 androidx.core.content.ContextCompat.getColor(
@@ -761,7 +804,7 @@ class PostsAdapter(
                     val pulse = android.animation.ObjectAnimator.ofFloat(
                         button, View.ALPHA, 0.55f, 0.9f
                     ).apply {
-                        duration = 650
+                        duration = 650  // gentle breathing loop (2 phases)
                         repeatMode = android.animation.ObjectAnimator.REVERSE
                         repeatCount = android.animation.ObjectAnimator.INFINITE
                         start()
@@ -808,7 +851,7 @@ class PostsAdapter(
                 if (toLiked) 0f else 1f,
                 if (toLiked) 1f else 0f
             )
-            anim.duration = if (toLiked) 520L else 240L
+            anim.duration = if (toLiked) MotionTokens.HEART_FILL_MS else MotionTokens.HEART_DRAIN_MS
             anim.interpolator = android.view.animation.DecelerateInterpolator(1.4f)
             anim.addUpdateListener { a ->
                 val level = a.animatedValue as Float
@@ -849,12 +892,12 @@ class PostsAdapter(
             burst.scaleY = 0.45f
             burst.animate()
                 .scaleX(1.25f).scaleY(1.25f)
-                .setDuration(260)
+                .setDuration(MotionTokens.HEART_BURST_MS)
                 .setInterpolator(android.view.animation.OvershootInterpolator(1.6f))
                 .withEndAction {
                     burst.animate()
                         .alpha(0f)
-                        .setDuration(420)
+                        .setDuration(MotionTokens.HEART_BURST_FADE_MS)
                         .withEndAction { burst.visibility = View.INVISIBLE }
                         .start()
                 }
