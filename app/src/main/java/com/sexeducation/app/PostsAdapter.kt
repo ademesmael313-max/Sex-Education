@@ -754,7 +754,14 @@ class PostsAdapter(
                     detector.onTouchEvent(event)
                 }
 
-                image.load(m.url) { crossfade(true) }
+                // allowHardware(false): this view is captured into the
+                // container-transform / photo-viewer shared-element snapshot,
+                // which is drawn on a software canvas and would throw on a
+                // hardware bitmap. Must also stay false in the memory-cache
+                // producers (prefetch, thumbs, hero, viewer) — Coil's cache
+                // key ignores allowHardware, so one hardware decode anywhere
+                // would leak a hardware bitmap back into these views.
+                image.load(m.url) { crossfade(true); allowHardware(false) }
                 play.visibility = if (m.isVideo) View.VISIBLE else View.GONE
                 mediaContainer.addView(frame)
             }

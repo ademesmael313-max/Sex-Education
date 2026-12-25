@@ -66,7 +66,7 @@ class SimplePostAdapter(
                 thumb.visibility = View.GONE
             } else {
                 thumb.visibility = View.VISIBLE
-                thumb.load(firstPhoto.url) { crossfade(true) }
+                thumb.load(firstPhoto.url) { crossfade(true); allowHardware(false) }
             }
 
             date.text = PostsAdapter.formatDate(post.dateIso) ?: "#${post.id}"

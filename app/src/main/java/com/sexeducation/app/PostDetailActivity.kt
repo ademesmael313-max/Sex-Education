@@ -20,7 +20,6 @@ import androidx.lifecycle.lifecycleScope
 import coil.load
 import com.google.android.material.chip.Chip
 import com.google.android.material.transition.platform.MaterialContainerTransform
-import com.google.android.material.transition.platform.MaterialContainerTransformSharedElementCallback
 import kotlinx.coroutines.launch
 
 /**
@@ -100,7 +99,11 @@ class PostDetailActivity : AppCompatActivity() {
     private fun installContainerTransform() {
         // The shared-element callback lets the container transform capture
         // the start bounds correctly (the end view is not laid out yet).
-        setEnterSharedElementCallback(MaterialContainerTransformSharedElementCallback())
+        // Enter: card -> screen. Exit: this screen -> photo viewer (the
+        // hero is captured there). Both sides take the software-snapshot
+        // safe variant: hardware-bitmap photos can't crash the capture.
+        setEnterSharedElementCallback(SoftSnapshotSharedElementCallback())
+        setExitSharedElementCallback(SoftSnapshotSharedElementCallback())
         window.sharedElementEnterTransition = containerTransform()
         window.sharedElementReturnTransition = containerTransform()
         // Non-shared content (text, tags, buttons) crossfades with the
@@ -198,7 +201,9 @@ class PostDetailActivity : AppCompatActivity() {
         } else {
             heroFrame.visibility = View.VISIBLE
             heroImage.transitionName = PostTransitionKeys.heroMedia(media.url)
-            heroImage.load(media.url) { crossfade(150) }
+            // Software bitmap: the hero is captured on the software-canvas
+            // shared-element snapshot when leaving to the photo viewer.
+            heroImage.load(media.url) { crossfade(150); allowHardware(false) }
             val isVideo = media.isVideo
             playOverlay.visibility = if (isVideo) View.VISIBLE else View.GONE
             Springy.on(heroFrame, pressScale = 0.98f)
