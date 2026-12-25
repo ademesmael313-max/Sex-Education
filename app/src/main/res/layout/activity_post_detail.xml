@@ -101,17 +101,26 @@
                         android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
 
-                <!-- Full post text (rich HTML with links). -->
-                <TextView
-                    android:id="@+id/detailText"
+                <!-- Reading comfort pane: text size, line spacing and
+                     reading theme restyle this pane live (Aa in the bar). -->
+                <FrameLayout
+                    android:id="@+id/readingPane"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:lineSpacingExtra="4.5dp"
-                    android:paddingStart="18dp"
-                    android:paddingTop="10dp"
-                    android:paddingEnd="18dp"
-                    android:textAppearance="@style/TextAppearance.App.PostBody"
-                    android:textColor="?android:attr/textColorPrimary" />
+                    android:layout_marginStart="18dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="18dp">
+
+                    <!-- Full post text (rich HTML with links). -->
+                    <TextView
+                        android:id="@+id/detailText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:lineSpacingExtra="4.5dp"
+                        android:padding="14dp"
+                        android:textAppearance="@style/TextAppearance.App.PostBody"
+                        android:textColor="?android:attr/textColorPrimary" />
+                </FrameLayout>
 
                 <!-- Topic tags (display only). -->
                 <HorizontalScrollView
@@ -276,6 +285,15 @@
                     android:singleLine="true"
                     android:textAppearance="@style/TextAppearance.App.Header.Collapsed"
                     android:textColor="?attr/colorOnSurface" />
+
+                <ImageButton
+                    android:id="@+id/toolbarReading"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_icon_scrim"
+                    android:contentDescription="@string/reading_comfort_desc"
+                    android:src="@drawable/ic_reading_comfort"
+                    app:tint="@android:color/white" />
 
                 <ImageButton
                     android:id="@+id/toolbarShare"

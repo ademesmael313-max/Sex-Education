@@ -187,5 +187,20 @@
     <string name="discreet_session">የጥናት ክፍለ-ጊዜ</string>
     <string name="discreet_back_desc">ወደ መተገበሪያው ተመለስ</string>
     <string name="discreet_return_hint">በማንኛውም ቦታ ረጅም ጊዜ ነክተው ወይም አዶውን ነክተው ይመለሱ</string>
+    <string name="reading_comfort_desc">የንባብ ምቾት ቅንብሮች</string>
+    <string name="reading_comfort_title">የንባብ ምቾት</string>
+    <string name="reading_text_size">የጽሑፍ መጠን</string>
+    <string name="reading_smaller">ትንሽ ጽሑፍ</string>
+    <string name="reading_larger">ትልቅ ጽሑፍ</string>
+    <string name="reading_line_spacing">የመስመር ክፍተት</string>
+    <string name="spacing_compact">የተመመጠነ</string>
+    <string name="spacing_comfortable">ምቹ</string>
+    <string name="spacing_spacious">ሰፊ</string>
+    <string name="reading_theme">የንባብ ገጽታ</string>
+    <string name="theme_auto">ራስ-ሰር</string>
+    <string name="theme_sepia">ሴፒያ</string>
+    <string name="theme_dark">የረጋ ጠቆር</string>
+    <string name="reading_reset">ወደ ነባሪ መልስ</string>
+    <string name="reading_preview">የግል፣ የረጋ ንባብ — ጽሑፉ ይህን ይመስላል።</string>
     <string name="swipe_card_hint_a11y">%1$s. እውነታ ከሆነ ወደ ቀኝ ያንሸራትቱ፣ አሳሳብ ከሆነ ወደ ግራ — ወይም ከታች ያሉትን አሳሳብ እና እውነታ አዝራሮችን ይጠቀሙ።</string>
 </resources>

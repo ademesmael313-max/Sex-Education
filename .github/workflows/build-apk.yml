@@ -91,11 +91,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.26 > /dev/null 2>&1; then
-            gh release upload v1.26 Sex-Education.apk --clobber
+          if gh release view v1.27 > /dev/null 2>&1; then
+            gh release upload v1.27 Sex-Education.apk --clobber
           else
-            gh release create v1.26 Sex-Education.apk \
+            gh release create v1.27 Sex-Education.apk \
               --target "$GITHUB_SHA" \
-              --title "Sex Education v1.26" \
-              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.26: privacy-first safety - the app preview in the Recent apps switcher is now blank by default (screenshots of app content are also blocked; toggle it in Settings), and a new eye-off quick exit button instantly covers the app with a neutral notes screen that you return from with a long-press - your exact place, scroll and quiz state are preserved. The PIN/fingerprint app lock keeps guarding after backgrounding. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
+              --title "Sex Education v1.27" \
+              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.27: reading atmosphere - cards and the reading screen now carry a subtle color wash matched to each topic, and a new Aa button in the top bar opens reading comfort: text size slider, line spacing and Auto/Sepia/Calm-dark reading themes with a live preview, applied instantly and remembered. v1.26: privacy-first safety - the app preview in the Recent apps switcher is now blank by default (screenshots of app content are also blocked; toggle it in Settings), and a new eye-off quick exit button instantly covers the app with a neutral notes screen that you return from with a long-press - your exact place, scroll and quiz state are preserved. The PIN/fingerprint app lock keeps guarding after backgrounding. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
           fi
