@@ -201,5 +201,12 @@
     <string name="theme_dark">Calm dark</string>
     <string name="reading_reset">Reset to default</string>
     <string name="reading_preview">Private, calm reading — this is how the article will look.</string>
+    <string name="search_hint">Search lessons…</string>
+    <string name="search_clear">Clear search</string>
+    <string name="recent_searches">Recent searches</string>
+    <string name="suggested_searches">Suggested</string>
+    <string name="search_results_count">%1$d results</string>
+    <string name="search_no_results">No lessons match your search.</string>
+    <string name="clear_filters">Clear search &amp; filters</string>
     <string name="swipe_card_hint_a11y">%1$s. Swipe right if you think it is a fact, left if you think it is a myth, or use the Myth and Fact buttons below.</string>
 </resources>

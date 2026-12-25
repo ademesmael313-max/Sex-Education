@@ -202,5 +202,12 @@
     <string name="theme_dark">የረጋ ጠቆር</string>
     <string name="reading_reset">ወደ ነባሪ መልስ</string>
     <string name="reading_preview">የግል፣ የረጋ ንባብ — ጽሑፉ ይህን ይመስላል።</string>
+    <string name="search_hint">ትምህርቶችን ፈልግ…</string>
+    <string name="search_clear">ፍለጋን አጽዳ</string>
+    <string name="recent_searches">የቅርብ ጊዜ ፍለጋዎች</string>
+    <string name="suggested_searches">የተጠቆሙ</string>
+    <string name="search_results_count">%1$d ውጤቶች</string>
+    <string name="search_no_results">ከፍለጋዎ ጋር የሚዛመዱ ትምህርቶች የሉም።</string>
+    <string name="clear_filters">ፍለጋን እና ማጣሪያዎችን አጽዳ</string>
     <string name="swipe_card_hint_a11y">%1$s. እውነታ ከሆነ ወደ ቀኝ ያንሸራትቱ፣ አሳሳብ ከሆነ ወደ ግራ — ወይም ከታች ያሉትን አሳሳብ እና እውነታ አዝራሮችን ይጠቀሙ።</string>
 </resources>

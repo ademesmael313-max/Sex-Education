@@ -62,6 +62,13 @@ class PostsAdapter(
     private val today: LocalDate = LocalDate.now()
 
     private var currentFilter: Filter = Filter.All
+
+    /** Active search query ("" = none); combined with [currentFilter]. */
+    private var query = ""
+
+    /** Plain-text cache per post id, for fast query matching. */
+    private val plainTexts = mutableMapOf<Long, String>()
+
     private val rows = mutableListOf<Row>()
 
     /** Generated descriptions for this session (persisted via the service). */
@@ -116,6 +123,20 @@ class PostsAdapter(
 
     fun currentFilter(): Filter = currentFilter
 
+    /**
+     * Sets the search query; combined with the active filter (query +
+     * category chip). The feed reflows via DiffUtil so matching cards
+     * settle into place instead of snapping.
+     */
+    fun setQuery(q: String) {
+        val trimmed = q.trim()
+        if (trimmed == query) return
+        query = trimmed
+        rebuildRows()
+    }
+
+    fun hasActiveQuery(): Boolean = query.isNotBlank()
+
     /** Re-applies the current filter after data changed externally. */
     fun refresh() = rebuildRows()
 
@@ -156,11 +177,12 @@ class PostsAdapter(
     }
 
     private fun rebuildRows() {
-        val filtered = when (val f = currentFilter) {
+        val base = when (val f = currentFilter) {
             is Filter.All -> posts
             is Filter.Unread -> posts.filter { ReadStore.isUnread(context, it) }
             is Filter.Topic -> posts.filter { topicOf(it) == f.topic || secondaryTopicOf(it) == f.topic }
         }
+        val filtered = base.filter { matchesQuery(it) }
         val newRows = buildRows(filtered)
         if (rows.isEmpty()) {
             // First layout: the list's entrance animation handles it.
@@ -198,6 +220,15 @@ class PostsAdapter(
         rows.clear()
         rows.addAll(newRows)
         diff.dispatchUpdatesTo(this)
+    }
+
+    /** Whole-text, case-insensitive match against the post's plain text. */
+    private fun matchesQuery(post: Post): Boolean {
+        if (query.isBlank()) return true
+        val text = plainTexts.getOrPut(post.id) {
+            post.textHtml?.let { TelegramParser.toPlainText(it) } ?: ""
+        }
+        return text.contains(query, ignoreCase = true)
     }
 
     private fun topicOf(post: Post): String? = TopicStore.tags(context, post.id)?.firstOrNull()
