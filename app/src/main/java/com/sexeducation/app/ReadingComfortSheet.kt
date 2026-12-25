@@ -63,7 +63,7 @@ class ReadingComfortSheet(
         fontValue = dialog.findViewById(R.id.fontValue) ?: return
         fontSeek = dialog.findViewById(R.id.fontSeek) ?: return
         val minus = dialog.findViewById<ImageButton>(R.id.fontMinus) ?: return
-        val plus = dialog.findViewById<ImageButton>(ImageButton::class.java, R.id.fontPlus) ?: return
+        val plus = dialog.findViewById<ImageButton>(R.id.fontPlus) ?: return
         val spacing = dialog.findViewById<MaterialButtonToggleGroup>(R.id.spacingGroup) ?: return
         val themes = dialog.findViewById<ChipGroup>(R.id.themeGroup) ?: return
         val reset = dialog.findViewById<MaterialButton>(R.id.resetButton) ?: return

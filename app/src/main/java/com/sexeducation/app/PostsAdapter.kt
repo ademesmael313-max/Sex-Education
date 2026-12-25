@@ -245,6 +245,11 @@ class PostsAdapter(
             is Row.Section -> (holder as SectionViewHolder).bind(row.label)
             is Row.PostRow -> {
                 val postHolder = holder as PostViewHolder
+                // Adaptive surface tinting: an ultra-subtle tonal wash keyed
+                // to the post's topic (8% over the card color; AA contrast
+                // intact) — the same wash the detail screen morphs into.
+                (postHolder.itemView as? com.google.android.material.card.MaterialCardView)
+                    ?.setCardBackgroundColor(TopicTints.cardTint(context, topicOf(row.post)))
                 postHolder.bind(
                     post = row.post,
                     isNew = ReadStore.isUnread(context, row.post),
@@ -568,10 +573,6 @@ class PostsAdapter(
             // The card surface itself is the shared element the detail
             // screen expands from (MaterialContainerTransform).
             itemView.transitionName = PostTransitionKeys.container(post.id)
-            // Adaptive surface tinting: an ultra-subtle tonal wash keyed to
-            // the post's topic (8% over the card color; AA contrast intact).
-            (itemView as? com.google.android.material.card.MaterialCardView)
-                ?.setCardBackgroundColor(TopicTints.cardTint(context, topicOf(post)))
             itemView.setOnClickListener { onPostClick(post, itemView) }
             badgeNew.visibility = if (isNew) View.VISIBLE else View.GONE
 
