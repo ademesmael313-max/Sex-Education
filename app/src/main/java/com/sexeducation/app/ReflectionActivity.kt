@@ -61,7 +61,7 @@ class ReflectionActivity : AppCompatActivity() {
         nextButton = findViewById(R.id.nextButton)
 
         // Flip state per position, restored across rotation.
-        val flips = savedInstanceState?.getBooleanArray("flips")?.toBooleanArray()
+        val flips = savedInstanceState?.getBooleanArray("flips")
             ?: BooleanArray(ReflectionDeck.cards.size)
         adapter = ReflectionCardAdapter(
             flippedStates = flips,
