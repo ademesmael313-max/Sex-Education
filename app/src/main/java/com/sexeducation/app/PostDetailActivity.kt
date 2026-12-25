@@ -323,7 +323,7 @@ class PostDetailActivity : AppCompatActivity() {
             if (toLiked) 0f else 1f,
             if (toLiked) 1f else 0f
         )
-        anim.duration = if (toLiked) 520L else 240L
+        anim.duration = if (toLiked) MotionTokens.HEART_FILL_MS else MotionTokens.HEART_DRAIN_MS
         anim.interpolator = android.view.animation.DecelerateInterpolator(1.4f)
         anim.addUpdateListener { a ->
             val level = a.animatedValue as Float

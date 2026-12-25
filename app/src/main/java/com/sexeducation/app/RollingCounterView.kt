@@ -104,7 +104,7 @@ class RollingCounterView @JvmOverloads constructor(
 
     private fun animateColumn(column: ColumnView, delayMs: Long, durationMs: Long) {
         val a = ValueAnimator.ofFloat(0f, 1f)
-        a.duration = durationMs
+        a.duration = MotionTokens.durationOr(context, durationMs)
         a.startDelay = delayMs
         a.interpolator = DecelerateInterpolator(1.6f)
         a.addUpdateListener { anim ->
@@ -124,7 +124,7 @@ class RollingCounterView @JvmOverloads constructor(
 
     /** Odometer stagger: the fastest (rightmost) digit rolls first. */
     private fun delayForColumn(index: Int, total: Int): Long =
-        ((total - 1 - index) * 35L).coerceAtMost(210L)
+        ((total - 1 - index) * MotionTokens.LIST_STAGGER_MS).coerceAtMost(210L)
 
     private fun buildStatic(value: String) {
         cancelAnimators()
@@ -221,6 +221,6 @@ class RollingCounterView @JvmOverloads constructor(
     }
 
     companion object {
-        private const val ROLL_MS = 420L
+        private val ROLL_MS = MotionTokens.DURATION_LONG
     }
 }

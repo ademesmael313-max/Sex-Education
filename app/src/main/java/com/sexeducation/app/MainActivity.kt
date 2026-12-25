@@ -89,25 +89,86 @@ class MainActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* granted or not, the app still works */ }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        try {
+            installSplashScreen()
+        } catch (t: Throwable) {
+            // A splash/theme problem must never hide the report dialog.
+            CrashReporter.log(this, "splash", t)
+        }
         // Draw the teal header under the status bar; white status icons suit it
         // in both light and dark mode.
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
-        )
+        try {
+            enableEdgeToEdge(
+                statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+            )
+        } catch (t: Throwable) {
+            CrashReporter.log(this, "edge-to-edge", t)
+        }
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+
+        // Guarded inflation: a layout/theme problem on a specific device
+        // used to close the app silently BEFORE the report offer could run.
+        // Now it is recorded and the report dialog is still shown.
+        var contentReady = false
+        try {
+            setContentView(R.layout.activity_main)
+            contentReady = true
+        } catch (t: Throwable) {
+            CrashReporter.log(this, "inflation", t)
+            showFallbackProblemScreen()
+        }
 
         // Offer any previous crash report FIRST - before anything else can
         // fail - so a startup crash can never hide the report dialog.
-        maybeOfferCrashReport()
+        if (contentReady) {
+            maybeOfferCrashReport()
+        }
 
         try {
-            bootstrap()
+            if (contentReady) bootstrap()
         } catch (t: Throwable) {
             // Never crash-loop at startup: record it and let the user send it.
             CrashReporter.log(this, "startup", t)
             showStartupProblemDialog()
+        }
+    }
+
+    /**
+     * Last-resort screen when the main layout itself could not inflate on
+     * this device: built from plain framework widgets (no app resources,
+     * so it cannot fail the same way) with a one-tap report sender.
+     */
+    private fun showFallbackProblemScreen() {
+        try {
+            val pad = (20 * resources.displayMetrics.density).toInt()
+            val root = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                setGravity(android.view.Gravity.CENTER)
+                setPadding(pad, pad, pad, pad)
+            }
+            root.addView(
+                android.widget.TextView(this).apply {
+                    text = "The app hit a startup problem on this phone.\nTap Send report once - it reaches the developer directly."
+                    setPadding(0, 0, 0, pad)
+                }
+            )
+            root.addView(
+                android.widget.Button(this).apply {
+                    text = "Send report"
+                    setOnClickListener {
+                        try {
+                            sendReportToGitHub(CrashReporter.readReport(this@MainActivity))
+                        } catch (e: Exception) {
+                            // Already the last resort.
+                        }
+                    }
+                }
+            )
+            setContentView(root)
+            maybeOfferCrashReport()
+        } catch (e: Exception) {
+            // Nothing further can be done; the report is on disk for the
+            // next launch or a manual export.
         }
     }
 
@@ -476,7 +537,7 @@ class MainActivity : AppCompatActivity() {
         recycler.alpha = 0f
         recycler.animate()
             .alpha(1f)
-            .setDuration(300)
+            .setDuration(MotionTokens.DURATION_MEDIUM)
             .setInterpolator(android.view.animation.DecelerateInterpolator(1.2f))
             .start()
     }

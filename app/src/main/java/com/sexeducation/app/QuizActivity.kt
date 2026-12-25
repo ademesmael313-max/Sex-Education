@@ -148,7 +148,7 @@ class QuizActivity : AppCompatActivity() {
             android.transition.TransitionManager.beginDelayedTransition(
                 questionContainer,
                 android.transition.AutoTransition().apply {
-                    duration = 240
+                    duration = MotionTokens.DURATION_MEDIUM
                     interpolator = DecelerateInterpolator(1.2f)
                 }
             )
@@ -241,7 +241,7 @@ class QuizActivity : AppCompatActivity() {
         }
         val argb = ArgbEvaluator()
         colorAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = ROW_MORPH_MS
+            duration = MotionTokens.DURATION_MEDIUM
             interpolator = DecelerateInterpolator(1f)
             addUpdateListener { a ->
                 val f = a.animatedValue as Float
@@ -268,7 +268,7 @@ class QuizActivity : AppCompatActivity() {
         icon.scaleY = 0.6f
         icon.animate()
             .alpha(1f).scaleX(1f).scaleY(1f)
-            .setDuration(240)
+            .setDuration(MotionTokens.DURATION_MEDIUM)
             .setInterpolator(android.view.animation.OvershootInterpolator(1.2f))
             .start()
     }
@@ -319,7 +319,7 @@ class QuizActivity : AppCompatActivity() {
             android.transition.TransitionManager.beginDelayedTransition(
                 feedbackContainer.parent as ViewGroup,
                 android.transition.AutoTransition().apply {
-                    duration = 260
+                    duration = MotionTokens.DURATION_MEDIUM
                     interpolator = DecelerateInterpolator(1.2f)
                 }
             )
@@ -352,7 +352,7 @@ class QuizActivity : AppCompatActivity() {
         val target = ((index + 1) * 100 / total)
         if (animate && !Motion.isReduced(this)) {
             val anim = ValueAnimator.ofInt(quizProgress.progress, target)
-            anim.duration = 320
+            anim.duration = 320  // progress continuity: gentle glide
             anim.interpolator = DecelerateInterpolator(1.1f)
             anim.addUpdateListener { a -> quizProgress.progress = a.animatedValue as Int }
             anim.start()
@@ -412,7 +412,4 @@ class QuizActivity : AppCompatActivity() {
             android.content.res.ColorStateList.valueOf(color)
     }
 
-    companion object {
-        private const val ROW_MORPH_MS = 240L
-    }
 }

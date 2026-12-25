@@ -445,7 +445,7 @@ class PostsAdapter(
     }
 
     private fun expandTransition(): AutoTransition = AutoTransition().apply {
-        duration = 240
+        duration = MotionTokens.DURATION_MEDIUM
     }
 
     // --- section grouping ---------------------------------------------------
@@ -761,7 +761,7 @@ class PostsAdapter(
                     val pulse = android.animation.ObjectAnimator.ofFloat(
                         button, View.ALPHA, 0.55f, 0.9f
                     ).apply {
-                        duration = 650
+                        duration = 650  // gentle breathing loop (2 phases)
                         repeatMode = android.animation.ObjectAnimator.REVERSE
                         repeatCount = android.animation.ObjectAnimator.INFINITE
                         start()
@@ -808,7 +808,7 @@ class PostsAdapter(
                 if (toLiked) 0f else 1f,
                 if (toLiked) 1f else 0f
             )
-            anim.duration = if (toLiked) 520L else 240L
+            anim.duration = if (toLiked) MotionTokens.HEART_FILL_MS else MotionTokens.HEART_DRAIN_MS
             anim.interpolator = android.view.animation.DecelerateInterpolator(1.4f)
             anim.addUpdateListener { a ->
                 val level = a.animatedValue as Float
@@ -849,12 +849,12 @@ class PostsAdapter(
             burst.scaleY = 0.45f
             burst.animate()
                 .scaleX(1.25f).scaleY(1.25f)
-                .setDuration(260)
+                .setDuration(MotionTokens.HEART_BURST_MS)
                 .setInterpolator(android.view.animation.OvershootInterpolator(1.6f))
                 .withEndAction {
                     burst.animate()
                         .alpha(0f)
-                        .setDuration(420)
+                        .setDuration(MotionTokens.HEART_BURST_FADE_MS)
                         .withEndAction { burst.visibility = View.INVISIBLE }
                         .start()
                 }

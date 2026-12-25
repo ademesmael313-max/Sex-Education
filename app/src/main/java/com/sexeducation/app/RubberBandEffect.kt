@@ -26,12 +26,14 @@ class RubberBandEffect(private val recycler: RecyclerView) :
     private var engaged = false
     private var lastY = 0f
     private var rawPull = 0f
-    private var reduced = false
 
-    /** Installs the effect. Call once after the RecyclerView is set up. */
+    /**
+     * Installs the effect. Call once after the RecyclerView is set up.
+     * Reduced motion is read live per gesture (cheap, cached by [Motion]),
+     * so toggling system animations applies without a restart.
+     */
     fun attach() {
-        reduced = Motion.isReduced(recycler.context)
-        if (reduced) return
+        if (Motion.isReduced(recycler.context)) return
         recycler.addOnItemTouchListener(this)
         // A view that is recycled mid-spring must not keep its stretch.
         recycler.addOnChildAttachStateChangeListener(object :
@@ -45,7 +47,7 @@ class RubberBandEffect(private val recycler: RecyclerView) :
     }
 
     override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
-        if (reduced) return false
+        if (Motion.isReduced(rv.context)) return false
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downAtBottom = !rv.canScrollVertically(1)
