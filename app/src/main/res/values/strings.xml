@@ -207,5 +207,18 @@
     <string name="search_results_count">%1$d results</string>
     <string name="search_no_results">No lessons match your search.</string>
     <string name="clear_filters">Clear search &amp; filters</string>
+    <string name="menu_ask_yourself">Ask yourself</string>
+    <string name="reflection_title">Ask yourself</string>
+    <string name="reflection_flip_hint">Tap to see sample phrasing</string>
+    <string name="reflection_you_might_say">You might say</string>
+    <string name="reflection_why_label">Why this works</string>
+    <string name="copy_phrase">Copy phrase</string>
+    <string name="phrase_copied">Phrase copied — kept privately in your clipboard.</string>
+    <string name="mark_practiced">Mark as practiced</string>
+    <string name="practiced_done">Practised</string>
+    <string name="reflection_previous">Previous</string>
+    <string name="reflection_next">Next</string>
+    <string name="reflection_tap_front">Tap to flip to sample phrasing.</string>
+    <string name="reflection_tap_back">Tap to flip back to the scenario.</string>
     <string name="swipe_card_hint_a11y">%1$s. Swipe right if you think it is a fact, left if you think it is a myth, or use the Myth and Fact buttons below.</string>
 </resources>

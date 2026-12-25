@@ -1000,6 +1000,11 @@ class MainActivity : AppCompatActivity() {
             overridePendingTransition(R.anim.quick_exit_in, R.anim.quick_exit_out)
             true
         }
+        R.id.action_reflect -> {
+            // "Ask yourself": private reflection deck with flippable cards.
+            ZDepthTransitions.launch(this, Intent(this, ReflectionActivity::class.java))
+            true
+        }
         R.id.action_quiz -> {
             // Self-check quiz: comprehension checks + the myth/fact deck.
             ZDepthTransitions.launch(this, Intent(this, QuizActivity::class.java))

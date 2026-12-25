@@ -208,5 +208,18 @@
     <string name="search_results_count">%1$d ውጤቶች</string>
     <string name="search_no_results">ከፍለጋዎ ጋር የሚዛመዱ ትምህርቶች የሉም።</string>
     <string name="clear_filters">ፍለጋን እና ማጣሪያዎችን አጽዳ</string>
+    <string name="menu_ask_yourself">ራስህን ጠይቅ</string>
+    <string name="reflection_title">ራስህን ጠይቅ</string>
+    <string name="reflection_flip_hint">ናሙና አነጋገሩን ለማየት ነክ</string>
+    <string name="reflection_you_might_say">ልትሉ ይችላሉ</string>
+    <string name="reflection_why_label">ለምን ይሰራል</string>
+    <string name="copy_phrase">ሐረጉን ቅዳ</string>
+    <string name="phrase_copied">ሐረጉ ተቀድቷል — በደብቀህ በክሊፕቦርዱ ውስጥ።</string>
+    <string name="mark_practiced">የተለማመደ ምልክት አድርግ</string>
+    <string name="practiced_done">ተለማምዷል</string>
+    <string name="reflection_previous">ቀዳሚ</string>
+    <string name="reflection_next">ቀጣይ</string>
+    <string name="reflection_tap_front">ወደ ናሙና አነጋገር ለመመለስ ነክ።</string>
+    <string name="reflection_tap_back">ወደ መነሻ ሁኔታው ለመመለስ ነክ።</string>
     <string name="swipe_card_hint_a11y">%1$s. እውነታ ከሆነ ወደ ቀኝ ያንሸራትቱ፣ አሳሳብ ከሆነ ወደ ግራ — ወይም ከታች ያሉትን አሳሳብ እና እውነታ አዝራሮችን ይጠቀሙ።</string>
 </resources>
