@@ -674,7 +674,7 @@ class MainActivity : AppCompatActivity() {
         // The whole row opens the surface; focusing the field does the same
         // (the pill is the field in its collapsed state).
         findViewById<android.view.View>(R.id.searchRow).setOnClickListener { expandSearch() }
-        searchInput.setOnFocusChangeListener { hasFocus, _ -> if (hasFocus) expandSearch() }
+        searchInput.setOnFocusChangeListener { _, hasFocus -> if (hasFocus) expandSearch() }
 
         searchInput.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
