@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quick exit: crisp, calm 140ms fade back to the app. -->
+<alpha xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="140"
+    android:fromAlpha="1"
+    android:interpolator="@interpolator/fast_out_linear_in"
+    android:toAlpha="0" />

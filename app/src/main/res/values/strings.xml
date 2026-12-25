@@ -177,5 +177,14 @@
     <string name="quiz_encourage_perfect">Perfect — every answer correct.</string>
     <string name="quiz_encourage_good">Well done — the explanations stick with practice.</string>
     <string name="quiz_encourage_retry">Every try teaches something — read the explanations and go again.</string>
+    <string name="menu_quick_exit">Quick exit to a neutral screen</string>
+    <string name="settings_hide_recents">Hide in Recent apps</string>
+    <string name="settings_hide_recents_desc">Blanks the app preview in the Recent apps switcher and blocks screenshots of app content.</string>
+    <string name="settings_quick_exit">Quick exit button</string>
+    <string name="settings_quick_exit_desc">Shows the eye-off toolbar button that instantly covers the app with a neutral notes screen.</string>
+    <string name="discreet_title">Notes</string>
+    <string name="discreet_session">Study session</string>
+    <string name="discreet_back_desc">Return to the app</string>
+    <string name="discreet_return_hint">Long-press anywhere or tap the icon to return</string>
     <string name="swipe_card_hint_a11y">%1$s. Swipe right if you think it is a fact, left if you think it is a myth, or use the Myth and Fact buttons below.</string>
 </resources>

@@ -178,5 +178,14 @@
     <string name="quiz_encourage_perfect">ፍጹም — ሁሉም መልሶች ትክክል ናቸው።</string>
     <string name="quiz_encourage_good">ጥሩ ስራ — በተጨማሪ ማብራሪያ እየተለማመዱ ነው።</string>
     <string name="quiz_encourage_retry">እያንዳንዱ ሙከራ ይማራል — ማብራሪያዎቹን አንብበው ደግመው ይሞክሩ።</string>
+    <string name="menu_quick_exit">ወደ ጸጥታ ስክሪን በፍጥነት ውጣ</string>
+    <string name="settings_hide_recents">በቅርብ መተገበሪያዎች ውስጥ ደብቅ</string>
+    <string name="settings_hide_recents_desc">የመተገበሪያውን ቅድመ-እይታ በቅርብ መተገበሪያዎች ውስጥ ያፈነውላል እና ቅጽበታዊ መስሎችን ይከልካል።</string>
+    <string name="settings_quick_exit">የፍጥነት መውጫ አዝራር</string>
+    <string name="settings_quick_exit_desc">የዓይን-መዝጊያ አዶውን በመሣሪያ አሞሌው ላይ ያሳያል — መተገበሪያውን ወዲያውኑ በጸጥታ ማስታወሻ ስክሪን ይሸፍናል።</string>
+    <string name="discreet_title">ማስታወሻዎች</string>
+    <string name="discreet_session">የጥናት ክፍለ-ጊዜ</string>
+    <string name="discreet_back_desc">ወደ መተገበሪያው ተመለስ</string>
+    <string name="discreet_return_hint">በማንኛውም ቦታ ረጅም ጊዜ ነክተው ወይም አዶውን ነክተው ይመለሱ</string>
     <string name="swipe_card_hint_a11y">%1$s. እውነታ ከሆነ ወደ ቀኝ ያንሸራትቱ፣ አሳሳብ ከሆነ ወደ ግራ — ወይም ከታች ያሉትን አሳሳብ እና እውነታ አዝራሮችን ይጠቀሙ።</string>
 </resources>

@@ -58,6 +58,38 @@
                 android:layout_marginTop="4dp"
                 android:text="@string/settings_change_pin" />
 
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchHideRecents"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/settings_hide_recents"
+                android:textAppearance="@style/TextAppearance.App.Header.Collapsed" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="@string/settings_hide_recents_desc"
+                android:textAppearance="@style/TextAppearance.App.Meta"
+                android:textColor="?android:attr/textColorSecondary" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchQuickExit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/settings_quick_exit"
+                android:textAppearance="@style/TextAppearance.App.Header.Collapsed" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="@string/settings_quick_exit_desc"
+                android:textAppearance="@style/TextAppearance.App.Meta"
+                android:textColor="?android:attr/textColorSecondary" />
+
             <com.google.android.material.divider.MaterialDivider
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

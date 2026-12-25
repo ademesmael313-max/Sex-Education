@@ -79,6 +79,20 @@ class SettingsActivity : AppCompatActivity() {
 
         changePinButton.setOnClickListener { showChangePinDialog() }
 
+        // Privacy & safety: recents protection + quick exit button.
+        val switchHideRecents =
+            findViewById<MaterialSwitch>(R.id.switchHideRecents)
+        switchHideRecents.isChecked = PrivacyPreferences.isRecentsHidden(this)
+        switchHideRecents.setOnCheckedChangeListener { _, checked ->
+            PrivacyPreferences.setRecentsHidden(this, checked)
+        }
+        val switchQuickExit =
+            findViewById<MaterialSwitch>(R.id.switchQuickExit)
+        switchQuickExit.isChecked = PrivacyPreferences.isQuickExitEnabled(this)
+        switchQuickExit.setOnCheckedChangeListener { _, checked ->
+            PrivacyPreferences.setQuickExitEnabled(this, checked)
+        }
+
         switchDiscreet.isChecked = isDiscreetEnabled()
         switchDiscreet.setOnCheckedChangeListener { _, checked ->
             setDiscreetEnabled(checked)

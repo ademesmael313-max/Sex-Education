@@ -774,6 +774,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_main, menu)
+        // Quick exit stays hidden if the user turned it off in Settings.
+        menu.findItem(R.id.action_quick_exit)?.isVisible =
+            PrivacyPreferences.isQuickExitEnabled(this)
         return true
     }
 
@@ -784,6 +787,16 @@ class MainActivity : AppCompatActivity() {
         }
         R.id.action_open -> {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ChannelConfig.CHANNEL_URL)))
+            true
+        }
+        R.id.action_quick_exit -> {
+            // Calm 140ms fade to the neutral notes screen; everything
+            // below keeps its state and restores exactly.
+            AppHaptics.confirmSoft(findViewById(R.id.toolbar))
+            val intent = Intent(this, DiscreetActivity::class.java)
+            startActivity(intent)
+            @Suppress("DEPRECATION")
+            overridePendingTransition(R.anim.quick_exit_in, R.anim.quick_exit_out)
             true
         }
         R.id.action_quiz -> {

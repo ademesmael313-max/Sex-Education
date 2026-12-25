@@ -20,6 +20,7 @@ class App : Application() {
         try {
             CrashReporter.ensureLauncherEntry(this)
             Motion.startObserving(this)
+            PrivacyGuard.register(this)
         } catch (t: Throwable) {
             // Never let startup helpers kill the app before a screen can
             // show the crash report dialog.
