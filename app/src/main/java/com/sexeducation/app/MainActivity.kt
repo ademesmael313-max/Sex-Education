@@ -283,10 +283,9 @@ class MainActivity : AppCompatActivity() {
 
         // Source side of the container transform: captures the tapped card's
         // bounds so the detail screen can morph out of exactly that card.
-        setExitSharedElementCallback(
-            com.google.android.material.transition.platform
-                .MaterialContainerTransformSharedElementCallback()
-        )
+        // The soft-snapshot variant can't crash on hardware-bitmap photos
+        // (the capture draws on a software canvas).
+        setExitSharedElementCallback(SoftSnapshotSharedElementCallback())
 
         applyWindowInsets()
 
@@ -617,7 +616,14 @@ class MainActivity : AppCompatActivity() {
             .flatMap { it.media.asSequence() }
             .take(12)
             .forEach { media ->
-                loader.enqueue(ImageRequest.Builder(this).data(media.url).build())
+                loader.enqueue(
+                ImageRequest.Builder(this)
+                    .data(media.url)
+                    // Keep the memory cache free of hardware bitmaps: they
+                    // can't be drawn by the shared-element snapshot capture.
+                    .allowHardware(false)
+                    .build()
+            )
             }
     }
 

@@ -207,6 +207,9 @@ class PhotoActivity : AppCompatActivity() {
             val isInitial = position == viewPager.currentItem && url == initialTransitionName
             image.load(url) {
                 crossfade(false)
+                // ZoomableImageView and the shared-element snapshot both
+                // need a software bitmap (same as the execute() requests).
+                allowHardware(false)
                 listener(
                     onSuccess = { _, _ -> if (isInitial) onLoaded() },
                     onError = { _, _ -> if (isInitial) onLoaded() }
