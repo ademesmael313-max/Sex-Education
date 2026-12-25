@@ -114,7 +114,7 @@ class PostDetailActivity : AppCompatActivity() {
     }
 
     private fun containerTransform(): MaterialContainerTransform =
-        MaterialContainerTransform().apply {
+        SafeContainerTransform().apply {
             duration = MotionTokens.CONTAINER_TRANSFORM_MS
             interpolator = MotionTokens.CONTAINER_INTERPOLATOR
             // One continuous surface: crossfade the contents inside the
