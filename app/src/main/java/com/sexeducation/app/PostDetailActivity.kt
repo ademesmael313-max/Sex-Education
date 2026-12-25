@@ -113,18 +113,25 @@ class PostDetailActivity : AppCompatActivity() {
         }
     }
 
-    private fun containerTransform(): MaterialContainerTransform =
-        SafeContainerTransform().apply {
+    private fun containerTransform(): android.transition.Transition =
+        SafeContainerTransform(
+            MaterialContainerTransform().apply {
+                duration = MotionTokens.CONTAINER_TRANSFORM_MS
+                interpolator = MotionTokens.CONTAINER_INTERPOLATOR
+                // One continuous surface: crossfade the contents inside the
+                // morphing container, never fade the container itself. The
+                // start/end colors follow the topic tint, matching the exact
+                // shade the feed card was washed with.
+                fadeMode = MaterialContainerTransform.FADE_MODE_CROSS
+                scrimColor = Color.TRANSPARENT
+                startContainerColor = TopicTints.cardTint(this@PostDetailActivity, currentTopicId())
+                endContainerColor = TopicTints.detailSurface(this@PostDetailActivity, currentTopicId())
+            }
+        ).apply {
+            // The framework times the *played* transition (this wrapper);
+            // keep the pair identical to the delegate's.
             duration = MotionTokens.CONTAINER_TRANSFORM_MS
             interpolator = MotionTokens.CONTAINER_INTERPOLATOR
-            // One continuous surface: crossfade the contents inside the
-            // morphing container, never fade the container itself. The
-            // start/end colors follow the topic tint, matching the exact
-            // shade the feed card was washed with.
-            fadeMode = MaterialContainerTransform.FADE_MODE_CROSS
-            scrimColor = Color.TRANSPARENT
-            startContainerColor = TopicTints.cardTint(this@PostDetailActivity, currentTopicId())
-            endContainerColor = TopicTints.detailSurface(this@PostDetailActivity, currentTopicId())
         }
 
     private fun currentTopicId(): String? =
