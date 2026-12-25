@@ -13,7 +13,6 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.WindowManager
-import android.view.animation.AnimationUtils
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.SystemBarStyle
@@ -198,6 +197,7 @@ class MainActivity : AppCompatActivity() {
         bottomNav = findViewById(R.id.bottomNav)
         bottomNav.selectedItemId = R.id.tab_home
         bottomNav.setOnItemSelectedListener { item ->
+            AppHaptics.selectionTick(bottomNav)
             when (item.itemId) {
                 R.id.tab_home -> {
                     if (bottomNav.selectedItemId == R.id.tab_home) {
@@ -247,12 +247,8 @@ class MainActivity : AppCompatActivity() {
         // (rubber-band overscroll) instead of moving the list as a block.
         RubberBandEffect(recycler).attach()
 
-        // Posts cascade in with a staggered fall-in animation on the first load
-        // (skipped entirely when the user has animations disabled).
-        if (!Motion.isReduced(this)) {
-            recycler.layoutAnimation =
-                AnimationUtils.loadLayoutAnimation(this, R.anim.list_layout_controller)
-        }
+        // First load: posts settle in as a capped staggered wave
+        // (StaggeredEntrance handles reduced motion itself).
 
         // Source side of the container transform: captures the tapped card's
         // bounds so the detail screen can morph out of exactly that card.
@@ -402,7 +398,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 if (firstSuccessfulLoad) {
                     firstSuccessfulLoad = false
-                    recycler.scheduleLayoutAnimation()
+                    StaggeredEntrance.apply(recycler, System.identityHashCode(feed.posts))
                 }
                 adapter.submit(feed.posts)
                 crossfadeIn()
@@ -430,7 +426,7 @@ class MainActivity : AppCompatActivity() {
                     if (cached.isNotEmpty()) {
                         if (firstSuccessfulLoad) {
                             firstSuccessfulLoad = false
-                            recycler.scheduleLayoutAnimation()
+                            StaggeredEntrance.apply(recycler, System.identityHashCode(cached))
                         }
                         adapter.submit(cached)
                         crossfadeIn()
@@ -676,7 +672,10 @@ class MainActivity : AppCompatActivity() {
             isCheckable = true
             isChecked = checked
             Springy.on(this, pressScale = 0.93f)
-            setOnClickListener { onClick() }
+            setOnClickListener {
+                AppHaptics.selectionTick(this)
+                onClick()
+            }
         }
     }
 
@@ -709,6 +708,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun markAllRead() {
+        AppHaptics.milestone(bottomNav)
         ReadStore.markAllRead(this, adapter.allPosts())
         if (adapter.currentFilter() is PostsAdapter.Filter.Unread) {
             adapter.refresh()

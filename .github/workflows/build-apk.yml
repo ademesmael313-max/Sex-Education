@@ -91,11 +91,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.24 > /dev/null 2>&1; then
-            gh release upload v1.24 Sex-Education.apk --clobber
+          if gh release view v1.25 > /dev/null 2>&1; then
+            gh release upload v1.25 Sex-Education.apk --clobber
           else
-            gh release create v1.24 Sex-Education.apk \
+            gh release create v1.25 Sex-Education.apk \
               --target "$GITHUB_SHA" \
-              --title "Sex Education v1.24" \
-              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.24: unified calm motion system + startup hardening - every animation now draws from one set of motion tokens (calmer, consistent springs with no bounce), animations respond immediately when you toggle system animation settings (no restart), and a startup problem on specific phones now shows a Send report screen instead of closing silently. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
+              --title "Sex Education v1.25" \
+              --notes "Android app that tracks the t.me/Sex_educationo Telegram channel. v1.25: tactile polish - posts now settle into view as a calm capped wave on first load (long lists never feel delayed), and key interactions carry subtle haptic feedback: a light detent on chips and tabs, a soft confirmation on likes, bookmarks and quiz answers, a gentle detent on corrections, and a calm completion pulse when finishing the quiz or marking all posts read. Haptics respect your system settings. Download the APK on your phone, open it, and allow installs from unknown sources when asked."
           fi

@@ -256,6 +256,7 @@ class PostDetailActivity : AppCompatActivity() {
                     this@PostDetailActivity, R.color.md_on_surface_variant
                 )
                 setOnClickListener {
+                    AppHaptics.selectionTick(this)
                     glossarySheet.show(SheetContent.GlossaryTerm(term.id), this)
                 }
             }
@@ -275,6 +276,7 @@ class PostDetailActivity : AppCompatActivity() {
                     this@PostDetailActivity, R.color.md_on_surface_variant
                 )
                 setOnClickListener {
+                    AppHaptics.selectionTick(this)
                     glossarySheet.show(
                         SheetContent.MythFact(Glossary.myths[mythIndex].id), this
                     )
@@ -295,6 +297,7 @@ class PostDetailActivity : AppCompatActivity() {
             if (LikeStore.isLiked(this, post.id)) View.VISIBLE else View.GONE
         Springy.on(likeButton, pressScale = 0.85f)
         likeButton.setOnClickListener {
+            AppHaptics.confirmSoft(likeButton)
             LikeStore.toggle(this, post.id)
             val liked = LikeStore.isLiked(this, post.id)
             likedByYou.visibility = if (liked) View.VISIBLE else View.GONE
@@ -356,7 +359,10 @@ class PostDetailActivity : AppCompatActivity() {
         paintBookmarks(post)
         val bottom = findViewById<ImageButton>(R.id.bookmarkButton)
         Springy.on(bottom, pressScale = 0.85f)
-        bottom.setOnClickListener { toggleBookmark(post) }
+        bottom.setOnClickListener {
+            AppHaptics.confirmSoft(bottom)
+            toggleBookmark(post)
+        }
     }
 
     private fun toggleBookmark(post: Post) {

@@ -580,7 +580,10 @@ class PostsAdapter(
                     isClickable = true
                     chipStrokeWidth = 0f
                     textSize = 11f
-                    setOnClickListener { onTagClick(tag) }
+                    setOnClickListener {
+                        AppHaptics.selectionTick(this)
+                        onTagClick(tag)
+                    }
                 }
                 tagChips.addView(chip)
             }
@@ -636,6 +639,7 @@ class PostsAdapter(
                 setHeartFillStatic(isLiked)
             }
             likeButton.setOnClickListener {
+                AppHaptics.confirmSoft(likeButton)
                 onLike()
                 animateHeartFill(toLiked = LikeStore.isLiked(context, post.id))
             }
@@ -644,7 +648,10 @@ class PostsAdapter(
             shareButton.setOnClickListener { onShare() }
 
             Springy.on(bookmarkButton, pressScale = 0.85f)
-            bookmarkButton.setOnClickListener { onBookmark() }
+            bookmarkButton.setOnClickListener {
+                AppHaptics.confirmSoft(bookmarkButton)
+                onBookmark()
+            }
             bookmarkButton.setImageResource(R.drawable.ic_bookmark)
             bookmarkButton.imageTintList = android.content.res.ColorStateList.valueOf(
                 androidx.core.content.ContextCompat.getColor(

@@ -90,8 +90,14 @@ class QuizActivity : AppCompatActivity() {
 
         nextButton.setOnClickListener { advance() }
         undoButton.setOnClickListener { deckView?.undo() }
-        mythButton.setOnClickListener { deckView?.commitTop(toRight = false) }
-        factButton.setOnClickListener { deckView?.commitTop(toRight = true) }
+        mythButton.setOnClickListener {
+            AppHaptics.selectionTick(mythButton)
+            deckView?.commitTop(toRight = false)
+        }
+        factButton.setOnClickListener {
+            AppHaptics.selectionTick(factButton)
+            deckView?.commitTop(toRight = true)
+        }
         for (b in listOf(nextButton, undoButton, mythButton, factButton)) Springy.on(b)
 
         renderQuestion(animate = false)
@@ -197,6 +203,9 @@ class QuizActivity : AppCompatActivity() {
         val correct = chosen == question.correctIndex
         answeredThisQuestion = true
         answers[index] = correct
+        // Crisp when locking in a good answer; a gentle detent (never a
+        // harsh buzz) when gently corrected.
+        if (correct) AppHaptics.confirmSoft(row) else AppHaptics.rejectSoft(row)
 
         val fillRes = if (correct) R.color.glossary_fact_container else R.color.glossary_myth_container
         val onRes = if (correct) R.color.glossary_fact_on else R.color.glossary_myth_on
@@ -288,6 +297,8 @@ class QuizActivity : AppCompatActivity() {
         val deck = SwipeDeckView(this)
         deckView = deck
         deck.onCommitted = { _, answeredMyth ->
+            // Commit settle: soft confirmation for the judgement.
+            AppHaptics.confirmSoft(deck)
             val item = QuizBank.questions[index] as Question.Swipe
             val correct = answeredMyth == item.isMyth
             answeredThisQuestion = true
@@ -381,6 +392,8 @@ class QuizActivity : AppCompatActivity() {
         view.findViewById<TextView>(R.id.summaryMessage).text = encouragement(correctCount, total)
         questionContainer.addView(view)
 
+        // Calm completion pulse.
+        AppHaptics.milestone(nextButton)
         nextButton.setText(R.string.quiz_restart)
         nextButton.isEnabled = true
         nextButton.setOnClickListener { restart() }
