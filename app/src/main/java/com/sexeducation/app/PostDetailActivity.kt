@@ -54,6 +54,12 @@ class PostDetailActivity : AppCompatActivity() {
     /** Offline read-aloud controller (system TTS, paragraph queue). */
     private var ttsController: LessonTtsController? = null
     private lateinit var audioPlayerView: AudioMiniPlayerView
+    private lateinit var tocScrubber: FloatingTocScrubber
+    private val tocBackCallback = object : androidx.activity.OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            tocScrubber.collapse()
+        }
+    }
     private var pendingAudioIndex: Int = -1
 
     private lateinit var heroFrame: View
@@ -176,6 +182,9 @@ class PostDetailActivity : AppCompatActivity() {
 
         // Listen: read the article aloud with the floating mini-player.
         audioPlayerView = findViewById(R.id.audioPlayer)
+        tocScrubber = findViewById(R.id.tocScrubber)
+        tocScrubber.onExpandedChanged = { expanded -> tocBackCallback.isEnabled = expanded }
+        onBackPressedDispatcher.addCallback(this, tocBackCallback)
         audioPlayerView.attach(object : AudioMiniPlayerView.Listener {
             override fun onToggle() { ttsController?.toggle() }
             override fun onPrevious() { ttsController?.previous() }
@@ -255,6 +264,14 @@ class PostDetailActivity : AppCompatActivity() {
             body.movementMethod = LinkMovementMethod.getInstance()
         }
         applyReadingPrefs()
+
+        // --- floating TOC scrubber (long articles) ---------------------------
+        // Corner pill -> chapter jump-list; tracks the visible section and
+        // glides to tapped headings. Short articles keep it hidden.
+        tocScrubber.attach(
+            findViewById(R.id.scroll), body,
+            ArticleSections.extract(plainBody())
+        ) { statusBarHeight + (56 * resources.displayMetrics.density).toInt() }
 
         // --- layered diagram (topic-keyed visual aid) ------------------------
         // Learners explore one concept layer at a time (cycle phases,
@@ -527,6 +544,7 @@ class PostDetailActivity : AppCompatActivity() {
         if (current == null) {
             return LessonTtsController(this, "", emptyList()) { state ->
                 audioPlayerView.render(state)
+                syncTocWithPlayer(state.isVisible)
             }.also { ttsController = it }
         }
         return ttsController ?: LessonTtsController(
@@ -536,7 +554,20 @@ class PostDetailActivity : AppCompatActivity() {
         ) { state ->
             audioPlayerView.render(state)
             audioPlayerView.paintSpeed(state.playbackSpeed)
+            syncTocWithPlayer(state.isVisible)
         }.also { ttsController = it }
+    }
+
+    /** Keeps the TOC pill clear of the audio mini-player. */
+    private fun syncTocWithPlayer(showing: Boolean) {
+        if (!this::tocScrubber.isInitialized) return
+        if (showing) {
+            val fallback = (64 * resources.displayMetrics.density).toInt()
+            val height = audioPlayerView.height.takeIf { it > 0 } ?: fallback
+            tocScrubber.setPlayerClearancePx(height + (8 * resources.displayMetrics.density).toInt())
+        } else {
+            tocScrubber.setPlayerClearancePx(0)
+        }
     }
 
     /** The post's text as clean, readable plain paragraphs source. */
@@ -627,6 +658,9 @@ class PostDetailActivity : AppCompatActivity() {
                 lp.bottomMargin = (16 * resources.displayMetrics.density).toInt() + bottom
                 player.layoutParams = lp
             }
+            // The TOC pill rides above the same gesture bar.
+            (findViewById<View?>(R.id.tocScrubber) as? FloatingTocScrubber)
+                ?.setInsetBottom(bottom)
             content.setPadding(
                 content.paddingLeft,
                 content.paddingTop,

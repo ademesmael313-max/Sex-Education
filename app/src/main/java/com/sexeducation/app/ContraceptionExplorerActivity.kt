@@ -374,11 +374,14 @@ class ContraceptionExplorerActivity : AppCompatActivity() {
             fun paintCompare(method: ContraceptionMethod, comparedIds: List<String>) {
                 suppressChip = true
                 compareChip.isChecked = method.id in comparedIds
-                compareChip.stateDescription = if (compareChip.isChecked) {
-                    getString(R.string.compare_selected_state)
-                } else {
-                    getString(R.string.compare_unselected_state)
-                }
+                androidx.core.view.ViewCompat.setStateDescription(
+                    compareChip,
+                    if (compareChip.isChecked) {
+                        getString(R.string.compare_selected_state)
+                    } else {
+                        getString(R.string.compare_unselected_state)
+                    }
+                )
                 suppressChip = false
             }
 

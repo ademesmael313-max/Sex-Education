@@ -353,5 +353,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom" />
+
+        <!-- Floating TOC scrubber: corner pill -> chapter jump-list. Empty
+             regions pass touches through; only the expanded scrim blocks.
+             Nudged above the audio player at runtime. -->
+        <com.sexeducation.app.FloatingTocScrubber
+            android:id="@+id/tocScrubber"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
     </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

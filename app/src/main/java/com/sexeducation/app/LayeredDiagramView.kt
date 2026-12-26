@@ -419,9 +419,12 @@ class LayeredDiagramView @JvmOverloads constructor(
             .alpha(if (selected) 1f else 0f)
             .setDuration(duration)
             .start()
-        pin.stateDescription = context.getString(
-            if (selected) R.string.diagram_pin_state_expanded
-            else R.string.diagram_pin_state_collapsed
+        androidx.core.view.ViewCompat.setStateDescription(
+            pin,
+            context.getString(
+                if (selected) R.string.diagram_pin_state_expanded
+                else R.string.diagram_pin_state_collapsed
+            )
         )
     }
 
