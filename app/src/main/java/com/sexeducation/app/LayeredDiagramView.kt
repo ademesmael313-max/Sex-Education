@@ -429,6 +429,9 @@ class LayeredDiagramView @JvmOverloads constructor(
 
     override fun onSaveInstanceState(): Parcelable {
         val superState = super.onSaveInstanceState()
+            // View's default is EMPTY_STATE; the elvis only satisfies the
+            // nullable platform signature of the base method.
+            ?: android.view.AbsSavedState.EMPTY_STATE
         return SavedState(superState, activeLayers.joinToString(","), selectedAnnotationId ?: "")
     }
 

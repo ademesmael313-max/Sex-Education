@@ -34,7 +34,9 @@ class DiagramStageView @JvmOverloads constructor(
     init {
         // Tonal stage: the theme surface washed with ~5% of colorPrimary —
         // theme-aware, so it stays calm in both light and dark mode.
-        val surface = MaterialColors.getColor(this, android.R.attr.colorSurface, Color.WHITE)
+        val surface = MaterialColors.getColor(
+            this, com.google.android.material.R.attr.colorSurface, Color.WHITE
+        )
         val primary = MaterialColors.getColor(this, android.R.attr.colorPrimary, surface)
         background = GradientDrawable().apply {
             cornerRadius = cornerRadiusPx
