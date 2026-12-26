@@ -1017,6 +1017,12 @@ class MainActivity : AppCompatActivity() {
             ZDepthTransitions.launch(this, Intent(this, ContraceptionExplorerActivity::class.java))
             true
         }
+        R.id.action_scenarios -> {
+            // "What happens next?": branching decision practice with calm
+            // step transitions and rewindable paths.
+            ZDepthTransitions.launch(this, Intent(this, ScenarioActivity::class.java))
+            true
+        }
         R.id.action_quiz -> {
             // Self-check quiz: comprehension checks + the myth/fact deck.
             ZDepthTransitions.launch(this, Intent(this, QuizActivity::class.java))

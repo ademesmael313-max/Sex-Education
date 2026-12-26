@@ -279,4 +279,19 @@
     <string name="methods_sheet_duration">Duration</string>
     <string name="methods_sheet_questions">Questions for a clinician</string>
     <string name="methods_sheet_footer">Individual suitability varies — bring these questions to a qualified clinician.</string>
+    <string name="menu_what_next">What happens next?</string>
+    <string name="scenarios_title">What happens next?</string>
+    <string name="scenarios_hint">Short, private decision paths — two or three steps each. Choose what feels closest to what you'd do, meet the outcome, and step back anytime to try a different path. Nothing is scored.</string>
+    <string name="scenario_flow_meta">%1$s · about %2$d min</string>
+    <string name="scenario_flow_a11y">Scenario: %1$s. %2$s, about %3$d minutes.</string>
+    <string name="scenario_step_of">Step %1$d of %2$d</string>
+    <string name="scenario_choice_a11y">Choice: %1$s</string>
+    <string name="sample_phrasing_label">Try saying it like this</string>
+    <string name="copy_phrasing">Copy phrase</string>
+    <string name="copy_phrasing_desc">Copy this sample phrasing to the clipboard</string>
+    <string name="copied_phrasing">Copied to clipboard</string>
+    <string name="try_another_path">Try another path</string>
+    <string name="try_another_path_desc">Step back to the previous decision and pick differently</string>
+    <string name="start_over">Start over</string>
+    <string name="all_scenarios">All scenarios</string>
 </resources>

@@ -280,4 +280,19 @@
     <string name="methods_sheet_duration">ቆይታ</string>
     <string name="methods_sheet_questions">ለሐኪም የሚጠየቁ ጥያቄዎች</string>
     <string name="methods_sheet_footer">የተለያዩ ሰዎች የሚስማማው ይለያያል — እነዚህን ጥያቄዎች ወደ ተመሰከረ የጤና ባለሙያ ይያዙ።</string>
+    <string name="menu_what_next">ቀጥሎ ምን ይከሰታል?</string>
+    <string name="scenarios_title">ቀጥሎ ምን ይከሰታል?</string>
+    <string name="scenarios_hint">አጭር የውሳኔ ጎዳኦች — ሁለት ወይም ሶስት ደረጃዎች። የሚመስልዎትን ይምረጡ፣ ውጤቱን ይገኙ፣ ከዚያ ተመልሰው ሌላ መንገድ ይሞክሩ። ምንም አይመዘንም።</string>
+    <string name="scenario_flow_meta">%1$s · በግምት %2$d ደቂቃ</string>
+    <string name="scenario_flow_a11y">ግጭት፦ %1$s። %2$s፣ በግምት %3$d ደቂቃዎች።</string>
+    <string name="scenario_step_of">ደረጃ %1$d ከ%2$d</string>
+    <string name="scenario_choice_a11y">ምርጫ፦ %1$s</string>
+    <string name="sample_phrasing_label">እንዲህ ብለው ይሞክሩት</string>
+    <string name="copy_phrasing">ሐረጉን ቅዳ</string>
+    <string name="copy_phrasing_desc">ይህን ናሙና ሐረግ ወደ ቅንጥብ ሰሌዳ ቅዳ</string>
+    <string name="copied_phrasing">ተቀድቷል</string>
+    <string name="try_another_path">ሌላ መንገድ ሞክር</string>
+    <string name="try_another_path_desc">ወደ ቀዳሚው ውሳኔ ተመለስ እና በተለየ መልኩ ምረጥ</string>
+    <string name="start_over">እንደገና ጀምር</string>
+    <string name="all_scenarios">ሁሉም ግጭቶች</string>
 </resources>
