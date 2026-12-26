@@ -127,15 +127,25 @@ object LessonProgressRepository {
         lastWriteAtMs[lessonId] = System.currentTimeMillis()
     }
 
-    private fun readAll(context: Context): List<LessonProgress> = try {
-        val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_LESSONS, null) ?: return emptyList()
-        raw.split("\n")
-            .mapNotNull(::deserialize)
-            .map { it.copy(isBookmarked = BookmarkStore.isBookmarked(context, it.lessonId.toLong())) }
-            .filter { it.isBookmarked || it.confidenceTag != null || it.safeProgress > 0f }
-    } catch (e: Exception) {
-        emptyList()
+    private fun readAll(context: Context): List<LessonProgress> {
+        val raw = try {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_LESSONS, null)
+        } catch (e: Exception) {
+            null
+        } ?: return emptyList()
+        return try {
+            raw.split("\n")
+                .mapNotNull(::deserialize)
+                .map {
+                    it.copy(
+                        isBookmarked = BookmarkStore.isBookmarked(context, it.lessonId.toLong())
+                    )
+                }
+                .filter { it.isBookmarked || it.confidenceTag != null || it.safeProgress > 0f }
+        } catch (e: Exception) {
+            emptyList()
+        }
     }
 
     private fun serialize(p: LessonProgress): String =
@@ -147,21 +157,23 @@ object LessonProgressRepository {
             p.lastOpenedEpochMs.toString()
         ).joinToString(",")
 
-    private fun deserialize(line: String): LessonProgress? = try {
-        val parts = line.split(",")
-        if (parts.size < 5) return null
-        val tag = parts[1].let { name ->
-            ConfidenceTag.values().firstOrNull { it.name == name }
+    private fun deserialize(line: String): LessonProgress? {
+        return try {
+            val parts = line.split(",")
+            if (parts.size < 5) return null
+            val tag = parts[1].let { name ->
+                ConfidenceTag.values().firstOrNull { it.name == name }
+            }
+            LessonProgress(
+                lessonId = parts[0],
+                confidenceTag = tag,
+                scrollProgress = parts[2].toFloatOrNull()?.coerceIn(0f, 1f) ?: 0f,
+                lastSectionIndex = parts[3].toIntOrNull() ?: 0,
+                lastOpenedEpochMs = parts[4].toLongOrNull() ?: 0L
+            )
+        } catch (e: Exception) {
+            null
         }
-        LessonProgress(
-            lessonId = parts[0],
-            confidenceTag = tag,
-            scrollProgress = parts[2].toFloatOrNull()?.coerceIn(0f, 1f) ?: 0f,
-            lastSectionIndex = parts[3].toIntOrNull() ?: 0,
-            lastOpenedEpochMs = parts[4].toLongOrNull() ?: 0L
-        )
-    } catch (e: Exception) {
-        null
     }
 
     private const val WRITE_INTERVAL_MS = 1500L

@@ -867,7 +867,8 @@ class MainActivity : AppCompatActivity() {
         android.transition.TransitionManager.beginDelayedTransition(
             resumeCard.parent as android.view.ViewGroup,
             android.transition.AutoTransition().apply {
-                duration = if (Motion.isReduced(this)) 120L else MotionTokens.DURATION_MEDIUM
+                duration = if (Motion.isReduced(this@MainActivity)) 120L
+                else MotionTokens.DURATION_MEDIUM
             }
         )
         resumeCard.visibility = if (visible) android.view.View.VISIBLE else android.view.View.GONE
