@@ -273,7 +273,7 @@ class ContraceptionCompareSheet(private val context: Context) {
                 setColor(0x1479747E)
             }
             setPadding(dp(12), dp(10), dp(12), dp(10))
-            setLineSpacingExtra(2f)
+            setLineSpacing(2f, 1f)
         }
 
     private fun hormonesValue(method: ContraceptionMethod): String =
