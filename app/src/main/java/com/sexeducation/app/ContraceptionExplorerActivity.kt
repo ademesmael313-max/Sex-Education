@@ -137,8 +137,9 @@ class ContraceptionExplorerActivity : AppCompatActivity() {
         for (i in 0 until filterChips.childCount) {
             val chip = filterChips.getChildAt(i) as? Chip ?: continue
             if (!chip.isChecked) continue
-            when (chip.tag) {
-                is MethodCategory -> categories.add(chip.tag)
+            val tag = chip.tag
+            when (tag) {
+                is MethodCategory -> categories.add(tag)
                 TAG_HORMONE_FREE -> hormoneFree = true
                 TAG_STI_PROTECTIVE -> stiProtective = true
             }

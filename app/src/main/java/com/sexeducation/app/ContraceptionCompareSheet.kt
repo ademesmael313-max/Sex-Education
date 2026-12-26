@@ -30,6 +30,18 @@ class ContraceptionCompareSheet(private val context: Context) {
     private var dialog: BottomSheetDialog? = null
     private val density = context.resources.displayMetrics.density
 
+    // Material attrs (colorOnSurface* are not in android.R.attr).
+    private val onSurfaceColor: Int by lazy {
+        MaterialColors.getColor(
+            context, com.google.android.material.R.attr.colorOnSurface, 0xFF1C1B1F.toInt()
+        )
+    }
+    private val onSurfaceVariantColor: Int by lazy {
+        MaterialColors.getColor(
+            context, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF79747E.toInt()
+        )
+    }
+
     fun show(a: ContraceptionMethod, b: ContraceptionMethod, anchor: View) {
         val sheet = dialog ?: createDialog().also { dialog = it }
         render(sheet, a, b)
@@ -121,7 +133,7 @@ class ContraceptionCompareSheet(private val context: Context) {
             text = method.name
             textSize = 16f
             typeface = Typeface.DEFAULT_BOLD
-            setTextColor(MaterialColors.getColor(this, android.R.attr.colorOnSurface, 0xFF000000.toInt()))
+            setTextColor(onSurfaceColor)
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                 marginStart = dp(8)
             }
@@ -162,9 +174,7 @@ class ContraceptionCompareSheet(private val context: Context) {
             text = "${method.name}: ${context.getString(labelRes)}"
             textSize = 11f
             setTextColor(
-                MaterialColors.getColor(
-                    this, android.R.attr.colorOnSurfaceVariant, 0xFF79747E.toInt()
-                )
+                onSurfaceVariantColor
             )
             layoutParams = LinearLayout.LayoutParams(dp(150), ViewGroup.LayoutParams.WRAP_CONTENT)
         })
@@ -181,7 +191,7 @@ class ContraceptionCompareSheet(private val context: Context) {
             textSize = 13f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(
-                MaterialColors.getColor(this, android.R.attr.colorOnSurface, 0xFF000000.toInt())
+                onSurfaceColor
             )
             contentDescription = context.getString(R.string.bar_a11y, context.getString(labelRes), shown)
         })
@@ -204,9 +214,7 @@ class ContraceptionCompareSheet(private val context: Context) {
             text = context.getString(labelRes)
             textSize = 12f
             setTextColor(
-                MaterialColors.getColor(
-                    this, android.R.attr.colorOnSurfaceVariant, 0xFF79747E.toInt()
-                )
+                onSurfaceVariantColor
             )
             layoutParams = LinearLayout.LayoutParams(dp(96), ViewGroup.LayoutParams.WRAP_CONTENT)
         })
@@ -215,9 +223,7 @@ class ContraceptionCompareSheet(private val context: Context) {
                 text = value
                 textSize = 13f
                 setTextColor(
-                    MaterialColors.getColor(
-                        this, android.R.attr.colorOnSurface, 0xFF000000.toInt()
-                    )
+                    onSurfaceColor
                 )
                 layoutParams = LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
@@ -236,9 +242,7 @@ class ContraceptionCompareSheet(private val context: Context) {
                 textSize = 13f
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(
-                    MaterialColors.getColor(
-                        this, android.R.attr.colorOnSurface, 0xFF000000.toInt()
-                    )
+                    onSurfaceColor
                 )
                 setPadding(0, dp(2), 0, dp(2))
             })
@@ -247,9 +251,7 @@ class ContraceptionCompareSheet(private val context: Context) {
                     text = "• $question"
                     textSize = 13f
                     setTextColor(
-                        MaterialColors.getColor(
-                            this, android.R.attr.colorOnSurfaceVariant, 0xFF79747E.toInt()
-                        )
+                        onSurfaceVariantColor
                     )
                     setPadding(dp(8), dp(2), dp(8), dp(2))
                 })
@@ -261,9 +263,7 @@ class ContraceptionCompareSheet(private val context: Context) {
             text = context.getString(R.string.methods_sheet_footer)
             textSize = 11f
             setTextColor(
-                MaterialColors.getColor(
-                    this, android.R.attr.colorOnSurfaceVariant, 0xFF79747E.toInt()
-                )
+                onSurfaceVariantColor
             )
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -273,7 +273,7 @@ class ContraceptionCompareSheet(private val context: Context) {
                 setColor(0x1479747E)
             }
             setPadding(dp(12), dp(10), dp(12), dp(10))
-            lineSpacingExtra = 2f
+            setLineSpacingExtra(2f)
         }
 
     private fun hormonesValue(method: ContraceptionMethod): String =
