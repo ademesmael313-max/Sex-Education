@@ -122,6 +122,19 @@
                         android:textColor="?android:attr/textColorPrimary" />
                 </FrameLayout>
 
+                <!-- Layered diagram: a calm base illustration with
+                     toggleable concept layers (keyed to the post's topic),
+                     annotation pins and an expanding note card. Hidden for
+                     topics without a curated diagram. -->
+                <com.sexeducation.app.LayeredDiagramView
+                    android:id="@+id/lessonDiagram"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="18dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginEnd="18dp"
+                    android:visibility="gone" />
+
                 <!-- Topic tags (display only). -->
                 <HorizontalScrollView
                     android:id="@+id/tagsScroll"

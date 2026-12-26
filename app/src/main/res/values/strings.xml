@@ -235,4 +235,9 @@
     <string name="audio_state_playing">Playing</string>
     <string name="audio_state_paused">Paused</string>
     <string name="swipe_card_hint_a11y">%1$s. Swipe right if you think it is a fact, left if you think it is a myth, or use the Myth and Fact buttons below.</string>
+    <string name="diagram_hint">Switch layers on below; tap the dots for their notes.</string>
+    <string name="diagram_base_desc">Educational diagram: %1$s</string>
+    <string name="diagram_pin_desc">Annotation %1$d: %2$s. Tap for details.</string>
+    <string name="diagram_pin_state_expanded">Details shown</string>
+    <string name="diagram_pin_state_collapsed">Details hidden</string>
 </resources>

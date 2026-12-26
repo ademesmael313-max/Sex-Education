@@ -236,4 +236,9 @@
     <string name="audio_state_playing">እየተጫወተ ነው</string>
     <string name="audio_state_paused">ቆሟል</string>
     <string name="swipe_card_hint_a11y">%1$s. እውነታ ከሆነ ወደ ቀኝ ያንሸራትቱ፣ አሳሳብ ከሆነ ወደ ግራ — ወይም ከታች ያሉትን አሳሳብ እና እውነታ አዝራሮችን ይጠቀሙ።</string>
+    <string name="diagram_hint">ንብርብሮችን ከታች ያብሩ፤ የነጥቦችን ማስታወሻዎች ለማንበብ ይንኩ።</string>
+    <string name="diagram_base_desc">የትምህርት ሥዕል፦ %1$s</string>
+    <string name="diagram_pin_desc">ማብራሪያ %1$d፦ %2$s። ዝርዝር ለማየት ንካ።</string>
+    <string name="diagram_pin_state_expanded">ዝርዝሩ ታይቷል</string>
+    <string name="diagram_pin_state_collapsed">ዝርዝሩ ተደብቋል</string>
 </resources>

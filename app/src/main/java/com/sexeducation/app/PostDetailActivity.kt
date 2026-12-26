@@ -256,6 +256,14 @@ class PostDetailActivity : AppCompatActivity() {
         }
         applyReadingPrefs()
 
+        // --- layered diagram (topic-keyed visual aid) ------------------------
+        // Learners explore one concept layer at a time (cycle phases,
+        // barrier steps, trimesters) over a calm base illustration — only
+        // for topics with a curated diagram; otherwise the block stays gone.
+        findViewById<LayeredDiagramView>(R.id.lessonDiagram).also { diagramView ->
+            LayeredDiagramDeck.forTopic(currentTopicId())?.let { diagramView.bind(it) }
+        }
+
         // --- tags -----------------------------------------------------------
         tagChips.removeAllViews()
         for (tag in TopicStore.tags(this, post.id).orEmpty().take(2)) {
