@@ -281,7 +281,7 @@
     <string name="methods_sheet_footer">Individual suitability varies — bring these questions to a qualified clinician.</string>
     <string name="menu_what_next">What happens next?</string>
     <string name="scenarios_title">What happens next?</string>
-    <string name="scenarios_hint">Short, private decision paths — two or three steps each. Choose what feels closest to what you'd do, meet the outcome, and step back anytime to try a different path. Nothing is scored.</string>
+    <string name="scenarios_hint">Short, private decision paths — two or three steps each. Choose what feels closest to what you\'d do, meet the outcome, and step back anytime to try a different path. Nothing is scored.</string>
     <string name="scenario_flow_meta">%1$s · about %2$d min</string>
     <string name="scenario_flow_a11y">Scenario: %1$s. %2$s, about %3$d minutes.</string>
     <string name="scenario_step_of">Step %1$d of %2$d</string>
