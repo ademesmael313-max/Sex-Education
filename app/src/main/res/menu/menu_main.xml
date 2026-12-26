@@ -24,6 +24,22 @@
         app:iconTint="?attr/colorOnPrimary"
         app:showAsAction="ifRoom" />
 
+    <!-- Contraception explorer: filterable method comparison. -->
+    <item
+        android:id="@+id/action_methods"
+        android:icon="@drawable/ic_methods"
+        android:title="@string/menu_methods"
+        app:iconTint="?attr/colorOnPrimary"
+        app:showAsAction="ifRoom" />
+
+    <!-- What happens next: branching decision practice. -->
+    <item
+        android:id="@+id/action_scenarios"
+        android:icon="@drawable/ic_scenarios"
+        android:title="@string/menu_what_next"
+        app:iconTint="?attr/colorOnPrimary"
+        app:showAsAction="ifRoom" />
+
     <!-- Quick exit: instantly covers the app with a neutral notes screen. -->
     <item
         android:id="@+id/action_quick_exit"

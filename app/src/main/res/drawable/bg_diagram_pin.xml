@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 16dp visual dot of a diagram annotation pin. Tinted at runtime with the
+     layer's accent color (tint applies to the solid fill). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="#FFFFFFFF" />
+    <size
+        android:width="16dp"
+        android:height="16dp" />
+</shape>

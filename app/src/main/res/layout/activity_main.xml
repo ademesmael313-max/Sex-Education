@@ -261,6 +261,15 @@
         android:orientation="vertical"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
+        <!-- Quiet "Continue reading" card: last opened lesson, its reading
+             progress and one tap back in. Hidden for the session on the
+             dismiss button; neutral label under privacy recents-hiding. -->
+        <com.sexeducation.app.ResumeReadingCard
+            android:id="@+id/resumeCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipeRefresh"
         android:layout_width="match_parent"

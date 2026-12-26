@@ -49,6 +49,7 @@ class PostsAdapter(
     sealed class Filter {
         object All : Filter()
         object Unread : Filter()
+        object Revisit : Filter()
         data class Topic(val topic: String) : Filter()
     }
 
@@ -62,6 +63,16 @@ class PostsAdapter(
     private val today: LocalDate = LocalDate.now()
 
     private var currentFilter: Filter = Filter.All
+
+    /** Lesson ids tagged "Revisit later" (gentle check-in store). */
+    private var revisitIds: Set<String> = emptySet()
+
+    /** Feeds the Revisit filter its id set; refilters when it changes. */
+    fun setRevisitIds(ids: Set<String>) {
+        if (revisitIds == ids) return
+        revisitIds = ids
+        rebuildRows()
+    }
 
     /** Active search query ("" = none); combined with [currentFilter]. */
     private var query = ""
@@ -180,6 +191,7 @@ class PostsAdapter(
         val base = when (val f = currentFilter) {
             is Filter.All -> posts
             is Filter.Unread -> posts.filter { ReadStore.isUnread(context, it) }
+            is Filter.Revisit -> posts.filter { it.id.toString() in revisitIds }
             is Filter.Topic -> posts.filter { topicOf(it) == f.topic || secondaryTopicOf(it) == f.topic }
         }
         val filtered = base.filter { matchesQuery(it) }

@@ -61,6 +61,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var scrollToTopFab: FloatingActionButton
     private lateinit var offlineBanner: TextView
     private lateinit var filterChips: ChipGroup
+    private lateinit var resumeCard: ResumeReadingCard
+    private var resumeDismissedForSession = false
     private lateinit var searchInput: android.widget.EditText
     private lateinit var searchClear: android.widget.ImageButton
     private lateinit var suggestionsBox: android.view.View
@@ -206,6 +208,8 @@ class MainActivity : AppCompatActivity() {
         scrollToTopFab = findViewById(R.id.scrollToTopFab)
         offlineBanner = findViewById(R.id.offlineBanner)
         filterChips = findViewById(R.id.filterChips)
+        resumeCard = findViewById(R.id.resumeCard)
+        resumeCard.onDismissed = { resumeDismissedForSession = true }
 
         // --- morphing search bar ---------------------------------------------
         searchInput = findViewById(R.id.searchInput)
@@ -577,7 +581,7 @@ class MainActivity : AppCompatActivity() {
      * (bounds, corner radius and color morph together — no cut, no fade of
      * the container). Falls back to the Telegram post if anything fails.
      */
-    private fun openPost(post: Post, cardView: View?) {
+    private fun openPost(post: Post, cardView: View?, resumeProgress: Float = -1f) {
         val now = android.os.SystemClock.elapsedRealtime()
         if (now - lastCardLaunchAt < MotionTokens.NAVIGATION_GUARD_MS) return
         lastCardLaunchAt = now
@@ -585,6 +589,7 @@ class MainActivity : AppCompatActivity() {
         markPostRead(post)
         val intent = Intent(this, PostDetailActivity::class.java)
             .putExtra(PostDetailActivity.EXTRA_POST_ID, post.id)
+            .also { if (resumeProgress >= 0f) it.putExtra(PostDetailActivity.EXTRA_RESUME_PROGRESS, resumeProgress) }
         val options = if (cardView != null) {
             // The card's transitionName is the container key set in the
             // adapter bind — the detail root uses the very same key.
@@ -837,6 +842,48 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Rebuilds the chip bar (All / Unread·N / topics) from adapter data. */
+    /** Quiet resume card: last opened lesson, mid-read or bookmarked. */
+    private fun refreshResumeCard() {
+        val last = LessonProgressRepository.lastOpened(this)
+        val show = last != null && !resumeDismissedForSession &&
+            (last.safeProgress in 0.02f..0.98f || last.isBookmarked)
+        val post = last?.let { l ->
+            adapter.allPosts().firstOrNull { it.id == l.lessonId.toLong() }
+        }
+        val visible = if (show && post != null) {
+            val neutral = PrivacyPreferences.isRecentsHidden(this)
+            val category = TopicStore.tags(this, post.id).orEmpty().firstOrNull()
+            resumeCard.bind(
+                compactTitleFor(post),
+                TopicStore.displayName(this, category ?: ""),
+                last.safeProgress,
+                neutral
+            )
+            resumeCard.onOpen = { openPost(post, null, last.safeProgress) }
+            true
+        } else {
+            false
+        }
+        android.transition.TransitionManager.beginDelayedTransition(
+            resumeCard.parent as android.view.ViewGroup,
+            android.transition.AutoTransition().apply {
+                duration = if (Motion.isReduced(this@MainActivity)) 120L
+                else MotionTokens.DURATION_MEDIUM
+            }
+        )
+        resumeCard.visibility = if (visible) android.view.View.VISIBLE else android.view.View.GONE
+    }
+
+    /** Card title: topic display name, else the formatted date. */
+    private fun compactTitleFor(post: Post): String {
+        val topic = TopicStore.tags(this, post.id).orEmpty().firstOrNull()
+        return if (topic != null) {
+            TopicStore.displayName(this, topic)
+        } else {
+            PostsAdapter.formatDate(post.dateIso) ?: "#${post.id}"
+        }
+    }
+
     private fun rebuildFilterChips() {
         filterChips.removeAllViews()
         val current = adapter.currentFilter()
@@ -845,6 +892,17 @@ class MainActivity : AppCompatActivity() {
         filterChips.addView(chip(getString(R.string.filter_all), current is PostsAdapter.Filter.All) {
             applyFilter(PostsAdapter.Filter.All)
         })
+
+        // Revisit later (gentle check-in)
+        val revisitCount = LessonProgressRepository.revisitIds(this).size
+        filterChips.addView(
+            chip(
+                getString(R.string.filter_revisit) + if (revisitCount > 0) " · $revisitCount" else "",
+                current is PostsAdapter.Filter.Revisit
+            ) {
+                applyFilter(PostsAdapter.Filter.Revisit)
+            }
+        )
 
         // Unread (with count)
         val unread = adapter.unreadCount()
@@ -1011,6 +1069,18 @@ class MainActivity : AppCompatActivity() {
             ZDepthTransitions.launch(this, Intent(this, ReflectionActivity::class.java))
             true
         }
+        R.id.action_methods -> {
+            // Contraception explorer: filterable method comparison with
+            // animated typical/perfect-use bars and a two-method sheet.
+            ZDepthTransitions.launch(this, Intent(this, ContraceptionExplorerActivity::class.java))
+            true
+        }
+        R.id.action_scenarios -> {
+            // "What happens next?": branching decision practice with calm
+            // step transitions and rewindable paths.
+            ZDepthTransitions.launch(this, Intent(this, ScenarioActivity::class.java))
+            true
+        }
         R.id.action_quiz -> {
             // Self-check quiz: comprehension checks + the myth/fact deck.
             ZDepthTransitions.launch(this, Intent(this, QuizActivity::class.java))
@@ -1038,6 +1108,14 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         audioPlayer.shutdown()
         super.onDestroy()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Gentle progress: the resume card + revisit filter follow whatever
+        // happened in the last reading session.
+        adapter.setRevisitIds(LessonProgressRepository.revisitIds(this))
+        refreshResumeCard()
     }
 
     override fun onStart() {
@@ -1102,3 +1180,4 @@ class MainActivity : AppCompatActivity() {
         }
     }
 }
+
