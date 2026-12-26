@@ -1011,6 +1011,12 @@ class MainActivity : AppCompatActivity() {
             ZDepthTransitions.launch(this, Intent(this, ReflectionActivity::class.java))
             true
         }
+        R.id.action_methods -> {
+            // Contraception explorer: filterable method comparison with
+            // animated typical/perfect-use bars and a two-method sheet.
+            ZDepthTransitions.launch(this, Intent(this, ContraceptionExplorerActivity::class.java))
+            true
+        }
         R.id.action_quiz -> {
             // Self-check quiz: comprehension checks + the myth/fact deck.
             ZDepthTransitions.launch(this, Intent(this, QuizActivity::class.java))

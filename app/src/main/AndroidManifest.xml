@@ -96,6 +96,10 @@
             android:name=".ReflectionActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ContraceptionExplorerActivity"
+            android:exported="false" />
+
         <!-- Quick exit: neutral notes screen shown above the app. -->
         <activity
             android:name=".DiscreetActivity"
