@@ -66,8 +66,9 @@ data class ScenarioFlow(
 
 object ScenarioDeck {
 
+
     /** Validated flows (bad references dropped — never crash the player). */
-    val flows: List<ScenarioFlow> = rawFlows.map(::sanitize)
+    val flows: List<ScenarioFlow> = rawFlows().map(::sanitize)
 
     fun byId(id: String): ScenarioFlow? = flows.firstOrNull { it.id == id }
 
@@ -95,7 +96,7 @@ object ScenarioDeck {
 
     // --- the flows -----------------------------------------------------------
 
-    private val rawFlows = listOf(
+    private fun rawFlows(): List<ScenarioFlow> = listOf(
         ScenarioFlow(
             id = "digital_boundaries",
             title = "The late-night photo request",
@@ -103,7 +104,7 @@ object ScenarioDeck {
             estimatedMinutes = 3,
             startNodeId = "ask_photo",
             nodes = mapOf(
-                ScenarioNode(
+                "ask_photo" to ScenarioNode(
                     id = "ask_photo",
                     prompt = "It's late. Someone you've been dating for a month asks you to send a nude photo. You like them — but your stomach tightens a little.",
                     contextNote = "You're texting. The conversation has been warm and flirty all evening, and the request arrived right after they said goodnight once already.",
@@ -128,7 +129,7 @@ object ScenarioDeck {
                         )
                     )
                 ),
-                ScenarioNode(
+                "reaction_push" to ScenarioNode(
                     id = "reaction_push",
                     prompt = "Ten minutes later they reply: “seriously? I thought you trusted me. everyone does this.”",
                     contextNote = "The warmth is gone from the message. You feel a strong pull to fix it.",
@@ -146,7 +147,7 @@ object ScenarioDeck {
                         )
                     )
                 ),
-                ScenarioNode(
+                "second_ask" to ScenarioNode(
                     id = "second_ask",
                     prompt = "You say you'd like to think about it. The next day, casually: “so… about last night?”",
                     contextNote = "The second ask lands softer than the first — which is exactly what makes it effective.",
@@ -164,7 +165,7 @@ object ScenarioDeck {
                         )
                     )
                 ),
-                ScenarioNode(
+                "outcome_sent" to ScenarioNode(
                     id = "outcome_sent",
                     prompt = "You sent it",
                     outcome = ScenarioOutcome(
@@ -174,7 +175,7 @@ object ScenarioDeck {
                         samplePhrasing = "I'm not going to send one. I'd rather we keep this between us in person."
                     )
                 ),
-                ScenarioNode(
+                "outcome_held" to ScenarioNode(
                     id = "outcome_held",
                     prompt = "You kept your pace",
                     outcome = ScenarioOutcome(
@@ -193,7 +194,7 @@ object ScenarioDeck {
             estimatedMinutes = 3,
             startNodeId = "kissing",
             nodes = mapOf(
-                ScenarioNode(
+                "kissing" to ScenarioNode(
                     id = "kissing",
                     prompt = "You're kissing someone at a party. It's nice — but they've gone quiet, and their hands have stopped moving.",
                     contextNote = "Enthusiasm that fades mid-moment is information.",
@@ -211,7 +212,7 @@ object ScenarioDeck {
                         )
                     )
                 ),
-                ScenarioNode(
+                "unsure_reply" to ScenarioNode(
                     id = "unsure_reply",
                     prompt = "You stop and ask, “Is this okay?” A pause — then: “I'm… not sure, actually.”",
                     contextNote = "The honest answer arrived because you made room for it.",
@@ -235,7 +236,7 @@ object ScenarioDeck {
                         )
                     )
                 ),
-                ScenarioNode(
+                "outcome_moment" to ScenarioNode(
                     id = "outcome_moment",
                     prompt = "The moment told you later",
                     outcome = ScenarioOutcome(
@@ -245,7 +246,7 @@ object ScenarioDeck {
                         samplePhrasing = "Hey — is this still okay for you?"
                     )
                 ),
-                ScenarioNode(
+                "outcome_checked" to ScenarioNode(
                     id = "outcome_checked",
                     prompt = "You made speaking up easy",
                     outcome = ScenarioOutcome(
@@ -255,7 +256,7 @@ object ScenarioDeck {
                         samplePhrasing = "Do you want to keep going, or shall we just talk for a bit?"
                     )
                 ),
-                ScenarioNode(
+                "outcome_missed" to ScenarioNode(
                     id = "outcome_missed",
                     prompt = "Reassured into continuing",
                     outcome = ScenarioOutcome(
@@ -274,7 +275,7 @@ object ScenarioDeck {
             estimatedMinutes = 2,
             startNodeId = "screenshot",
             nodes = mapOf(
-                ScenarioNode(
+                "screenshot" to ScenarioNode(
                     id = "screenshot",
                     prompt = "A classmate's private screenshot is in your group chat, and everyone's piling on with jokes. Your best friend types: “you're too quiet lol”.",
                     contextNote = "One hundred thirty people are in the chat. The person in the screenshot is in it too.",
@@ -298,7 +299,7 @@ object ScenarioDeck {
                         )
                     )
                 ),
-                ScenarioNode(
+                "outcome_joined" to ScenarioNode(
                     id = "outcome_joined",
                     prompt = "One more laugh",
                     outcome = ScenarioOutcome(
@@ -307,7 +308,7 @@ object ScenarioDeck {
                         keyTakeaway = "Silence is neutral; laughing is a vote."
                     )
                 ),
-                ScenarioNode(
+                "outcome_silent" to ScenarioNode(
                     id = "outcome_silent",
                     prompt = "You scrolled past",
                     outcome = ScenarioOutcome(
@@ -317,7 +318,7 @@ object ScenarioDeck {
                         samplePhrasing = "Hey — I saw what's going round. It's not okay, and I'm not on that chat's side of it."
                     )
                 ),
-                ScenarioNode(
+                "outcome_spoke" to ScenarioNode(
                     id = "outcome_spoke",
                     prompt = "You broke the wave",
                     outcome = ScenarioOutcome(
@@ -336,7 +337,7 @@ object ScenarioDeck {
             estimatedMinutes = 3,
             startNodeId = "before_anything",
             nodes = mapOf(
-                ScenarioNode(
+                "before_anything" to ScenarioNode(
                     id = "before_anything",
                     prompt = "Things are clearly moving toward sex with someone you really like. Neither of you has mentioned condoms or testing.",
                     contextNote = "It's still just talking — which is exactly why it's the easiest it will ever be.",
@@ -359,7 +360,7 @@ object ScenarioDeck {
                         )
                     )
                 ),
-                ScenarioNode(
+                "their_reply" to ScenarioNode(
                     id = "their_reply",
                     prompt = "You say it. A pause… then: “Honestly? I've been trying to find a way to bring that up all week.”",
                     contextNote = "The relief in their voice is the answer to the fear you had about asking.",
@@ -377,7 +378,7 @@ object ScenarioDeck {
                         )
                     )
                 ),
-                ScenarioNode(
+                "outcome_inmoment" to ScenarioNode(
                     id = "outcome_inmoment",
                     prompt = "The worst possible moment",
                     outcome = ScenarioOutcome(
@@ -387,7 +388,7 @@ object ScenarioDeck {
                         samplePhrasing = "Before anything happens — are we set on condoms?"
                     )
                 ),
-                ScenarioNode(
+                "outcome_planned" to ScenarioNode(
                     id = "outcome_planned",
                     prompt = "You made it easy",
                     outcome = ScenarioOutcome(
@@ -397,7 +398,7 @@ object ScenarioDeck {
                         samplePhrasing = "I want us both to feel safe — can we sort condoms and testing before we're in the moment?"
                     )
                 ),
-                ScenarioNode(
+                "outcome_deflected" to ScenarioNode(
                     id = "outcome_deflected",
                     prompt = "Laughed past it",
                     outcome = ScenarioOutcome(
@@ -407,7 +408,7 @@ object ScenarioDeck {
                         samplePhrasing = "Actually — I'm serious about this one. Can we sort it now while it's easy?"
                     )
                 ),
-                ScenarioNode(
+                "outcome_assumed" to ScenarioNode(
                     id = "outcome_assumed",
                     prompt = "You assumed careful",
                     outcome = ScenarioOutcome(
