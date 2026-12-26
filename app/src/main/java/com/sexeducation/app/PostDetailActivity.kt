@@ -10,6 +10,7 @@ import android.text.method.LinkMovementMethod
 import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityOptionsCompat
@@ -55,6 +56,17 @@ class PostDetailActivity : AppCompatActivity() {
     private var ttsController: LessonTtsController? = null
     private lateinit var audioPlayerView: AudioMiniPlayerView
     private lateinit var tocScrubber: FloatingTocScrubber
+    private lateinit var scrollHost: ScrollView
+
+    // Gentle reading-progress telemetry (throttled repository writes).
+    private var progressWired = false
+    private var lastRatio = 0f
+    private var lastSection = 0
+    private var resumeTargetProgress = -1f
+    private val hideSavedNote = Runnable {
+        val note = findViewById<TextView?>(R.id.checkInSaved) ?: return@Runnable
+        note.animate().alpha(0f).setDuration(200L).start()
+    }
     private val tocBackCallback = object : androidx.activity.OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
             tocScrubber.collapse()
@@ -93,6 +105,8 @@ class PostDetailActivity : AppCompatActivity() {
         }
         post = loaded
         pendingAudioIndex = savedInstanceState?.getInt("audio_index", -1) ?: -1
+        resumeTargetProgress = intent.getFloatExtra(EXTRA_RESUME_PROGRESS, -1f)
+        scrollHost = findViewById(R.id.scroll)
         bind(loaded)
         applyWindowInsets()
     }
@@ -269,9 +283,22 @@ class PostDetailActivity : AppCompatActivity() {
         // Corner pill -> chapter jump-list; tracks the visible section and
         // glides to tapped headings. Short articles keep it hidden.
         tocScrubber.attach(
-            findViewById(R.id.scroll), body,
+            scrollHost, body,
             ArticleSections.extract(plainBody())
         ) { statusBarHeight + (56 * resources.displayMetrics.density).toInt() }
+
+        // --- gentle reading-progress telemetry (throttled writes) ---------
+        if (!progressWired) {
+            progressWired = true
+            findViewById<View>(R.id.root).viewTreeObserver.addOnScrollChangedListener {
+                trackReadingProgress()
+            }
+        }
+        trackReadingProgress()
+        body.post { restoreResumeScroll() }
+
+        // --- gentle check-in (zero-pressure confidence note) ---------------
+        buildCheckIn(post)
 
         // --- layered diagram (topic-keyed visual aid) ------------------------
         // Learners explore one concept layer at a time (cycle phases,
@@ -458,7 +485,15 @@ class PostDetailActivity : AppCompatActivity() {
     }
 
     private fun toggleBookmark(post: Post) {
-        BookmarkStore.toggle(this, post)
+        val bookmarked = BookmarkStore.toggle(this, post)
+        if (bookmarked) {
+            // Gentle confirmation: haptic + a short icon pulse.
+            val icon = findViewById<ImageButton>(R.id.toolbarBookmark)
+            icon.animate().scaleX(1.18f).scaleY(1.18f).setDuration(120L)
+                .withEndAction {
+                    icon.animate().scaleX(1f).scaleY(1f).setDuration(120L).start()
+                }.start()
+        }
         paintBookmarks(post)
     }
 
@@ -558,6 +593,127 @@ class PostDetailActivity : AppCompatActivity() {
         }.also { ttsController = it }
     }
 
+    /** In-memory scroll ratio; disk writes are throttled by the store. */
+    private fun trackReadingProgress() {
+        val current = post ?: return
+        val content = scrollHost.getChildAt(0) ?: return
+        val scrollable = content.height - scrollHost.height
+        lastRatio = if (scrollable > 0) {
+            (scrollHost.scrollY.toFloat() / scrollable).coerceIn(0f, 1f)
+        } else {
+            0f
+        }
+        lastSection = tocScrubber.activeSectionIndex()
+        LessonProgressRepository.updateReadingProgress(
+            this, current.id.toString(), lastRatio, lastSection
+        )
+    }
+
+    /** Force-persists the reading position when the screen is covered. */
+    private fun persistReadingProgress() {
+        val current = post ?: return
+        LessonProgressRepository.updateReadingProgress(
+            this, current.id.toString(), lastRatio, lastSection, force = true
+        )
+    }
+
+    /** Re-enters mid-article where the resume card left off. */
+    private fun restoreResumeScroll() {
+        val target = resumeTargetProgress
+        resumeTargetProgress = -1f
+        if (target !in 0.02f..0.98f) return
+        val content = scrollHost.getChildAt(0) ?: return
+        val scrollable = content.height - scrollHost.height
+        if (scrollable > 0) scrollHost.scrollTo(0, (scrollable * target).toInt())
+    }
+
+    /** The 3 gentle confidence chips: single-select, tap-again to clear. */
+    private fun buildCheckIn(post: Post) {
+        val group = findViewById<com.google.android.material.chip.ChipGroup>(R.id.checkInChips)
+        val note = findViewById<TextView>(R.id.checkInSaved)
+        group.removeAllViews()
+        group.isSingleSelection = true
+        group.isSelectionRequired = false
+        val saved = LessonProgressRepository.progressOf(this, post.id.toString())
+        for (tag in ConfidenceTag.values()) {
+            val chip = com.google.android.material.chip.Chip(this).apply {
+                text = getString(tag.labelRes)
+                isCheckable = true
+                textSize = 12f
+                minHeight = (48 * resources.displayMetrics.density).toInt()
+                chipStrokeWidth = 1.2f * resources.displayMetrics.density
+                contentDescription = getString(tag.labelRes)
+                val checkedNow = saved?.confidenceTag == tag
+                isChecked = checkedNow
+                paintCheckInChip(tag, checkedNow)
+                setOnCheckedChangeListener { _, checked ->
+                    AppHaptics.confirmSoft(this)
+                    val next = if (checked) tag else null
+                    LessonProgressRepository.setConfidenceTag(
+                        this@PostDetailActivity, post.id.toString(), next
+                    )
+                    paintCheckInChip(tag, checked)
+                    if (checked) uncheckSiblings(group, this)
+                    showSavedNote(note, if (checked) tag else null)
+                }
+            }
+            androidx.core.view.ViewCompat.setStateDescription(
+                chip,
+                if (saved?.confidenceTag == tag) {
+                    getString(R.string.tag_selected)
+                } else {
+                    getString(R.string.tag_not_selected)
+                }
+            )
+            group.addView(chip)
+        }
+    }
+
+    private fun uncheckSiblings(
+        group: com.google.android.material.chip.ChipGroup,
+        keep: com.google.android.material.chip.Chip
+    ) {
+        for (i in 0 until group.childCount) {
+            val child = group.getChildAt(i) as? com.google.android.material.chip.Chip ?: continue
+            if (child !== keep && child.isChecked) child.isChecked = false
+        }
+    }
+
+    private fun com.google.android.material.chip.Chip.paintCheckInChip(
+        tag: ConfidenceTag,
+        checked: Boolean
+    ) {
+        val fill = (tag.tint and 0x00FFFFFF) or (if (checked) 0x2E000000.toInt() else 0)
+        chipBackgroundColor = android.content.res.ColorStateList.valueOf(
+            if (checked) fill else 0
+        )
+        chipStrokeColor = android.content.res.ColorStateList.valueOf(
+            if (checked) tag.tint else outlineVariantCompat()
+        )
+    }
+
+    private fun outlineVariantCompat(): Int =
+        com.google.android.material.color.MaterialColors.getColor(
+            this, com.google.android.material.R.attr.colorOutlineVariant, 0x6679747E.toInt()
+        )
+
+    /** Brief, reassuring inline confirmation ("Saved to your Revisit list"). */
+    private fun showSavedNote(note: TextView, tag: ConfidenceTag?) {
+        note.removeCallbacks(hideSavedNote)
+        note.text = when (tag) {
+            ConfidenceTag.CLEAR -> getString(R.string.tag_saved_clear)
+            ConfidenceTag.REVISIT_LATER -> getString(R.string.tag_saved_revisit)
+            ConfidenceTag.GLOSSARY_CHECK -> getString(R.string.tag_saved_glossary)
+            null -> getString(R.string.tag_cleared)
+        }
+        note.animate().cancel()
+        note.alpha = 0f
+        note.animate().alpha(1f).setDuration(
+            if (Motion.isReduced(this)) 80L else MotionTokens.DURATION_SHORT
+        ).start()
+        note.postDelayed(hideSavedNote, 2200L)
+    }
+
     /** Keeps the TOC pill clear of the audio mini-player. */
     private fun syncTocWithPlayer(showing: Boolean) {
         if (!this::tocScrubber.isInitialized) return
@@ -623,6 +779,8 @@ class PostDetailActivity : AppCompatActivity() {
         // Covered by Quick Exit / the lock / anything else: stop speaking
         // immediately. The player stays and can be resumed deliberately.
         ttsController?.pause()
+        // Save the reading place for the home screen's resume card.
+        persistReadingProgress()
     }
 
     override fun onDestroy() {
@@ -685,6 +843,7 @@ class PostDetailActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_POST_ID = "extra_post_id"
+        const val EXTRA_RESUME_PROGRESS = "extra_resume_progress"
 
         private val READING_SEPIA_BG = Color.rgb(0xF7, 0xEB, 0xDB)
         private val READING_SEPIA_TEXT = Color.rgb(0x4A, 0x3F, 0x32)

@@ -59,6 +59,9 @@ class FloatingTocScrubber @JvmOverloads constructor(
     private var anchors: IntArray = IntArray(0)
     private var topInsetPx: () -> Int = { 0 }
     private var activeIndex = 0
+
+    /** Current visible section (for reading-progress telemetry). */
+    fun activeSectionIndex(): Int = activeIndex
     private var expanded = false
     private var playerClearancePx = 0
     private var baseBottomMarginPx = 0
